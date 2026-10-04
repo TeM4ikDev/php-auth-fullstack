@@ -1,6 +1,6 @@
 .idea/
 .claude/
 client/dist/
-backend/postgres-data/
+backend/auth-service/postgres-data/
 
 
