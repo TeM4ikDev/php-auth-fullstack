@@ -15,9 +15,11 @@ use App\Container\Container;
 use App\Database\ConnectionFactory;
 use App\Http\ResponseFactory;
 use App\Mail\PhpMailerFactory;
-use App\Messaging\AmqpEventPublisher;
 use App\Messaging\EventPublisherInterface;
+use App\Messaging\OutboxEventPublisher;
 use App\Redis\RedisConnectionFactory;
+use App\Repository\OutboxRepositoryInterface;
+use App\Repository\PdoOutboxRepository;
 use App\Repository\PdoUserRepository;
 use App\Repository\RedisRefreshTokenRepository;
 use App\Repository\RedisSessionRepository;
@@ -84,8 +86,13 @@ return static function (Container $container): void {
     );
 
     $container->singleton(
+        OutboxRepositoryInterface::class,
+        static fn (Container $c): OutboxRepositoryInterface => new PdoOutboxRepository($c->get(PDO::class)),
+    );
+
+    $container->singleton(
         EventPublisherInterface::class,
-        static fn (Container $c): EventPublisherInterface => new AmqpEventPublisher($c->get(RabbitMqConfig::class)),
+        static fn (Container $c): EventPublisherInterface => new OutboxEventPublisher($c->get(OutboxRepositoryInterface::class)),
     );
 
     $container->singleton(

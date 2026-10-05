@@ -23,6 +23,7 @@ use App\Service\Exception\EmailNotVerifiedException;
 use App\Service\Exception\InvalidCredentialsException;
 use App\Service\Exception\InvalidRefreshTokenException;
 use App\Service\Exception\InvalidVerificationTokenException;
+use PDO;
 use Throwable;
 
 final class AuthService
@@ -37,24 +38,40 @@ final class AuthService
         private readonly SessionRepositoryInterface $sessions,
         private readonly RefreshTokenRepositoryInterface $refreshTokens,
         private readonly TokenBlacklistRepositoryInterface $blacklist,
+        private readonly PDO $pdo,
     ) {
     }
 
-    /** Регистрация не выдаёт токен — вход открыт только после подтверждения email. */
+    /**
+     * Регистрация не выдаёт токен — вход открыт только после подтверждения email. Создание
+     * пользователя и запись в outbox идут в одной транзакции: публикация события (EventPublisherInterface
+     * теперь пишет в outbox, а не в RabbitMQ напрямую) больше не может молча потеряться.
+     */
     public function register(RegisterRequest $dto): UserDto
     {
         $verificationToken = bin2hex(random_bytes(32));
 
-        $user = $this->users->create(new CreateUserDto(
-            $dto->name,
-            $dto->email,
-            $this->password->hash($dto->password),
-            $verificationToken,
-            $dto->phone,
-        ));
+        $this->pdo->beginTransaction();
+
+        try {
+            $user = $this->users->create(new CreateUserDto(
+                $dto->name,
+                $dto->email,
+                $this->password->hash($dto->password),
+                $verificationToken,
+                $dto->phone,
+            ));
+
+            $this->publishUserRegistered($user);
+
+            $this->pdo->commit();
+        } catch (Throwable $e) {
+            $this->pdo->rollBack();
+
+            throw $e;
+        }
 
         $this->sendVerificationEmail($user, $verificationToken);
-        $this->publishUserRegistered($user);
 
         return $user;
     }
@@ -175,17 +192,12 @@ final class AuthService
         }
     }
 
-    /** Тот же принцип: очередь недоступна — регистрация всё равно должна завершиться успешно. */
     private function publishUserRegistered(UserDto $user): void
     {
-        try {
-            $this->eventPublisher->publish('user.registered', [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-            ]);
-        } catch (Throwable $e) {
-            error_log('Failed to publish user.registered event: ' . $e->getMessage());
-        }
+        $this->eventPublisher->publish('user.registered', [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+        ]);
     }
 }

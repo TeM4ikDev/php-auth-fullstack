@@ -3,8 +3,10 @@ import { Loader } from "@/components/layout/Loader";
 import { NavFooter } from "@/components/layout/NavFooter";
 import NotFound from "@/components/layout/NotFound";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
+import { CatalogPage } from "@/pages/CatalogPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { MainPage } from "@/pages/MainPage";
+import { ProductPage } from "@/pages/ProductPage";
 import { ProfilePage } from "@/pages/ProfilePage";
 import { RegisterPage } from "@/pages/RegisterPage";
 import { VerifyEmailPage } from "@/pages/VerifyEmailPage";
@@ -32,6 +34,8 @@ const AppContent = observer(() => {
                         <Route path={RoutesConfig.LOGIN.path} element={<LoginPage />} />
                         <Route path={RoutesConfig.REGISTER.path} element={<RegisterPage />} />
                         <Route path={RoutesConfig.VERIFY_EMAIL.path} element={<VerifyEmailPage />} />
+                        <Route path={RoutesConfig.CATALOG.path} element={<CatalogPage />} />
+                        <Route path={RoutesConfig.PRODUCT.path} element={<ProductPage />} />
 
                         <Route
                             path={RoutesConfig.PROFILE.path}

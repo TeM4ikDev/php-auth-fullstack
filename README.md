@@ -1,10 +1,11 @@
 # php-auth-fullstack
 
 React (Vite) + PHP за nginx, PostgreSQL, JWT-авторизация (access/refresh, сессии и blacklist в
-Redis). Два микросервиса в `backend/`: **auth-service** (`backend/auth-service/`) и
+Redis). Три микросервиса в `backend/`: **auth-service** (`backend/auth-service/`),
 **notification-service** (`backend/notification-service/`, consumer RabbitMQ с retry/DLQ,
-история в MongoDB, письма через Mailhog), плюс `client/` и `admin-panel/` (Refine) — без
-отдельного Gateway.
+история в MongoDB, письма через Mailhog) и **catalog-service** (`backend/catalog-service/`,
+Laravel — товары/категории/атрибуты/сторы/остатки, консьюмер и outbox-relay RabbitMQ, изображения
+в S3-совместимом хранилище), плюс `client/` и `admin-panel/` (Refine) — без отдельного Gateway.
 
 ## Запуск через Docker
 
@@ -12,43 +13,56 @@ Redis). Два микросервиса в `backend/`: **auth-service** (`backen
 docker compose up -d --build
 docker compose exec php php /var/www/migrate.php
 docker compose exec php php /var/www/seed.php   # первый администратор из ADMIN_EMAIL/ADMIN_PASSWORD
+docker compose exec catalog php artisan migrate
 ```
 
 Сайт: `http://localhost:8081`. Админка: `http://localhost:8082`.
-Notification-service API: `http://localhost:8083`.
+Notification-service API: `http://localhost:8083`. Catalog-service API: `http://localhost:8084`.
 Adminer (Postgres): `http://localhost:1500`. Mailhog: `http://localhost:8025`.
 RabbitMQ management UI: `http://localhost:15672` (guest/guest). MongoDB: `localhost:27017`.
-Redis: `localhost:6379`.
+Redis: `localhost:6379`. S3-совместимое хранилище изображений (adobe/s3mock): `localhost:9000`.
+
+Catalog-service использует отдельную базу `catalog` в том же контейнере `postgres` — роль и база
+создаются **init-скриптом** `backend/auth-service/database/init/10-catalog-db.sh`, который Postgres
+выполняет только на пустом data-dir. Если `backend/auth-service/postgres-data` уже существует с
+прошлого раза (без базы `catalog`), сначала пройдите «Полная очистка БД» ниже.
+
+> MinIO убрал бесплатную раздачу образа `minio/minio` с Docker Hub — для локальной разработки
+> используется S3-совместимый `adobe/s3mock` (сервис в compose всё равно называется `minio`).
 
 ## Полная очистка БД (сброс с нуля)
 
 Данные Postgres и MongoDB — это bind-mount папки на хосте (`backend/auth-service/postgres-data`,
-`backend/notification-service/mongo-data`), а не именованные Docker-тома, поэтому
+`backend/notification-service/mongo-data`), а изображения catalog-service лежат в
+`backend/catalog-service/minio-data` — ни то, ни другое не именованные Docker-тома, поэтому
 `docker compose down -v` их не удаляет. Чтобы стереть всё и поднять чистую БД:
 
 Bash / Git Bash:
 
 ```bash
 docker compose down
-rm -rf backend/auth-service/postgres-data backend/notification-service/mongo-data
+rm -rf backend/auth-service/postgres-data backend/notification-service/mongo-data backend/catalog-service/minio-data
 docker compose up -d --build
 docker compose exec php php /var/www/migrate.php
 docker compose exec php php /var/www/seed.php
+docker compose exec catalog php artisan migrate
 ```
 
 PowerShell (Windows):
 
 ```powershell
 docker compose down
-Remove-Item -Recurse -Force backend/auth-service/postgres-data, backend/notification-service/mongo-data
+Remove-Item -Recurse -Force backend/auth-service/postgres-data, backend/notification-service/mongo-data, backend/catalog-service/minio-data
 docker compose up -d --build
 docker compose exec php php /var/www/migrate.php
 docker compose exec php php /var/www/seed.php
+docker compose exec catalog php artisan migrate
 ```
 
 Если нужно сбросить только Postgres (например, перед интеграционными тестами с чистого листа) —
 достаточно удалить `backend/auth-service/postgres-data` и пересоздать контейнер `postgres`:
-`docker compose up -d --force-recreate postgres`, затем снова `migrate.php`/`seed.php`.
+`docker compose up -d --force-recreate postgres`, затем снова `migrate.php`/`seed.php`/`artisan migrate`
+(удаление `postgres-data` стирает и базу `catalog` — init-скрипт создаст её заново).
 
 ## Тесты
 

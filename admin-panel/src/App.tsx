@@ -15,11 +15,17 @@ import { App as AntdApp } from "antd";
 import { BrowserRouter, Outlet, Route, Routes } from "react-router";
 import { Header } from "./components/header";
 import { ColorModeContextProvider } from "./contexts/color-mode";
+import { StoreScopeProvider } from "./contexts/store-scope";
+import { AttributeCreate, AttributeEdit, AttributeList } from "./pages/attributes";
+import { CategoryList } from "./pages/categories";
 import { Login } from "./pages/login";
 import { NotificationList } from "./pages/notifications";
+import { ProductCreate, ProductEdit, ProductList } from "./pages/products";
+import { StoreCreate, StoreEdit, StoreList } from "./pages/stores";
 import { UserEdit, UserList, UserShow } from "./pages/users";
 import { accessControlProvider } from "./providers/accessControl";
 import { authProvider } from "./providers/auth";
+import { catalogDataProvider } from "./providers/catalog";
 import { dataProvider, notificationsDataProvider } from "./providers/data";
 
 /** Analyst не видит users — первый доступный ему ресурс это notifications. */
@@ -41,7 +47,7 @@ function App() {
           <AntdApp>
             <DevtoolsProvider>
               <Refine
-                dataProvider={{ default: dataProvider, notifications: notificationsDataProvider }}
+                dataProvider={{ default: dataProvider, notifications: notificationsDataProvider, catalog: catalogDataProvider }}
                 notificationProvider={useNotificationProvider}
                 routerProvider={routerProvider}
                 authProvider={authProvider}
@@ -63,6 +69,40 @@ function App() {
                       dataProviderName: "notifications",
                     },
                   },
+                  {
+                    name: "stores",
+                    list: "/stores",
+                    create: "/stores/create",
+                    edit: "/stores/edit/:id",
+                    meta: {
+                      dataProviderName: "catalog",
+                    },
+                  },
+                  {
+                    name: "categories",
+                    list: "/categories",
+                    meta: {
+                      dataProviderName: "catalog",
+                    },
+                  },
+                  {
+                    name: "attributes",
+                    list: "/attributes",
+                    create: "/attributes/create",
+                    edit: "/attributes/edit/:id",
+                    meta: {
+                      dataProviderName: "catalog",
+                    },
+                  },
+                  {
+                    name: "products",
+                    list: "/products",
+                    create: "/products/create",
+                    edit: "/products/edit/:id",
+                    meta: {
+                      dataProviderName: "catalog",
+                    },
+                  },
                 ]}
                 options={{
                   syncWithLocation: true,
@@ -82,9 +122,11 @@ function App() {
                   <Route
                     element={
                       <Authenticated key="authenticated-inner" fallback={<CatchAllNavigate to="/login" />}>
-                        <ThemedLayout Header={Header} Sider={(props) => <ThemedSider {...props} fixed />}>
-                          <Outlet />
-                        </ThemedLayout>
+                        <StoreScopeProvider>
+                          <ThemedLayout Header={Header} Sider={(props) => <ThemedSider {...props} fixed />}>
+                            <Outlet />
+                          </ThemedLayout>
+                        </StoreScopeProvider>
                       </Authenticated>
                     }
                   >
@@ -103,6 +145,52 @@ function App() {
                     </Route>
                     <Route path="/notifications">
                       <Route index element={<NotificationList />} />
+                    </Route>
+                    <Route
+                      path="/stores"
+                      element={
+                        <CanAccess resource="stores" action="list" fallback={<ErrorComponent />}>
+                          <Outlet />
+                        </CanAccess>
+                      }
+                    >
+                      <Route index element={<StoreList />} />
+                      <Route path="create" element={<StoreCreate />} />
+                      <Route path="edit/:id" element={<StoreEdit />} />
+                    </Route>
+                    <Route
+                      path="/categories"
+                      element={
+                        <CanAccess resource="categories" action="list" fallback={<ErrorComponent />}>
+                          <Outlet />
+                        </CanAccess>
+                      }
+                    >
+                      <Route index element={<CategoryList />} />
+                    </Route>
+                    <Route
+                      path="/attributes"
+                      element={
+                        <CanAccess resource="attributes" action="list" fallback={<ErrorComponent />}>
+                          <Outlet />
+                        </CanAccess>
+                      }
+                    >
+                      <Route index element={<AttributeList />} />
+                      <Route path="create" element={<AttributeCreate />} />
+                      <Route path="edit/:id" element={<AttributeEdit />} />
+                    </Route>
+                    <Route
+                      path="/products"
+                      element={
+                        <CanAccess resource="products" action="list" fallback={<ErrorComponent />}>
+                          <Outlet />
+                        </CanAccess>
+                      }
+                    >
+                      <Route index element={<ProductList />} />
+                      <Route path="create" element={<ProductCreate />} />
+                      <Route path="edit/:id" element={<ProductEdit />} />
                     </Route>
                     <Route path="*" element={<ErrorComponent />} />
                   </Route>

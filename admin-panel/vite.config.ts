@@ -6,9 +6,10 @@ export default defineConfig(({ mode }) => {
   // client's nginx already proxies /api to php:9000 — reuse it in dev instead of
   // talking to the php-fpm container directly, which isn't published on the host.
   const target = env.VITE_PROXY_TARGET || "http://localhost:8081";
-  // notification-service имеет собственный nginx на отдельном порту — /api/notifications
-  // должен матчиться раньше общего /api, поэтому объявлен первым (порядок ключей важен для Vite)
+  // notification-service и catalog-service имеют собственный nginx на отдельных портах —
+  // их префиксы должны матчиться раньше общего /api (порядок ключей важен для Vite)
   const notificationTarget = env.VITE_NOTIFICATION_PROXY_TARGET || "http://localhost:8083";
+  const catalogTarget = env.VITE_CATALOG_PROXY_TARGET || "http://localhost:8084";
 
   return {
     plugins: [react()],
@@ -17,6 +18,14 @@ export default defineConfig(({ mode }) => {
       proxy: {
         "/api/notifications": {
           target: notificationTarget,
+          changeOrigin: true,
+        },
+        "/api/catalog": {
+          target: catalogTarget,
+          changeOrigin: true,
+        },
+        "/media": {
+          target: catalogTarget,
           changeOrigin: true,
         },
         "/api": {

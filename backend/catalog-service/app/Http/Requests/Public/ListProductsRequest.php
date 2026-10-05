@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Public;
+
+use App\Application\Dto\ProductFilter;
+use Illuminate\Foundation\Http\FormRequest;
+
+final class ListProductsRequest extends FormRequest
+{
+    private const DEFAULT_PER_PAGE = 20;
+
+    private const MAX_PER_PAGE = 100;
+
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'storeId' => ['required', 'integer', 'min:1'],
+            'categoryId' => ['sometimes', 'integer', 'min:1'],
+            'minPrice' => ['sometimes', 'integer', 'min:0'],
+            'maxPrice' => ['sometimes', 'integer', 'min:0'],
+            'inStock' => ['sometimes', 'boolean'],
+            'attr' => ['sometimes', 'array'],
+            'page' => ['sometimes', 'integer', 'min:1'],
+            'perPage' => ['sometimes', 'integer', 'min:1', 'max:' . self::MAX_PER_PAGE],
+        ];
+    }
+
+    public function toFilter(): ProductFilter
+    {
+        $perPage = min((int) ($this->input('perPage') ?? self::DEFAULT_PER_PAGE), self::MAX_PER_PAGE);
+
+        return new ProductFilter(
+            storeId: (int) $this->validated('storeId'),
+            categoryId: $this->filled('categoryId') ? (int) $this->input('categoryId') : null,
+            minPriceMinor: $this->filled('minPrice') ? (int) $this->input('minPrice') : null,
+            maxPriceMinor: $this->filled('maxPrice') ? (int) $this->input('maxPrice') : null,
+            inStock: $this->has('inStock') ? $this->boolean('inStock') : null,
+            attributes: (array) $this->input('attr', []),
+            status: 'active',
+            page: (int) ($this->input('page') ?? 1),
+            perPage: max(1, $perPage),
+        );
+    }
+}

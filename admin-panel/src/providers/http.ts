@@ -114,3 +114,46 @@ export const request = async <T>(path: string, options: RequestOptions = {}): Pr
     return performRequest<T>(path, options, newToken);
   }
 };
+
+const performUpload = async <T>(
+  path: string,
+  formData: FormData,
+  query: RequestOptions["query"],
+  token: string | null,
+): Promise<T> => {
+  const response = await fetch(buildUrl(path, query), {
+    method: "POST",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    // Content-Type с boundary выставляет сам браузер — нельзя задавать вручную для FormData.
+    body: formData,
+  });
+
+  const payload = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const message =
+      payload && typeof payload === "object" && "error" in payload
+        ? String(payload.error)
+        : `Request failed with status ${response.status}`;
+
+    throw new HttpError(message, response.status);
+  }
+
+  return payload as T;
+};
+
+/** Multipart-загрузка (изображения товара) — отдельный путь от request(), т.к. тело не JSON. */
+export const uploadFile = async <T>(path: string, formData: FormData, query?: RequestOptions["query"]): Promise<T> => {
+  const token = localStorage.getItem(TOKEN_KEY);
+
+  try {
+    return await performUpload<T>(path, formData, query, token);
+  } catch (error) {
+    if (!(error instanceof HttpError) || error.statusCode !== 401) {
+      throw error;
+    }
+
+    const newToken = await refreshAccessToken();
+    return performUpload<T>(path, formData, query, newToken);
+  }
+};

@@ -19,6 +19,16 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       proxy: {
+        // catalog-service имеет собственный nginx на отдельном порту — /api/catalog и
+        // /media должны матчиться раньше общего /api (порядок ключей важен для Vite)
+        '/api/catalog': {
+          target: env.VITE_CATALOG_PROXY_TARGET || 'http://localhost:8084',
+          changeOrigin: true,
+        },
+        '/media': {
+          target: env.VITE_CATALOG_PROXY_TARGET || 'http://localhost:8084',
+          changeOrigin: true,
+        },
         // Запросы к /api уходят на бэкенд, поэтому в браузере
         // это остаётся тем же origin — без CORS.
         '/api': {

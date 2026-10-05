@@ -1,5 +1,5 @@
 import { createAxiosInstance } from "@/api/axios.api";
-import { HomeIcon, UserIcon } from "lucide-react";
+import { HomeIcon, Store, UserIcon } from "lucide-react";
 import type { ElementType } from "react";
 
 export type Route = {
@@ -21,6 +21,8 @@ const routes = {
     REGISTER: { path: '/register', label: 'Sign up' },
     VERIFY_EMAIL: { path: '/verify-email', label: 'Verify email' },
     PROFILE: { path: '/profile', label: 'Profile', showInHeader: true, icon: UserIcon },
+    CATALOG: { path: '/catalog', label: 'Catalog', showInHeader: true, icon: Store },
+    PRODUCT: { path: '/catalog/:slug', label: 'Product' },
     NOT_FOUND: { path: '/404', label: 'Page not found', disabled: true },
 } satisfies Routes;
 
@@ -50,6 +52,13 @@ class ApiConfig {
         baseInstance: createAxiosInstance(''),
         root: 'profile',
         password: 'profile/password',
+    };
+
+    catalog = {
+        baseInstance: createAxiosInstance('catalog/'),
+        stores: 'stores',
+        categories: 'categories',
+        products: 'products',
     };
 }
 

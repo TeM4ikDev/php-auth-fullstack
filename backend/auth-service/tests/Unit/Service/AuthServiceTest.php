@@ -23,6 +23,7 @@ use App\Service\Exception\InvalidRefreshTokenException;
 use App\Service\JwtService;
 use App\Service\MailerInterface;
 use App\Service\PasswordService;
+use PDO;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Tests\Doubles\InMemoryRefreshTokenRepository;
@@ -56,6 +57,7 @@ final class AuthServiceTest extends TestCase
             $this->createStub(SessionRepositoryInterface::class),
             $this->createStub(RefreshTokenRepositoryInterface::class),
             $this->createStub(TokenBlacklistRepositoryInterface::class),
+            $this->pdo(),
         );
 
         $user = $service->register(RegisterRequest::fromArray([
@@ -172,7 +174,15 @@ final class AuthServiceTest extends TestCase
             $sessions ?? $this->createStub(SessionRepositoryInterface::class),
             $refreshTokens ?? $this->createStub(RefreshTokenRepositoryInterface::class),
             $blacklist ?? $this->createStub(TokenBlacklistRepositoryInterface::class),
+            $this->pdo(),
         );
+    }
+
+    // register() wraps user creation in a PDO transaction; a real in-memory SQLite
+    // connection makes beginTransaction()/commit() work without mocking each call.
+    private function pdo(): PDO
+    {
+        return new PDO('sqlite::memory:');
     }
 
     private function user(UserRole $role = UserRole::Customer, bool $banned = false, bool $verified = true): UserDto
