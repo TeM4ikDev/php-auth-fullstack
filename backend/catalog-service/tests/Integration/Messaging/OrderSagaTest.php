@@ -4,29 +4,24 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Messaging;
 
-use App\Application\Service\PublishOutboxBatch;
-use App\Application\Service\ReleaseStock;
-use App\Application\Service\ReserveStock;
-use App\Domain\Entity;
-use App\Infrastructure\Messaging\AmqpEventPublisher;
-use App\Infrastructure\Messaging\Handler\OrderCreatedHandler;
-use App\Infrastructure\Messaging\Handler\StockReleaseRequestedHandler;
-use App\Infrastructure\Messaging\OutboxWriter;
-use App\Infrastructure\Messaging\ProcessedEventGuard;
-use App\Infrastructure\Repository\CriteriaCompiler;
-use App\Infrastructure\Repository\QueryBuilderCatalogRepository;
+use App\Messaging\AmqpEventPublisher;
+use App\Messaging\EventPublisherInterface;
+use App\Messaging\Handler\OrderCreatedHandler;
+use App\Messaging\Handler\StockReleaseRequestedHandler;
+use App\Models\Category;
+use App\Models\OutboxEvent;
+use App\Models\Product;
+use App\Models\Stock;
+use App\Models\Store;
+use App\Console\Commands\OutboxRelayCommand;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 
 final class OrderSagaTest extends MessagingTestCase
 {
-    private QueryBuilderCatalogRepository $repository;
-
     private OrderCreatedHandler $orderCreated;
 
     private StockReleaseRequestedHandler $releaseRequested;
-
-    private PublishOutboxBatch $publishOutboxBatch;
 
     private int $storeId;
 
@@ -36,37 +31,26 @@ final class OrderSagaTest extends MessagingTestCase
     {
         parent::setUp();
 
-        $this->repository = new QueryBuilderCatalogRepository($this->connection, new CriteriaCompiler());
-        $outbox = new OutboxWriter($this->repository);
-        $guard = new ProcessedEventGuard($this->connection);
+        $this->app->bind(EventPublisherInterface::class, fn () => new AmqpEventPublisher($this->connections, $this->amqpConfig));
 
-        $this->orderCreated = new OrderCreatedHandler($this->repository, $guard, new ReserveStock($this->repository, $outbox));
-        $this->releaseRequested = new StockReleaseRequestedHandler($this->repository, $guard, new ReleaseStock($this->repository, $outbox));
-
-        $publisher = new AmqpEventPublisher($this->connections, $this->amqpConfig);
-        $this->publishOutboxBatch = new PublishOutboxBatch($this->repository, $publisher);
+        $this->orderCreated = $this->app->make(OrderCreatedHandler::class);
+        $this->releaseRequested = $this->app->make(StockReleaseRequestedHandler::class);
 
         // Биндим ДО публикации — topic exchange не доставит сообщение в очередь без привязки.
         $this->channel()->queue_bind($this->amqpConfig->queue, $this->amqpConfig->exchange, 'stock.reserved');
         $this->channel()->queue_bind($this->amqpConfig->queue, $this->amqpConfig->exchange, 'stock.changed');
 
-        $now = date('Y-m-d H:i:s');
-        $this->storeId = $this->repository->insert(Entity::Store, [
-            'name' => 'Saga Store', 'slug' => 'saga-' . bin2hex(random_bytes(4)),
-            'currency' => 'USD', 'status' => 'active', 'created_at' => $now, 'updated_at' => $now,
+        $store = Store::create(['name' => 'Saga Store', 'slug' => 'saga-' . bin2hex(random_bytes(4)), 'currency' => 'USD', 'status' => 'active']);
+        $category = Category::create(['store_id' => $store->id, 'parent_id' => null, 'name' => 'Cat', 'slug' => 'cat-' . bin2hex(random_bytes(4)), 'position' => 0]);
+        $product = Product::create([
+            'store_id' => $store->id, 'category_id' => $category->id, 'sku' => 'SKU-' . bin2hex(random_bytes(4)),
+            'slug' => 'prod-' . bin2hex(random_bytes(4)), 'name' => 'Product', 'price_minor' => 100,
+            'currency' => 'USD', 'status' => 'active',
         ]);
-        $categoryId = $this->repository->insert(Entity::Category, [
-            'store_id' => $this->storeId, 'parent_id' => null, 'name' => 'Cat', 'slug' => 'cat-' . bin2hex(random_bytes(4)),
-            'position' => 0, 'created_at' => $now, 'updated_at' => $now,
-        ]);
-        $this->productId = $this->repository->insert(Entity::Product, [
-            'store_id' => $this->storeId, 'category_id' => $categoryId, 'sku' => 'SKU-' . bin2hex(random_bytes(4)),
-            'slug' => 'prod-' . bin2hex(random_bytes(4)), 'name' => 'Product', 'description' => null,
-            'price_minor' => 100, 'currency' => 'USD', 'status' => 'active', 'created_at' => $now, 'updated_at' => $now,
-        ]);
-        $this->repository->insert(Entity::Stock, [
-            'product_id' => $this->productId, 'store_id' => $this->storeId, 'quantity' => 10, 'reserved' => 0, 'updated_at' => $now,
-        ]);
+        Stock::create(['product_id' => $product->id, 'store_id' => $store->id, 'quantity' => 10, 'reserved' => 0]);
+
+        $this->storeId = $store->id;
+        $this->productId = $product->id;
     }
 
     #[Test]
@@ -80,10 +64,9 @@ final class OrderSagaTest extends MessagingTestCase
             'items' => [['productId' => $this->productId, 'quantity' => 3]],
         ]);
 
-        $stock = $this->repository->findOneBy(Entity::Stock, [['product_id', '=', $this->productId]]);
-        self::assertSame(3, $stock['reserved']);
+        self::assertSame(3, Stock::query()->where('product_id', $this->productId)->first()->reserved);
 
-        $this->publishOutboxBatch->handle(10);
+        $this->relayOutbox();
 
         // Релей шлёт stock.changed (на каждую позицию) и stock.reserved (один раз, с orderId) —
         // порядок публикации не гарантирован клиентским кодом теста, поэтому разбираем оба.
@@ -116,11 +99,10 @@ final class OrderSagaTest extends MessagingTestCase
             'items' => [['productId' => $this->productId, 'quantity' => 999]],
         ]);
 
-        $stock = $this->repository->findOneBy(Entity::Stock, [['product_id', '=', $this->productId]]);
-        self::assertSame(0, $stock['reserved']);
+        self::assertSame(0, Stock::query()->where('product_id', $this->productId)->first()->reserved);
 
-        $failures = $this->repository->findBy(Entity::OutboxEvent, [['routing_key', '=', 'stock.reservation_failed']]);
-        self::assertCount(1, $failures);
+        $failures = OutboxEvent::query()->where('routing_key', 'stock.reservation_failed')->count();
+        self::assertSame(1, $failures);
     }
 
     #[Test]
@@ -133,11 +115,10 @@ final class OrderSagaTest extends MessagingTestCase
         $this->orderCreated->handle($eventId, $payload);
         $this->orderCreated->handle($eventId, $payload);
 
-        $stock = $this->repository->findOneBy(Entity::Stock, [['product_id', '=', $this->productId]]);
-        self::assertSame(2, $stock['reserved'], 'Second delivery with the same eventId must be a no-op.');
+        self::assertSame(2, Stock::query()->where('product_id', $this->productId)->first()->reserved, 'Second delivery with the same eventId must be a no-op.');
 
-        $reservedEvents = $this->repository->findBy(Entity::OutboxEvent, [['routing_key', '=', 'stock.reserved']]);
-        self::assertCount(1, $reservedEvents);
+        $reservedEvents = OutboxEvent::query()->where('routing_key', 'stock.reserved')->count();
+        self::assertSame(1, $reservedEvents);
     }
 
     #[Test]
@@ -152,14 +133,21 @@ final class OrderSagaTest extends MessagingTestCase
         $releaseEventId = (string) Str::uuid();
         $this->releaseRequested->handle($releaseEventId, ['orderId' => $orderId, 'reason' => 'payment_failed']);
 
-        $stock = $this->repository->findOneBy(Entity::Stock, [['product_id', '=', $this->productId]]);
-        self::assertSame(0, $stock['reserved']);
+        self::assertSame(0, Stock::query()->where('product_id', $this->productId)->first()->reserved);
 
         // повторная доставка — no-op, без второго stock.changed сверх тех, что уже были записаны
-        $before = $this->repository->countBy(Entity::OutboxEvent, [['routing_key', '=', 'stock.changed']]);
+        $before = OutboxEvent::query()->where('routing_key', 'stock.changed')->count();
         $this->releaseRequested->handle($releaseEventId, ['orderId' => $orderId, 'reason' => 'payment_failed']);
-        $after = $this->repository->countBy(Entity::OutboxEvent, [['routing_key', '=', 'stock.changed']]);
+        $after = OutboxEvent::query()->where('routing_key', 'stock.changed')->count();
 
         self::assertSame($before, $after);
+    }
+
+    private function relayOutbox(): void
+    {
+        $command = $this->app->make(OutboxRelayCommand::class);
+        $relay = new \ReflectionMethod($command, 'relayBatch');
+        $relay->setAccessible(true);
+        $relay->invoke($command);
     }
 }

@@ -14,6 +14,7 @@ use App\Messaging\AmqpRetryPublisher;
 use App\Messaging\RabbitMqConnectionFactory;
 use App\Messaging\RetryTopology;
 use App\Repository\MongoNotificationRepository;
+use App\Repository\MongoProcessedEventRepository;
 use App\Service\MailerInterface;
 use App\Service\NotificationProcessor;
 use App\Service\NotificationService;
@@ -37,6 +38,8 @@ final class EventConsumerRetryTest extends IntegrationTestCase
     private RabbitMqConnectionFactory $connections;
 
     private MongoNotificationRepository $notifications;
+
+    private MongoProcessedEventRepository $processedEvents;
 
     protected function setUp(): void
     {
@@ -63,6 +66,7 @@ final class EventConsumerRetryTest extends IntegrationTestCase
         $this->retryConfig = new RetryConfig(2, [200, 200]);
         $this->connections = new RabbitMqConnectionFactory($this->rabbitConfig);
         $this->notifications = new MongoNotificationRepository(new MongoConfig(self::mongoUri(), self::mongoDatabase()));
+        $this->processedEvents = new MongoProcessedEventRepository(new MongoConfig(self::mongoUri(), self::mongoDatabase()));
 
         $this->purgeMongo();
         $this->purgeRabbitMq();
@@ -91,6 +95,7 @@ final class EventConsumerRetryTest extends IntegrationTestCase
             new NotificationService($failingMailer),
             new RetryPolicy($this->retryConfig),
             new AmqpRetryPublisher($this->connections, $this->rabbitConfig, $this->retryConfig),
+            $this->processedEvents,
         );
 
         $dto = new CreateNotificationDto(
@@ -106,7 +111,7 @@ final class EventConsumerRetryTest extends IntegrationTestCase
 
         try {
             // Попытка 1 — падает, уходит в retry.1 (TTL 200мс)
-            $processor->process($dto, 1, null);
+            $processor->process($dto, 1, null, null);
 
             $notificationId = $this->notifications->findAll(10, 0, [])[0]->id;
             self::assertSame(NotificationStatus::Retrying, $this->notifications->findById($notificationId)->status);
@@ -119,7 +124,7 @@ final class EventConsumerRetryTest extends IntegrationTestCase
             $redelivered->ack();
 
             // Попытка 2 (последняя разрешённая) — снова падает, уходит в retry.2
-            $processor->process($dto, (int) $headers['x-attempt'], (string) $headers['x-notification-id']);
+            $processor->process($dto, (int) $headers['x-attempt'], (string) $headers['x-notification-id'], null);
             self::assertSame(NotificationStatus::Retrying, $this->notifications->findById($notificationId)->status);
 
             $redelivered2 = $this->waitForMessage($channel, $this->rabbitConfig->queue, 2_000);
@@ -130,7 +135,7 @@ final class EventConsumerRetryTest extends IntegrationTestCase
             $redelivered2->ack();
 
             // Попытка 3 — попытки исчерпаны (maxAttempts=2), уходит в DLQ
-            $processor->process($dto, (int) $headers2['x-attempt'], (string) $headers2['x-notification-id']);
+            $processor->process($dto, (int) $headers2['x-attempt'], (string) $headers2['x-notification-id'], null);
 
             $final = $this->notifications->findById($notificationId);
             self::assertSame(NotificationStatus::Failed, $final->status);
@@ -165,7 +170,9 @@ final class EventConsumerRetryTest extends IntegrationTestCase
 
     private function purgeMongo(): void
     {
-        (new MongoClient(self::mongoUri()))->selectCollection(self::mongoDatabase(), 'notifications')->deleteMany([]);
+        $client = new MongoClient(self::mongoUri());
+        $client->selectCollection(self::mongoDatabase(), 'notifications')->deleteMany([]);
+        $client->selectCollection(self::mongoDatabase(), 'processed_events')->deleteMany([]);
     }
 
     private function purgeRabbitMq(): void

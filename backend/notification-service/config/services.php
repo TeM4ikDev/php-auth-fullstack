@@ -19,7 +19,9 @@ use App\Messaging\AmqpRetryPublisher;
 use App\Messaging\RetryPublisherInterface;
 use App\Redis\RedisConnectionFactory;
 use App\Repository\MongoNotificationRepository;
+use App\Repository\MongoProcessedEventRepository;
 use App\Repository\NotificationRepositoryInterface;
+use App\Repository\ProcessedEventRepositoryInterface;
 use App\Repository\RedisTokenBlacklistRepository;
 use App\Repository\TokenBlacklistRepositoryInterface;
 use App\Service\JwtService;
@@ -70,6 +72,11 @@ return static function (Container $container): void {
     $container->singleton(
         NotificationRepositoryInterface::class,
         static fn (Container $c): NotificationRepositoryInterface => new MongoNotificationRepository($c->get(MongoConfig::class)),
+    );
+
+    $container->singleton(
+        ProcessedEventRepositoryInterface::class,
+        static fn (Container $c): ProcessedEventRepositoryInterface => new MongoProcessedEventRepository($c->get(MongoConfig::class)),
     );
 
     $container->singleton(PHPMailer::class, static fn (Container $c): PHPMailer => $c->get(PhpMailerFactory::class)->create());

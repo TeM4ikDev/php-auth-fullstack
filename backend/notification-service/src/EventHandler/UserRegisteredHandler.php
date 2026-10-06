@@ -14,12 +14,13 @@ final class UserRegisteredHandler implements EventHandlerInterface
     {
     }
 
-    public function handle(array $payload, int $attempt, ?string $notificationId): void
+    public function handle(array $payload, int $attempt, ?string $notificationId, ?string $eventId): void
     {
         $this->processor->process(
             new CreateNotificationDto('user.registered', NotificationChannel::Email, (string) $payload['email'], $payload),
             $attempt,
             $notificationId,
+            $eventId,
         );
     }
 }

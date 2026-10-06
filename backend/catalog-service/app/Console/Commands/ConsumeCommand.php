@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Infrastructure\Messaging\EventEnvelope;
-use App\Infrastructure\Messaging\Handler\OrderCreatedHandler;
-use App\Infrastructure\Messaging\Handler\StockReleaseRequestedHandler;
-use App\Infrastructure\Messaging\RabbitMqConfig;
-use App\Infrastructure\Messaging\RabbitMqConnectionFactory;
-use App\Infrastructure\Messaging\RetryConfig;
-use App\Infrastructure\Messaging\RetryPublisher;
-use App\Infrastructure\Messaging\RetryTopology;
+use App\Messaging\EventEnvelope;
+use App\Messaging\Handler\OrderCreatedHandler;
+use App\Messaging\Handler\StockReleaseRequestedHandler;
+use App\Messaging\RabbitMqConfig;
+use App\Messaging\RabbitMqConnectionFactory;
+use App\Messaging\RetryConfig;
+use App\Messaging\RetryPublisher;
+use App\Messaging\RetryTopology;
 use Illuminate\Console\Command;
 use PhpAmqpLib\Message\AMQPMessage;
 use Throwable;

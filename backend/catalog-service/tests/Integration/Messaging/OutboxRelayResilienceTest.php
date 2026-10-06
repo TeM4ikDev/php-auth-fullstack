@@ -4,25 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Messaging;
 
-use App\Application\Service\PublishOutboxBatch;
-use App\Domain\Entity;
-use App\Infrastructure\Messaging\AmqpEventPublisher;
-use App\Infrastructure\Messaging\RabbitMqConfig;
-use App\Infrastructure\Messaging\RabbitMqConnectionFactory;
-use App\Infrastructure\Repository\CriteriaCompiler;
-use App\Infrastructure\Repository\QueryBuilderCatalogRepository;
+use App\Console\Commands\OutboxRelayCommand;
+use App\Messaging\AmqpEventPublisher;
+use App\Messaging\EventPublisherInterface;
+use App\Messaging\RabbitMqConfig;
+use App\Messaging\RabbitMqConnectionFactory;
+use App\Models\OutboxEvent;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
+use ReflectionMethod;
 
 final class OutboxRelayResilienceTest extends MessagingTestCase
 {
-    private QueryBuilderCatalogRepository $repository;
-
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->repository = new QueryBuilderCatalogRepository($this->connection, new CriteriaCompiler());
         $this->channel()->queue_bind($this->amqpConfig->queue, $this->amqpConfig->exchange, 'test.outbox.resilience');
     }
 
@@ -30,11 +27,11 @@ final class OutboxRelayResilienceTest extends MessagingTestCase
     public function a_row_stays_unpublished_while_the_broker_is_unreachable_and_recovers_once_it_is_back(): void
     {
         $eventId = (string) Str::uuid();
-        $outboxId = $this->repository->insert(Entity::OutboxEvent, [
+        $row = OutboxEvent::create([
             'event_id' => $eventId,
             'routing_key' => 'test.outbox.resilience',
-            'payload' => json_encode(['ok' => true]),
-            'occurred_at' => date('Y-m-d H:i:s'),
+            'payload' => ['ok' => true],
+            'occurred_at' => now(),
             'published_at' => null,
             'attempts' => 0,
             'last_error' => null,
@@ -46,25 +43,31 @@ final class OutboxRelayResilienceTest extends MessagingTestCase
             $this->amqpConfig->requeueExchange, $this->amqpConfig->dlxExchange, $this->amqpConfig->dlqQueue,
         );
         $brokenPublisher = new AmqpEventPublisher(new RabbitMqConnectionFactory($unreachableConfig), $unreachableConfig);
-        $brokenRelay = new PublishOutboxBatch($this->repository, $brokenPublisher);
 
-        $brokenRelay->handle(10);
+        $this->relayOutbox($brokenPublisher);
 
-        $row = $this->repository->find(Entity::OutboxEvent, $outboxId);
-        self::assertNull($row['published_at'], 'Row must stay unpublished while the broker is unreachable.');
-        self::assertSame(1, $row['attempts']);
-        self::assertNotNull($row['last_error']);
+        $row->refresh();
+        self::assertNull($row->published_at, 'Row must stay unpublished while the broker is unreachable.');
+        self::assertSame(1, $row->attempts);
+        self::assertNotNull($row->last_error);
 
         // "Брокер снова доступен" — тот же relay, но с рабочим publisher'ом.
         $workingPublisher = new AmqpEventPublisher($this->connections, $this->amqpConfig);
-        $workingRelay = new PublishOutboxBatch($this->repository, $workingPublisher);
-        $workingRelay->handle(10);
+        $this->relayOutbox($workingPublisher);
 
-        $row = $this->repository->find(Entity::OutboxEvent, $outboxId);
-        self::assertNotNull($row['published_at'], 'Row must be published once the broker is back.');
+        $row->refresh();
+        self::assertNotNull($row->published_at, 'Row must be published once the broker is back.');
 
         $message = $this->waitForMessage($this->amqpConfig->queue);
         self::assertNotNull($message);
         self::assertSame($eventId, json_decode($message->getBody(), true)['eventId']);
+    }
+
+    private function relayOutbox(EventPublisherInterface $publisher): void
+    {
+        $command = new OutboxRelayCommand($publisher);
+        $relay = new ReflectionMethod($command, 'relayBatch');
+        $relay->setAccessible(true);
+        $relay->invoke($command);
     }
 }

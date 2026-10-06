@@ -7,11 +7,18 @@ namespace App\Messaging;
 use App\Config\RabbitMqConfig;
 use App\Config\RetryConfig;
 use App\Dto\RetryMessageDto;
+use PhpAmqpLib\Channel\AMQPChannel;
+use PhpAmqpLib\Connection\AMQPStreamConnection;
 use PhpAmqpLib\Message\AMQPMessage;
 use PhpAmqpLib\Wire\AMQPTable;
 
+/** Соединение переиспользуется между вызовами — notification-worker долгоживущий процесс. */
 final class AmqpRetryPublisher implements RetryPublisherInterface
 {
+    private ?AMQPStreamConnection $connection = null;
+
+    private ?AMQPChannel $channel = null;
+
     public function __construct(
         private readonly RabbitMqConnectionFactory $connections,
         private readonly RabbitMqConfig $config,
@@ -56,29 +63,32 @@ final class AmqpRetryPublisher implements RetryPublisherInterface
         string $notificationId,
         int $attemptHeader,
     ): void {
-        $connection = $this->connections->create();
+        $channel = $this->channel();
+        RetryTopology::declare($channel, $this->config, $this->retryConfig);
 
-        try {
-            $channel = $connection->channel();
-            RetryTopology::declare($channel, $this->config, $this->retryConfig);
+        $message = new AMQPMessage(
+            (string) json_encode($payload, JSON_THROW_ON_ERROR),
+            [
+                'content_type' => 'application/json',
+                'delivery_mode' => AMQPMessage::DELIVERY_MODE_PERSISTENT,
+                'application_headers' => new AMQPTable([
+                    'x-event' => $event,
+                    'x-notification-id' => $notificationId,
+                    'x-attempt' => $attemptHeader,
+                ]),
+            ],
+        );
 
-            $message = new AMQPMessage(
-                (string) json_encode($payload, JSON_THROW_ON_ERROR),
-                [
-                    'content_type' => 'application/json',
-                    'delivery_mode' => AMQPMessage::DELIVERY_MODE_PERSISTENT,
-                    'application_headers' => new AMQPTable([
-                        'x-event' => $event,
-                        'x-notification-id' => $notificationId,
-                        'x-attempt' => $attemptHeader,
-                    ]),
-                ],
-            );
+        $channel->basic_publish($message, $exchange, $routingKey);
+    }
 
-            $channel->basic_publish($message, $exchange, $routingKey);
-            $channel->close();
-        } finally {
-            $connection->close();
+    private function channel(): AMQPChannel
+    {
+        if ($this->connection === null || !$this->connection->isConnected()) {
+            $this->connection = $this->connections->create();
+            $this->channel = $this->connection->channel();
         }
+
+        return $this->channel;
     }
 }

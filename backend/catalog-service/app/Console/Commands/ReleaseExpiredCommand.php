@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Application\Service\ReleaseExpiredReservations;
+use App\Services\Stock\ReleaseExpiredReservationsService;
 use Illuminate\Console\Command;
 
 final class ReleaseExpiredCommand extends Command
@@ -13,14 +13,14 @@ final class ReleaseExpiredCommand extends Command
 
     protected $description = 'Освободить резервы стока с истёкшим expires_at';
 
-    public function __construct(private readonly ReleaseExpiredReservations $releaseExpiredReservations)
+    public function __construct(private readonly ReleaseExpiredReservationsService $releaseExpiredReservations)
     {
         parent::__construct();
     }
 
     public function handle(): int
     {
-        $count = $this->releaseExpiredReservations->handle();
+        $count = $this->releaseExpiredReservations->execute();
 
         $this->info("Released {$count} expired reservation(s).");
 

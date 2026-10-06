@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
-use App\Domain\Auth\TokenBlacklistInterface;
-use App\Domain\Auth\TokenType;
-use App\Http\Exception\UnauthenticatedException;
-use App\Infrastructure\Auth\Exception\InvalidTokenException;
-use App\Infrastructure\Auth\Exception\TokenRevokedException;
-use App\Infrastructure\Auth\JwtDecoder;
+use App\Auth\JwtDecoder;
+use App\Enums\TokenType;
+use App\Repositories\Interfaces\TokenBlacklistRepositoryInterface;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,7 +15,7 @@ final class AuthenticateJwt
 {
     public function __construct(
         private readonly JwtDecoder $decoder,
-        private readonly TokenBlacklistInterface $blacklist,
+        private readonly TokenBlacklistRepositoryInterface $blacklist,
     ) {
     }
 
@@ -27,17 +24,17 @@ final class AuthenticateJwt
         $token = $request->bearerToken();
 
         if ($token === null) {
-            throw new UnauthenticatedException();
+            abort(401, 'Authentication required.');
         }
 
         $payload = $this->decoder->decode($token);
 
         if ($payload->type !== TokenType::Access) {
-            throw new InvalidTokenException();
+            abort(401, 'Invalid or expired token.');
         }
 
         if ($this->blacklist->isRevoked($payload->jti)) {
-            throw new TokenRevokedException();
+            abort(401, 'This token has been revoked.');
         }
 
         $request->attributes->set('tokenPayload', $payload);

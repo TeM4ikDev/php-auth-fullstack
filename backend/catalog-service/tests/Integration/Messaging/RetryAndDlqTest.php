@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Messaging;
 
-use App\Infrastructure\Messaging\RetryPublisher;
+use App\Messaging\RetryPublisher;
 use PHPUnit\Framework\Attributes\Test;
 
 final class RetryAndDlqTest extends MessagingTestCase

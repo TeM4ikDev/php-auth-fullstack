@@ -8,6 +8,7 @@ use App\Dto\CreateNotificationDto;
 use App\Dto\RetryMessageDto;
 use App\Messaging\RetryPublisherInterface;
 use App\Repository\NotificationRepositoryInterface;
+use App\Repository\ProcessedEventRepositoryInterface;
 use Throwable;
 
 /** Оркестратор отправки+ретраев: единственное место, которое решает markSent/markRetrying/markFailed. */
@@ -18,17 +19,32 @@ final class NotificationProcessor implements NotificationProcessorInterface
         private readonly NotificationSenderInterface $sender,
         private readonly RetryPolicy $retryPolicy,
         private readonly RetryPublisherInterface $retryPublisher,
+        private readonly ProcessedEventRepositoryInterface $processedEvents,
     ) {
     }
 
-    public function process(CreateNotificationDto $dto, int $attempt, ?string $notificationId): void
+    /**
+     * eventId приходит из конверта события (см. EventConsumer) и отсутствует у сообщений из
+     * собственной retry-цепочки — туда дедупликацию уже обеспечивает notificationId. Отметка
+     * "обработано" ставится только ПОСЛЕ успешной отправки — иначе неудачная попытка никогда
+     * не попадёт на повторную доставку.
+     */
+    public function process(CreateNotificationDto $dto, int $attempt, ?string $notificationId, ?string $eventId): void
     {
+        if ($eventId !== null && $this->processedEvents->isProcessed($eventId)) {
+            return;
+        }
+
         $notification = $notificationId !== null ? $this->notifications->findById($notificationId) : null;
         $notification ??= $this->notifications->create($dto);
 
         try {
             $this->sender->send($dto);
             $this->notifications->markSent($notification->id);
+
+            if ($eventId !== null) {
+                $this->processedEvents->markProcessed($eventId, $dto->event);
+            }
         } catch (Throwable $e) {
             $this->handleFailure($notification->id, $dto, $attempt, $e);
         }

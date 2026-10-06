@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
-use App\Domain\Auth\CatalogActor;
-use App\Domain\Auth\TokenPayload;
-use App\Domain\Auth\UserRole;
-use App\Domain\Entity;
-use App\Domain\Repository\CatalogRepositoryInterface;
-use App\Http\Exception\ForbiddenException;
+use App\Auth\CatalogActor;
+use App\Auth\TokenPayload;
+use App\Enums\UserRole;
+use App\Models\StoreUser;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,32 +18,28 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class RequireCatalogAdmin
 {
-    public function __construct(private readonly CatalogRepositoryInterface $repository)
-    {
-    }
-
     public function handle(Request $request, Closure $next): Response
     {
         $payload = $request->attributes->get('tokenPayload');
 
         if (!$payload instanceof TokenPayload || $payload->role !== UserRole::Admin) {
-            throw new ForbiddenException();
+            abort(403, 'Insufficient permissions.');
         }
 
-        $rows = $this->repository->findBy(Entity::StoreUser, [['user_id', '=', $payload->userId]]);
+        $rows = StoreUser::query()->where('user_id', $payload->userId)->get(['store_id']);
 
-        if ($rows === []) {
-            throw new ForbiddenException('This account has no catalog admin access.');
+        if ($rows->isEmpty()) {
+            abort(403, 'This account has no catalog admin access.');
         }
 
         $isSuperadmin = false;
         $storeIds = [];
 
         foreach ($rows as $row) {
-            if ($row['store_id'] === null) {
+            if ($row->store_id === null) {
                 $isSuperadmin = true;
             } else {
-                $storeIds[] = (int) $row['store_id'];
+                $storeIds[] = (int) $row->store_id;
             }
         }
 

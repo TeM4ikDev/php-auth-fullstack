@@ -1,7 +1,7 @@
-import { PlusOutlined } from "@ant-design/icons";
-import { DeleteButton, EditButton, List, useModalForm } from "@refinedev/antd";
-import { useList } from "@refinedev/core";
-import { Button, Form, Input, InputNumber, Modal, Select, Space, Tree, Typography } from "antd";
+import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
+import { List, useModalForm } from "@refinedev/antd";
+import { useDelete, useList } from "@refinedev/core";
+import { Button, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Tree, Typography } from "antd";
 import type { DataNode } from "antd/es/tree";
 import { useContext } from "react";
 import { StoreSwitcher } from "../../components";
@@ -39,6 +39,15 @@ export const CategoryList = () => {
     onMutationSuccess: () => refetch(),
   });
 
+  const { mutate: deleteCategory } = useDelete();
+
+  const removeCategory = (id: number) => {
+    deleteCategory(
+      { resource: "categories", id, meta: { storeId, dataProviderName: "catalog" } },
+      { onSuccess: () => refetch() },
+    );
+  };
+
   const openCreate = (parentId: number | null) => {
     createModal.show();
     createModal.formProps.form?.setFieldsValue({ parentId, position: 0 });
@@ -55,15 +64,10 @@ export const CategoryList = () => {
             <Text>{node.name}</Text>
             <Text type="secondary">{node.slug}</Text>
             <Button size="small" type="text" icon={<PlusOutlined />} onClick={() => openCreate(node.id)} title="Add subcategory" />
-            <EditButton size="small" hideText onClick={() => editModal.show(node.id)} />
-            <DeleteButton
-              size="small"
-              hideText
-              recordItemId={node.id}
-              resource="categories"
-              meta={{ storeId, dataProviderName: "catalog" }}
-              onSuccess={() => refetch()}
-            />
+            <Button size="small" type="text" icon={<EditOutlined />} onClick={() => editModal.show(node.id)} title="Edit" />
+            <Popconfirm title="Delete this category?" onConfirm={() => removeCategory(node.id)}>
+              <Button size="small" type="text" danger icon={<DeleteOutlined />} title="Delete" />
+            </Popconfirm>
           </Space>
         ),
         children: toTreeData(node.children ?? []),

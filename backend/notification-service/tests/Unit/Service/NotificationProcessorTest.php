@@ -12,6 +12,7 @@ use App\Enum\NotificationChannel;
 use App\Enum\NotificationStatus;
 use App\Messaging\RetryPublisherInterface;
 use App\Repository\NotificationRepositoryInterface;
+use App\Repository\ProcessedEventRepositoryInterface;
 use App\Service\NotificationProcessor;
 use App\Service\NotificationSenderInterface;
 use App\Service\RetryPolicy;
@@ -39,9 +40,9 @@ final class NotificationProcessorTest extends TestCase
         $retryPublisher->expects(self::never())->method('scheduleRetry');
         $retryPublisher->expects(self::never())->method('sendToDlq');
 
-        $processor = new NotificationProcessor($notifications, $sender, $this->retryPolicy(), $retryPublisher);
+        $processor = new NotificationProcessor($notifications, $sender, $this->retryPolicy(), $retryPublisher, $this->createStub(ProcessedEventRepositoryInterface::class));
 
-        $processor->process($this->dto(), 1, null);
+        $processor->process($this->dto(), 1, null, null);
     }
 
     #[Test]
@@ -65,9 +66,9 @@ final class NotificationProcessorTest extends TestCase
             ));
         $retryPublisher->expects(self::never())->method('sendToDlq');
 
-        $processor = new NotificationProcessor($notifications, $sender, $this->retryPolicy(), $retryPublisher);
+        $processor = new NotificationProcessor($notifications, $sender, $this->retryPolicy(), $retryPublisher, $this->createStub(ProcessedEventRepositoryInterface::class));
 
-        $processor->process($this->dto(), 1, null);
+        $processor->process($this->dto(), 1, null, null);
     }
 
     #[Test]
@@ -92,9 +93,9 @@ final class NotificationProcessorTest extends TestCase
             ));
         $retryPublisher->expects(self::never())->method('scheduleRetry');
 
-        $processor = new NotificationProcessor($notifications, $sender, $this->retryPolicy(), $retryPublisher);
+        $processor = new NotificationProcessor($notifications, $sender, $this->retryPolicy(), $retryPublisher, $this->createStub(ProcessedEventRepositoryInterface::class));
 
-        $processor->process($this->dto(), 4, $notification->id);
+        $processor->process($this->dto(), 4, $notification->id, null);
     }
 
     #[Test]
@@ -115,9 +116,59 @@ final class NotificationProcessorTest extends TestCase
             $sender,
             $this->retryPolicy(),
             $this->createStub(RetryPublisherInterface::class),
+            $this->createStub(ProcessedEventRepositoryInterface::class),
         );
 
-        $processor->process($this->dto(), 2, $notification->id);
+        $processor->process($this->dto(), 2, $notification->id, null);
+    }
+
+    #[Test]
+    public function an_already_processed_event_id_is_skipped_without_touching_notifications_or_the_sender(): void
+    {
+        $processedEvents = $this->createMock(ProcessedEventRepositoryInterface::class);
+        $processedEvents->method('isProcessed')->with('event-1')->willReturn(true);
+        $processedEvents->expects(self::never())->method('markProcessed');
+
+        $notifications = $this->createMock(NotificationRepositoryInterface::class);
+        $notifications->expects(self::never())->method('create');
+        $notifications->expects(self::never())->method('findById');
+
+        $sender = $this->createMock(NotificationSenderInterface::class);
+        $sender->expects(self::never())->method('send');
+
+        $processor = new NotificationProcessor(
+            $notifications,
+            $sender,
+            $this->retryPolicy(),
+            $this->createStub(RetryPublisherInterface::class),
+            $processedEvents,
+        );
+
+        $processor->process($this->dto(), 1, null, 'event-1');
+    }
+
+    #[Test]
+    public function a_successful_send_with_a_fresh_event_id_marks_it_processed(): void
+    {
+        $notification = $this->notification();
+
+        $notifications = $this->createStub(NotificationRepositoryInterface::class);
+        $notifications->method('create')->willReturn($notification);
+        $notifications->method('markSent')->willReturn($notification);
+
+        $processedEvents = $this->createMock(ProcessedEventRepositoryInterface::class);
+        $processedEvents->method('isProcessed')->with('event-2')->willReturn(false);
+        $processedEvents->expects(self::once())->method('markProcessed')->with('event-2', 'user.registered');
+
+        $processor = new NotificationProcessor(
+            $notifications,
+            $this->createStub(NotificationSenderInterface::class),
+            $this->retryPolicy(),
+            $this->createStub(RetryPublisherInterface::class),
+            $processedEvents,
+        );
+
+        $processor->process($this->dto(), 1, null, 'event-2');
     }
 
     private function retryPolicy(): RetryPolicy

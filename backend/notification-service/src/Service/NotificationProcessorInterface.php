@@ -8,5 +8,5 @@ use App\Dto\CreateNotificationDto;
 
 interface NotificationProcessorInterface
 {
-    public function process(CreateNotificationDto $dto, int $attempt, ?string $notificationId): void;
+    public function process(CreateNotificationDto $dto, int $attempt, ?string $notificationId, ?string $eventId): void;
 }

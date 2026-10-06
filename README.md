@@ -1,11 +1,15 @@
 # php-auth-fullstack
 
 React (Vite) + PHP за nginx, PostgreSQL, JWT-авторизация (access/refresh, сессии и blacklist в
-Redis). Три микросервиса в `backend/`: **auth-service** (`backend/auth-service/`),
+Redis). Три микросервиса в `backend/`: **auth-service** (`backend/auth-service/`; события
+(`user.registered`) публикуются через transactional outbox + отдельный процесс
+`auth-outbox-relay`, а не напрямую в RabbitMQ — недоступность брокера не теряет событие),
 **notification-service** (`backend/notification-service/`, consumer RabbitMQ с retry/DLQ,
-история в MongoDB, письма через Mailhog) и **catalog-service** (`backend/catalog-service/`,
-Laravel — товары/категории/атрибуты/сторы/остатки, консьюмер и outbox-relay RabbitMQ, изображения
-в S3-совместимом хранилище), плюс `client/` и `admin-panel/` (Refine) — без отдельного Gateway.
+идемпотентность по `eventId` (конверт `{eventId,type,occurredAt,version,payload}`), история в
+MongoDB, письма через Mailhog) и **catalog-service** (`backend/catalog-service/`, Laravel —
+товары/категории/атрибуты/сторы/остатки, консьюмер и outbox-relay RabbitMQ, изображения в
+S3-совместимом хранилище), плюс `client/` (витрина, в т.ч. каталог) и `admin-panel/` (Refine,
+управление каталогом) — без отдельного Gateway.
 
 ## Запуск через Docker
 
@@ -91,6 +95,7 @@ docker run --rm -v "${PWD}:/app" -w /app php-auth-fullstack-php php vendor/bin/p
 POSTGRES_PASSWORD=$(grep '^POSTGRES_PASSWORD=' ../../.env | cut -d= -f2)
 docker run --rm -v "${PWD}:/app" -w /app --network php-auth-fullstack_network2 \
   -e TEST_DB_HOST=postgres -e TEST_DB_PORT=5432 -e TEST_DB_PASSWORD="$POSTGRES_PASSWORD" \
+  -e TEST_RABBITMQ_HOST=rabbitmq -e TEST_RABBITMQ_USER=guest -e TEST_RABBITMQ_PASSWORD=guest \
   php-auth-fullstack-php php vendor/bin/phpunit
 ```
 
@@ -104,7 +109,7 @@ docker run --rm -v "${PWD}:/app" -w /app php-auth-fullstack-php php vendor/bin/p
 
 ```powershell
 $pw = (Select-String '^POSTGRES_PASSWORD=' ../../.env).Line.Split('=', 2)[1]
-docker run --rm -v "${PWD}:/app" -w /app --network php-auth-fullstack_network2 -e TEST_DB_HOST=postgres -e TEST_DB_PORT=5432 -e TEST_DB_PASSWORD=$pw php-auth-fullstack-php php vendor/bin/phpunit
+docker run --rm -v "${PWD}:/app" -w /app --network php-auth-fullstack_network2 -e TEST_DB_HOST=postgres -e TEST_DB_PORT=5432 -e TEST_DB_PASSWORD=$pw -e TEST_RABBITMQ_HOST=rabbitmq -e TEST_RABBITMQ_USER=guest -e TEST_RABBITMQ_PASSWORD=guest php-auth-fullstack-php php vendor/bin/phpunit
 ```
 
 **notification-service:**

@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Messaging;
 
-use App\Infrastructure\Messaging\RabbitMqConfig;
-use App\Infrastructure\Messaging\RabbitMqConnectionFactory;
-use App\Infrastructure\Messaging\RetryConfig;
-use App\Infrastructure\Messaging\RetryTopology;
+use App\Messaging\RabbitMqConfig;
+use App\Messaging\RabbitMqConnectionFactory;
+use App\Messaging\RetryConfig;
+use App\Messaging\RetryTopology;
+use Illuminate\Support\Facades\DB;
 use PhpAmqpLib\Channel\AMQPChannel;
 use PhpAmqpLib\Connection\AMQPStreamConnection;
 use PhpAmqpLib\Message\AMQPMessage;
@@ -57,8 +58,8 @@ abstract class MessagingTestCase extends DatabaseTestCase
         // outbox_events/processed_events — общие таблицы без привязки к тесту; в реальной БД там
         // могут лежать старые неопубликованные строки (например, от ручного smoke-теста). Чистим
         // их внутри транзакции теста — откатится вместе со всем остальным, реальные данные не тронет.
-        $this->connection->table('outbox_events')->delete();
-        $this->connection->table('processed_events')->delete();
+        DB::table('outbox_events')->delete();
+        DB::table('processed_events')->delete();
     }
 
     protected function tearDown(): void

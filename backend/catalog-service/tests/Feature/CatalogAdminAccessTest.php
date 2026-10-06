@@ -4,40 +4,35 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Domain\Auth\TokenBlacklistInterface;
-use App\Domain\Entity;
-use App\Domain\Repository\CatalogRepositoryInterface;
+use App\Models\Store;
+use App\Models\StoreUser;
+use App\Repositories\Interfaces\TokenBlacklistRepositoryInterface;
 use Firebase\JWT\JWT;
 use PHPUnit\Framework\Attributes\Test;
-use Tests\Doubles\InMemoryCatalogRepository;
 use Tests\Doubles\InMemoryTokenBlacklist;
-use Tests\TestCase;
+use Tests\RealDatabaseTestCase;
 
 /**
- * HTTP-уровень (middleware + роутинг + контроллеры) проверяется без реальной инфраструктуры —
- * CatalogRepositoryInterface и TokenBlacklistInterface подменены in-memory дублёрами из этапа 5/2.
- * Бизнес-логика сервисов уже покрыта юнит-тестами с тем же дублёром.
+ * HTTP-уровень (middleware + роутинг + контроллеры) проверяется через реальные Eloquent-репозитории
+ * поверх настоящего Postgres (RealDatabaseTestCase) — только TokenBlacklistRepositoryInterface
+ * подменён in-memory дублёром, т.к. ревокация токенов — забота auth-service/Redis, не catalog.
  */
-final class CatalogAdminAccessTest extends TestCase
+final class CatalogAdminAccessTest extends RealDatabaseTestCase
 {
     private const SECRET = 'test-secret-not-used-in-production';
 
-    private InMemoryCatalogRepository $repository;
+    private int $storeOneId;
+
+    private int $storeTwoId;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->repository = new InMemoryCatalogRepository();
-        $this->app->instance(CatalogRepositoryInterface::class, $this->repository);
-        $this->app->instance(TokenBlacklistInterface::class, new InMemoryTokenBlacklist());
+        $this->app->instance(TokenBlacklistRepositoryInterface::class, new InMemoryTokenBlacklist());
 
-        $this->repository->insert(Entity::Store, [
-            'id' => 1, 'name' => 'Store One', 'slug' => 'store-one', 'currency' => 'USD', 'status' => 'active',
-        ]);
-        $this->repository->insert(Entity::Store, [
-            'id' => 2, 'name' => 'Store Two', 'slug' => 'store-two', 'currency' => 'USD', 'status' => 'active',
-        ]);
+        $this->storeOneId = Store::create(['name' => 'Store One', 'slug' => 'store-one-' . bin2hex(random_bytes(4)), 'currency' => 'USD', 'status' => 'active'])->id;
+        $this->storeTwoId = Store::create(['name' => 'Store Two', 'slug' => 'store-two-' . bin2hex(random_bytes(4)), 'currency' => 'USD', 'status' => 'active'])->id;
     }
 
     #[Test]
@@ -57,22 +52,22 @@ final class CatalogAdminAccessTest extends TestCase
     #[Test]
     public function a_store_admin_cannot_touch_a_store_outside_their_scope(): void
     {
-        $this->grantStoreAdmin(userId: 1, storeId: 1);
+        $this->grantStoreAdmin(userId: 1, storeId: $this->storeOneId);
         $token = $this->issueToken(1, 'ADMIN');
 
         $this->authenticatedAs($token)
-            ->getJson('/api/catalog/admin/categories?storeId=2')
+            ->getJson("/api/catalog/admin/categories?storeId={$this->storeTwoId}")
             ->assertStatus(403);
     }
 
     #[Test]
     public function a_store_admin_can_access_their_own_store(): void
     {
-        $this->grantStoreAdmin(userId: 1, storeId: 1);
+        $this->grantStoreAdmin(userId: 1, storeId: $this->storeOneId);
         $token = $this->issueToken(1, 'ADMIN');
 
         $this->authenticatedAs($token)
-            ->getJson('/api/catalog/admin/categories?storeId=1')
+            ->getJson("/api/catalog/admin/categories?storeId={$this->storeOneId}")
             ->assertStatus(200)
             ->assertJson(['data' => []]);
     }
@@ -84,7 +79,7 @@ final class CatalogAdminAccessTest extends TestCase
         $token = $this->issueToken(1, 'ADMIN');
 
         $this->authenticatedAs($token)
-            ->getJson('/api/catalog/admin/categories?storeId=2')
+            ->getJson("/api/catalog/admin/categories?storeId={$this->storeTwoId}")
             ->assertStatus(200);
     }
 
@@ -108,19 +103,19 @@ final class CatalogAdminAccessTest extends TestCase
         $this->grantSuperadmin(userId: 1);
         $token = $this->issueToken(1, 'ADMIN');
 
-        $response = $this->authenticatedAs($token)->getJson('/api/catalog/admin/products?storeId=1');
+        $response = $this->authenticatedAs($token)->getJson("/api/catalog/admin/products?storeId={$this->storeOneId}");
 
         $response->assertStatus(200)->assertJsonStructure(['data', 'total']);
     }
 
     private function grantSuperadmin(int $userId): void
     {
-        $this->repository->insert(Entity::StoreUser, ['user_id' => $userId, 'store_id' => null, 'role' => 'SUPERADMIN']);
+        StoreUser::create(['user_id' => $userId, 'store_id' => null, 'role' => 'SUPERADMIN']);
     }
 
     private function grantStoreAdmin(int $userId, int $storeId): void
     {
-        $this->repository->insert(Entity::StoreUser, ['user_id' => $userId, 'store_id' => $storeId, 'role' => 'STORE_ADMIN']);
+        StoreUser::create(['user_id' => $userId, 'store_id' => $storeId, 'role' => 'STORE_ADMIN']);
     }
 
     private function issueToken(int $userId, string $role): string

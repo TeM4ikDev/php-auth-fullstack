@@ -4,18 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Middleware;
 
-use App\Domain\Auth\TokenPayload;
-use App\Http\Exception\UnauthenticatedException;
+use App\Auth\JwtDecoder;
+use App\Auth\TokenPayload;
 use App\Http\Middleware\AuthenticateJwt;
-use App\Infrastructure\Auth\Exception\InvalidTokenException;
-use App\Infrastructure\Auth\Exception\TokenRevokedException;
-use App\Infrastructure\Auth\JwtDecoder;
 use Firebase\JWT\JWT;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\Doubles\InMemoryTokenBlacklist;
+use Tests\TestCase;
 
 final class AuthenticateJwtTest extends TestCase
 {
@@ -29,6 +27,8 @@ final class AuthenticateJwtTest extends TestCase
 
     protected function setUp(): void
     {
+        parent::setUp();
+
         $this->decoder = new JwtDecoder(self::SECRET, 'HS256');
         $this->blacklist = new InMemoryTokenBlacklist();
         $this->middleware = new AuthenticateJwt($this->decoder, $this->blacklist);
@@ -53,29 +53,36 @@ final class AuthenticateJwtTest extends TestCase
     #[Test]
     public function it_rejects_a_missing_token(): void
     {
-        $this->expectException(UnauthenticatedException::class);
-
-        $this->middleware->handle(Request::create('/api/catalog/admin/stores'), fn (Request $r) => response());
+        $this->assertAbortsWith401(
+            fn () => $this->middleware->handle(Request::create('/api/catalog/admin/stores'), fn (Request $r) => response()),
+        );
     }
 
     #[Test]
     public function it_rejects_a_refresh_token(): void
     {
-        $this->expectException(InvalidTokenException::class);
-
         $request = $this->requestWithToken($this->issue('refresh', 'jti-2'));
-        $this->middleware->handle($request, fn (Request $r) => response());
+
+        $this->assertAbortsWith401(fn () => $this->middleware->handle($request, fn (Request $r) => response()));
     }
 
     #[Test]
     public function it_rejects_a_revoked_access_token(): void
     {
         $this->blacklist->revoke('jti-3');
-
-        $this->expectException(TokenRevokedException::class);
-
         $request = $this->requestWithToken($this->issue('access', 'jti-3'));
-        $this->middleware->handle($request, fn (Request $r) => response());
+
+        $this->assertAbortsWith401(fn () => $this->middleware->handle($request, fn (Request $r) => response()));
+    }
+
+    private function assertAbortsWith401(callable $callback): void
+    {
+        try {
+            $callback();
+            self::fail('Expected a 401 abort.');
+        } catch (HttpException $e) {
+            self::assertSame(401, $e->getStatusCode());
+        }
     }
 
     private function requestWithToken(string $token): Request

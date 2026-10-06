@@ -35,6 +35,7 @@ export const ProductEdit = () => {
   const [category, setCategory] = useState<ICategory | null>(null);
   const [categoryAttributes, setCategoryAttributes] = useState<ICategoryAttribute[]>([]);
   const [stock, setStock] = useState<IStock | null>(null);
+  const [stockInput, setStockInput] = useState(0);
   const [savingStock, setSavingStock] = useState(false);
   const [uploadedImages, setUploadedImages] = useState<IProductImage[]>([]);
 
@@ -52,7 +53,10 @@ export const ProductEdit = () => {
     });
 
     getCategoryAttributes(storeId, record.categoryId).then(({ data }) => setCategoryAttributes(data));
-    getProductStock(storeId, record.id).then(({ data }) => setStock(data));
+    getProductStock(storeId, record.id).then(({ data }) => {
+      setStock(data);
+      setStockInput(data.quantity);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [record?.id, storeId]);
 
@@ -73,6 +77,7 @@ export const ProductEdit = () => {
     try {
       const { data } = await setProductStock(storeId, id, quantity);
       setStock(data);
+      setStockInput(data.quantity);
       message.success("Stock updated");
     } catch (error) {
       message.error(error instanceof Error ? error.message : "Failed to update stock");
@@ -156,11 +161,12 @@ export const ProductEdit = () => {
           <Space>
             <InputNumber
               min={0}
-              defaultValue={stock.quantity}
-              onPressEnter={(event) => saveStock(Number((event.target as HTMLInputElement).value))}
+              value={stockInput}
+              onChange={(value) => setStockInput(value ?? 0)}
+              onPressEnter={() => saveStock(stockInput)}
               disabled={savingStock}
             />
-            <Button loading={savingStock} onClick={() => saveStock(stock.quantity)}>
+            <Button loading={savingStock} onClick={() => saveStock(stockInput)}>
               Save
             </Button>
             <Text type="secondary">

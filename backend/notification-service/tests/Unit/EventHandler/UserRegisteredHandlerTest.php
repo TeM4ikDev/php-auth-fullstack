@@ -28,8 +28,9 @@ final class UserRegisteredHandlerTest extends TestCase
                 }),
                 3,
                 'existing-id',
+                'event-1',
             );
 
-        (new UserRegisteredHandler($processor))->handle($payload, 3, 'existing-id');
+        (new UserRegisteredHandler($processor))->handle($payload, 3, 'existing-id', 'event-1');
     }
 }

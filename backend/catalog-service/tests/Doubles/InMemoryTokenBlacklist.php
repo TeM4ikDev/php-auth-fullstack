@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Doubles;
 
-use App\Domain\Auth\TokenBlacklistInterface;
+use App\Repositories\Interfaces\TokenBlacklistRepositoryInterface;
 
-final class InMemoryTokenBlacklist implements TokenBlacklistInterface
+final class InMemoryTokenBlacklist implements TokenBlacklistRepositoryInterface
 {
     /** @var array<string, true> */
     private array $revoked = [];
