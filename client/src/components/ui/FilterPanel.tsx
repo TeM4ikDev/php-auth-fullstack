@@ -59,9 +59,7 @@ interface Props {
     sticky?: boolean;
     below?: ReactNode;
     className?: string;
-    /** раскрытое содержимое фильтра внутри панели, под чипами */
     children?: ReactNode;
-    /** с ширины md (768px) чипы идут колонкой — панель можно ставить сбоку от контента */
     verticalOnWide?: boolean;
 }
 
@@ -125,7 +123,7 @@ const FilterPanelBody = ({
         />
     );
 
-    if (searchInput && !hasChips && !filters && !sort && !live && !refresh && !onSettings) {
+    if (searchInput && !hasChips && !filters && !sort && !live && !refresh && !onSettings && !children) {
         return <div className={cn("w-full shrink-0", className)}>{searchInput}</div>;
     }
 
@@ -162,7 +160,7 @@ const FilterPanelBody = ({
                 <div className={cn("flex w-full items-center gap-2", verticalOnWide && "md:flex-col md:items-stretch")}>
                     {filterButtons}
                     <div className="min-w-0 flex-1">
-                        <ChipGroup className={cn("w-full overflow-x-auto scrollbar-hide", verticalOnWide && "md:flex-col md:items-stretch md:*:justify-between")}>
+                        <ChipGroup className={cn("w-full overflow-x-auto scrollbar-hide", verticalOnWide && "md:flex-col md:items-stretch md:*:justify-between md:*:text-left md:*:whitespace-normal")}>
                             {chips.map(({ key, ...chip }) => (
                                 <FilterChip key={key} {...chip} />
                             ))}
@@ -172,7 +170,7 @@ const FilterPanelBody = ({
                 </div>
             )}
 
-            {showChips && children}
+            {!(canCollapse && collapsed) && children}
         </Block>
     );
 };

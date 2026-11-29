@@ -1,86 +1,86 @@
-import { Button } from "@/components/ui/Button";
+import { AttributeIcon } from "@/components/catalog/AttributeIcon";
+import { CategoryIcon } from "@/components/catalog/CategoryIcon";
+import { PriceFilter } from "@/components/catalog/PriceFilter";
 import { Chip } from "@/components/ui/Chip";
 import { FilterPanel, type FilterPanelChip } from "@/components/ui/FilterPanel";
+import { FilterRow } from "@/components/ui/FilterRow";
 import { PickerModal } from "@/components/ui/PickerModal";
-import { RangeInputs } from "@/components/ui/RangeInputs";
-import type { CatalogSort, ICatalogFacet, ICatalogFilters, ICategoryNode } from "@/types/catalog";
+import { Switch } from "@/components/ui/Switch";
+import type { ICatalogFacet, ICatalogFilters, ICategoryNode, IPriceBounds } from "@/types/catalog";
 import { flattenCategories } from "@/utils/categories";
-import { useState, type FormEvent } from "react";
+import { cn } from "@/utils/cn";
+import { formatPrice } from "@/utils/price";
+import { LayoutGrid, PackageCheck } from "lucide-react";
+import { useState, type ReactNode } from "react";
+
+const VISIBLE_FEATURES = 3;
+const MAX_CHIPS_PER_GROUP = 3;
 
 interface Props {
     categories: ICategoryNode[];
     facets: ICatalogFacet[];
+    priceBounds: IPriceBounds | null;
+    currency: string;
     value: ICatalogFilters;
     onChange: (changes: Partial<ICatalogFilters>) => void;
-    onReset?: () => void;
+    onReset: () => void;
 }
 
-const SORT_LABELS: Record<CatalogSort, string> = {
-    oldest: "Default order",
-    newest: "Newest first",
-    price_asc: "Cheapest first",
-    price_desc: "Most expensive first",
-    name: "By name",
+interface ChipGroupOptions {
+    key: string;
+    values: { id: string; label: string; image?: ReactNode }[];
+    summary: string;
+    onOpen: () => void;
+    onRemove: (id: string) => void;
+    onClear: () => void;
+}
+
+const appliedChips = ({ key, values, summary, onOpen, onRemove, onClear }: ChipGroupOptions): FilterPanelChip[] => {
+    if (values.length > MAX_CHIPS_PER_GROUP) {
+        return [{ key, label: summary, active: true, onClick: onOpen, onClear }];
+    }
+
+    return values.map(({ id, label, image }) => ({
+        key: `${key}-${id}`,
+        label,
+        image,
+        active: true,
+        onClick: onOpen,
+        onClear: () => onRemove(id),
+    }));
 };
 
-const categoryLabel = (selected: ICategoryNode[]): string => {
-    if (selected.length === 0) return "Category";
-    if (selected.length === 1) return selected[0].name;
-    return `Categories: ${selected.length}`;
+const summarize = (selected: string[]): string => {
+    if (selected.length === 0) return "Any";
+    if (selected.length === 1) return selected[0];
+    return `${selected.length} selected`;
 };
 
-const priceLabel = (min: string, max: string): string => {
-    if (min && max) return `Price: ${min} – ${max}`;
-    if (min) return `Price from ${min}`;
-    if (max) return `Price up to ${max}`;
-    return "Price";
+const priceChipLabel = (min: string, max: string, currency: string): string => {
+    const money = (value: string) => formatPrice(Number(value) * 100, currency);
+
+    if (min && max) return `Price ${money(min)} – ${money(max)}`;
+    if (min) return `Price from ${money(min)}`;
+    return `Price up to ${money(max)}`;
 };
 
-const facetLabel = (name: string, selected: string[]): string => {
-    if (selected.length === 0) return name;
-    if (selected.length === 1) return `${name}: ${selected[0]}`;
-    return `${name}: ${selected.length}`;
-};
-
-export const CatalogFilters = ({ categories, facets, value, onChange, onReset }: Props) => {
-    const { categoryIds, minPrice, maxPrice, inStock, search, sort, attributes } = value;
+export const CatalogFilters = ({ categories, facets, priceBounds, currency, value, onChange, onReset }: Props) => {
+    const { categoryIds, minPrice, maxPrice, inStock, search, attributes } = value;
     const [isCategoryOpen, setIsCategoryOpen] = useState(false);
-    const [isSortOpen, setIsSortOpen] = useState(false);
-    const [isPriceOpen, setIsPriceOpen] = useState(false);
-    // код остаётся и после закрытия: окно отдаёт выбор уже в момент закрытия
+    const [showAllFeatures, setShowAllFeatures] = useState(false);
     const [facetPicker, setFacetPicker] = useState({ code: "", isOpen: false });
-    // цена применяется по кнопке, а не на каждый символ
-    const [price, setPrice] = useState({ min: minPrice, max: maxPrice });
 
     const allCategories = flattenCategories(categories);
-    const selected = allCategories.filter((item) => categoryIds.includes(item.id));
-    // у подкатегории справа подписан родитель: названия вроде "Shoes" повторяются
+    const selectedCategories = allCategories.filter((item) => categoryIds.includes(item.id));
     const categoryOptions = allCategories.map((item) => ({
         value: String(item.id),
         label: item.name,
+        icon: <CategoryIcon slug={item.slug} />,
         note: allCategories.find((parent) => parent.id === item.parentId)?.name,
     }));
     const openFacet = facets.find((facet) => facet.code === facetPicker.code);
-    const rangeError = price.min && price.max && Number(price.min) > Number(price.max) ? "Less than the minimum" : undefined;
-    const hasActive =
-        categoryIds.length > 0 || Object.keys(attributes).length > 0 || !!(minPrice || maxPrice || search) || inStock || sort !== "oldest";
-
-    const togglePrice = () => {
-        setPrice({ min: minPrice, max: maxPrice });
-        setIsPriceOpen((isOpen) => !isOpen);
-    };
-
-    const applyPrice = (event: FormEvent) => {
-        event.preventDefault();
-        if (!rangeError) {
-            onChange({ minPrice: price.min, maxPrice: price.max });
-        }
-    };
-
-    const clearPrice = () => {
-        setPrice({ min: "", max: "" });
-        onChange({ minPrice: "", maxPrice: "" });
-    };
+    const rangeError = minPrice && maxPrice && Number(minPrice) > Number(maxPrice) ? "Less than the minimum" : undefined;
+    const hasActive = categoryIds.length > 0 || Object.keys(attributes).length > 0 || !!(minPrice || maxPrice || search) || inStock;
 
     const selectValues = (code: string, values: string[]) => {
         const next = { ...attributes, [code]: values };
@@ -88,78 +88,117 @@ export const CatalogFilters = ({ categories, facets, value, onChange, onReset }:
         onChange({ attributes: next });
     };
 
-    const facetChips: FilterPanelChip[] = facets.map(({ code, name }) => {
-        const values = attributes[code] ?? [];
+    const applied: FilterPanelChip[] = [
+        ...appliedChips({
+            key: "category",
+            values: selectedCategories.map((item) => ({ id: String(item.id), label: item.name, image: <CategoryIcon slug={item.slug} /> })),
+            summary: `Categories: ${selectedCategories.length}`,
+            onOpen: () => setIsCategoryOpen(true),
+            onRemove: (id) => onChange({ categoryIds: categoryIds.filter((item) => item !== Number(id)) }),
+            onClear: () => onChange({ categoryIds: [] }),
+        }),
+        ...(minPrice || maxPrice
+            ? [
+                  {
+                      key: "price",
+                      label: priceChipLabel(minPrice, maxPrice, currency),
+                      active: true,
+                      onClick: () => onChange({ minPrice: "", maxPrice: "" }),
+                      onClear: () => onChange({ minPrice: "", maxPrice: "" }),
+                  },
+              ]
+            : []),
+        ...(inStock
+            ? [{ key: "stock", label: "In stock", active: true, onClick: () => onChange({ inStock: false }), onClear: () => onChange({ inStock: false }) }]
+            : []),
+        ...facets.flatMap(({ code, name }) => {
+            const values = attributes[code] ?? [];
 
-        return {
-            key: `attr-${code}`,
-            label: facetLabel(name, values),
-            active: values.length > 0,
-            onClick: () => setFacetPicker({ code, isOpen: true }),
-            onClear: values.length > 0 ? () => selectValues(code, []) : undefined,
-        };
-    });
+            return appliedChips({
+                key: code,
+                values: values.map((item) => ({ id: item, label: `${name}: ${item}`, image: <AttributeIcon code={code} /> })),
+                summary: `${name}: ${values.length} selected`,
+                onOpen: () => setFacetPicker({ code, isOpen: true }),
+                onRemove: (id) => selectValues(code, values.filter((item) => item !== id)),
+                onClear: () => selectValues(code, []),
+            });
+        }),
+    ];
 
     return (
         <>
             <FilterPanel
                 verticalOnWide
                 search={{ value: search, onChange: (next) => onChange({ search: next }), placeholder: "Name or article" }}
-                chips={[
-                    {
-                        key: "sort",
-                        label: SORT_LABELS[sort],
-                        active: sort !== "oldest",
-                        onClick: () => setIsSortOpen(true),
-                    },
-                    {
-                        key: "category",
-                        label: categoryLabel(selected),
-                        active: selected.length > 0,
-                        disabled: categories.length === 0,
-                        onClick: () => setIsCategoryOpen(true),
-                        onClear: selected.length > 0 ? () => onChange({ categoryIds: [] }) : undefined,
-                    },
-                    ...facetChips,
-                    {
-                        key: "price",
-                        label: priceLabel(minPrice, maxPrice),
-                        active: isPriceOpen || !!(minPrice || maxPrice),
-                        onClick: togglePrice,
-                        onClear: minPrice || maxPrice ? clearPrice : undefined,
-                    },
-                ]}
-                extraChips={
-                    <>
-                        <Chip text="In stock" active={inStock} onClick={() => onChange({ inStock: !inStock })} />
-                        {hasActive && onReset && <Chip text="Reset all" onClick={onReset} />}
-                    </>
-                }
+                chips={applied}
+                extraChips={hasActive && <Chip text="Reset all" onClick={onReset} />}
             >
-                {isPriceOpen && (
-                    <form onSubmit={applyPrice} className="flex w-full flex-col gap-2">
-                        <RangeInputs
-                            className="md:flex-col"
-                            min={price.min}
-                            max={price.max}
-                            errors={{ max: rangeError }}
-                            onChange={(bound, next) => setPrice((current) => ({ ...current, [bound]: next }))}
+                <div className="flex w-full flex-col divide-y divide-surface-border">
+                    <div className="pb-2">
+                        <FilterRow
+                            label="Category"
+                            icon={selectedCategories.length === 1 ? <CategoryIcon slug={selectedCategories[0].slug} /> : <LayoutGrid className="h-4 w-4" />}
+                            value={summarize(selectedCategories.map((item) => item.name))}
+                            active={selectedCategories.length > 0}
+                            onClick={() => setIsCategoryOpen(true)}
                         />
-                        <Button text="Apply" formSubmit disabled={!!rangeError} />
-                    </form>
-                )}
-            </FilterPanel>
+                    </div>
 
-            <PickerModal
-                title="Sort"
-                single
-                allowAny={false}
-                isOpen={isSortOpen}
-                setIsOpen={setIsSortOpen}
-                options={Object.entries(SORT_LABELS).map(([mode, label]) => ({ value: mode, label }))}
-                value={[sort]}
-                onChange={([mode]) => onChange({ sort: mode as CatalogSort })}
-            />
+                    <div className="py-4">
+                        <PriceFilter
+                            minPrice={minPrice}
+                            maxPrice={maxPrice}
+                            bounds={priceBounds}
+                            currency={currency}
+                            error={rangeError}
+                            onChange={onChange}
+                        />
+                    </div>
+
+                    <label className="flex cursor-pointer items-center justify-between gap-2 px-1.5 py-3.5 text-sm text-text-primary">
+                        <span className="flex items-center gap-2">
+                            <PackageCheck aria-hidden className="h-4 w-4 text-text-secondary" />
+                            In stock only
+                        </span>
+                        <Switch value={inStock} onToggle={() => onChange({ inStock: !inStock })} />
+                    </label>
+
+                    {facets.length > 0 && (
+                        <div className="flex flex-col pt-3">
+                            <p className="px-1.5 pb-1 text-xs text-text-secondary">Product features</p>
+
+                            {facets.map(({ code, name }, index) => {
+                                const values = attributes[code] ?? [];
+                                const isHidden = !showAllFeatures && values.length === 0;
+
+                                return (
+                                    <FilterRow
+                                        key={code}
+                                        label={name}
+                                        icon={<AttributeIcon code={code} />}
+                                        value={summarize(values)}
+                                        active={values.length > 0}
+                                        onClick={() => setFacetPicker({ code, isOpen: true })}
+                                        className={cn(isHidden && (index < VISIBLE_FEATURES ? "hidden md:flex" : "hidden"))}
+                                    />
+                                );
+                            })}
+
+                            <button
+                                type="button"
+                                onClick={() => setShowAllFeatures((current) => !current)}
+                                aria-expanded={showAllFeatures}
+                                className={cn(
+                                    "w-fit rounded-md px-1.5 py-2 text-sm text-primary hover:underline",
+                                    facets.length <= VISIBLE_FEATURES && "md:hidden"
+                                )}
+                            >
+                                {showAllFeatures ? "Show fewer" : "Show all features"}
+                            </button>
+                        </div>
+                    )}
+                </div>
+            </FilterPanel>
 
             <PickerModal
                 title="Category"

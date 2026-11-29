@@ -31,7 +31,6 @@ export interface IProductSummary {
     images: string[];
 }
 
-/** Состояние фильтров на странице каталога; цены — в основных единицах валюты, как их вводит пользователь */
 export interface ICatalogFilters {
     categoryIds: number[];
     minPrice: string;
@@ -39,17 +38,20 @@ export interface ICatalogFilters {
     inStock: boolean;
     search: string;
     sort: CatalogSort;
-    /** код атрибута → выбранные значения */
     attributes: Record<string, string[]>;
 }
 
 export type CatalogSort = "oldest" | "newest" | "price_asc" | "price_desc" | "name";
 
-/** Атрибут, по которому можно фильтровать, и сколько товаров у каждого значения */
 export interface ICatalogFacet {
     code: string;
     name: string;
     values: { value: string; count: number }[];
+}
+
+export interface IPriceBounds {
+    lower: number;
+    upper: number;
 }
 
 export interface IProductListFilter {

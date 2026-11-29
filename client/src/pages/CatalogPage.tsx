@@ -1,10 +1,12 @@
 import { CatalogFilters } from "@/components/catalog/CatalogFilters";
+import { CatalogSortPicker } from "@/components/catalog/CatalogSortPicker";
 import { ProductList } from "@/components/catalog/ProductList";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { Button } from "@/components/ui/Button";
 import { useCatalogFacets } from "@/hooks/useCatalogFacets";
 import { useCatalogProducts } from "@/hooks/useCatalogProducts";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { usePriceBounds } from "@/hooks/usePriceBounds";
 import { catalogService } from "@/services/catalog.service";
 import type { ICatalogFilters, ICatalogStore, ICategoryNode } from "@/types/catalog";
 import { pruneAttributes } from "@/utils/facets";
@@ -14,7 +16,7 @@ import { useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
 const PER_PAGE = 20;
-const SEARCH_DELAY_MS = 300;
+const TYPING_DELAY_MS = 400;
 
 const NO_FILTERS: ICatalogFilters = {
     categoryIds: [],
@@ -26,13 +28,11 @@ const NO_FILTERS: ICatalogFilters = {
     attributes: {},
 };
 
-/** Цены вводят в основных единицах, API ждёт копейки */
 const toMinor = (price: string): number | undefined => (price ? Math.round(Number(price) * 100) : undefined);
 
 export const CatalogPage = () => {
     const [store, setStore] = useState<ICatalogStore | null>(null);
     const [categories, setCategories] = useState<ICategoryNode[]>([]);
-    // ссылка с главной открывает каталог с уже выбранной категорией: /catalog?category=3
     const [searchParams] = useSearchParams();
     const [filters, setFilters] = useState<ICatalogFilters>(() => ({
         ...NO_FILTERS,
@@ -55,12 +55,16 @@ export const CatalogPage = () => {
 
     const facets = useCatalogFacets(storeId, filters.categoryIds);
     const attributes = useMemo(() => pruneAttributes(filters.attributes, facets), [filters.attributes, facets]);
-    const search = useDebouncedValue(filters.search.trim(), SEARCH_DELAY_MS);
+    const search = useDebouncedValue(filters.search.trim(), TYPING_DELAY_MS);
+    const minPrice = useDebouncedValue(filters.minPrice, TYPING_DELAY_MS);
+    const maxPrice = useDebouncedValue(filters.maxPrice, TYPING_DELAY_MS);
+    const isRangeValid = !minPrice || !maxPrice || Number(minPrice) <= Number(maxPrice);
+    const priceBounds = usePriceBounds(storeId, filters.categoryIds);
 
     const { products, total, isLoading, isRefreshing } = useCatalogProducts(storeId, {
         categoryIds: filters.categoryIds,
-        minPrice: toMinor(filters.minPrice),
-        maxPrice: toMinor(filters.maxPrice),
+        minPrice: toMinor(minPrice),
+        maxPrice: isRangeValid ? toMinor(maxPrice) : undefined,
         inStock: filters.inStock || undefined,
         search,
         sort: filters.sort,
@@ -78,20 +82,24 @@ export const CatalogPage = () => {
 
     return (
         <PageContainer title="Catalog" itemsStart className="gap-4">
-            <div className="grid items-start gap-4 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-6">
-                {/* фильтров много — на широком экране колонка прокручивается сама, а не уезжает за край */}
+            <div className="grid items-start gap-4 md:grid-cols-[15rem_minmax(0,1fr)] md:gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
                 <aside className="min-w-0 md:sticky md:top-20 md:max-h-[calc(100dvh-6rem)] md:overflow-y-auto md:scrollbar-hide">
                     <CatalogFilters
                         categories={categories}
                         facets={facets}
+                        priceBounds={priceBounds}
+                        currency={store?.currency ?? "USD"}
                         value={{ ...filters, attributes }}
                         onChange={changeFilters}
-                        onReset={() => changeFilters(NO_FILTERS)}
+                        onReset={() => changeFilters({ ...NO_FILTERS, sort: filters.sort })}
                     />
                 </aside>
 
                 <div className="flex min-w-0 flex-col gap-4">
-                    {!isLoading && <p className="px-2 text-sm text-text-secondary">Found: {total}</p>}
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-2">
+                        <p className="text-sm text-text-secondary">{isLoading ? "Loading…" : `Found: ${total}`}</p>
+                        <CatalogSortPicker value={filters.sort} onChange={(sort) => changeFilters({ sort })} />
+                    </div>
 
                     <ProductList items={products} isLoading={isLoading} isRefreshing={isRefreshing} skeletonCount={PER_PAGE} />
 

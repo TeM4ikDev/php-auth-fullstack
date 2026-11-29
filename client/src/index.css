@@ -23,7 +23,6 @@
   --color-error: #ef4444;
   --color-error-soft: #f87171;
 
-  /* бумажный ценник на полке */
   --color-paper: #eef1f5;
   --color-ink: #0f1012;
 
@@ -77,7 +76,15 @@
     outline-offset: 2px;
   }
 
-  /* Tailwind 4 больше не ставит pointer на кнопки сам */
+  input[type='number'] {
+    appearance: textfield;
+  }
+
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    appearance: none;
+  }
+
   button:not(:disabled) {
     cursor: pointer;
   }

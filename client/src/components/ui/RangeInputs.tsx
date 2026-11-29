@@ -12,9 +12,10 @@ interface Props {
     maxPlaceholder?: string;
     errors?: { min?: string; max?: string };
     className?: string;
+    clearable?: boolean;
 }
 
-export const RangeInputs = ({ min, max, onChange, onCommit, icon, minPlaceholder, maxPlaceholder, errors, className }: Props) => {
+export const RangeInputs = ({ min, max, onChange, onCommit, icon, minPlaceholder, maxPlaceholder, errors, className, clearable = true }: Props) => {
     const fields = [
         { bound: "min" as const, value: min, placeholder: minPlaceholder ?? "From" },
         { bound: "max" as const, value: max, placeholder: maxPlaceholder ?? "To" },
@@ -32,7 +33,7 @@ export const RangeInputs = ({ min, max, onChange, onCommit, icon, minPlaceholder
                     error={errors?.[bound]}
                     onChange={(event) => onChange(bound, event.target.value)}
                     onBlur={onCommit}
-                    showClearButton
+                    showClearButton={clearable}
                     onClear={() => {
                         onChange(bound, "");
                         onCommit?.();
