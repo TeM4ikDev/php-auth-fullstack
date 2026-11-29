@@ -1,3 +1,4 @@
+import { AttributeIcon } from "@/components/catalog/AttributeIcon";
 import { CategoryBreadcrumbs } from "@/components/catalog/CategoryBreadcrumbs";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { PageContainer } from "@/components/layout/PageContainer";
@@ -69,7 +70,10 @@ export const ProductPage = () => {
                         <dl className="flex w-full flex-col">
                             {Object.entries(product.attributes).map(([code, value]) => (
                                 <div key={code} className="flex items-center justify-between gap-4 border-b border-surface-border py-2.5">
-                                    <dt className="text-sm font-normal text-text-secondary">{attributeLabel(code)}</dt>
+                                    <dt className="flex shrink-0 items-center gap-2 text-sm font-normal text-text-secondary">
+                                        <AttributeIcon code={code} />
+                                        {attributeLabel(code)}
+                                    </dt>
                                     <dd className="min-w-0 text-right text-sm text-text-primary">{String(value)}</dd>
                                 </div>
                             ))}

@@ -1,3 +1,4 @@
+import { CategoryIcon } from "@/components/catalog/CategoryIcon";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { ProductList } from "@/components/catalog/ProductList";
 import { Chip, ChipGroup } from "@/components/ui/Chip";
@@ -14,7 +15,6 @@ interface Props {
     categories: ICategoryNode[];
 }
 
-/** Полка, на которой товары меняются по выбранной категории */
 export const CategoryShelf = ({ storeId, categories }: Props) => {
     const [selectedId, setSelectedId] = useState(categories[0].id);
     const { products, isLoading, isRefreshing } = useCategoryShelf(storeId, selectedId);
@@ -26,7 +26,13 @@ export const CategoryShelf = ({ storeId, categories }: Props) => {
 
             <ChipGroup className="w-full py-1">
                 {categories.map((category) => (
-                    <Chip key={category.id} text={category.name} active={category.id === selectedId} onClick={() => setSelectedId(category.id)} />
+                    <Chip
+                        key={category.id}
+                        text={category.name}
+                        image={<CategoryIcon slug={category.slug} />}
+                        active={category.id === selectedId}
+                        onClick={() => setSelectedId(category.id)}
+                    />
                 ))}
             </ChipGroup>
 
