@@ -5,35 +5,30 @@
 
 ## catalog-service
 
-1. Отдельная тестовая база. Feature и Integration ходят в dev-базу `catalog`, и из-за её данных тесты падают
-   (было 8 падений Feature). На чистой базе из них остаётся одно, см. пункт 3.
-2. `composer audit`, 16 advisory в 8 пакетах. Все в prod-зависимостях, только в dev — ни одной.
+1. `composer audit`, 16 advisory в 8 пакетах. Все в prod-зависимостях, только в dev — ни одной.
    - прямая: `laravel/framework` 1 (low);
    - транзитивные: `symfony/http-foundation` 5, `symfony/routing` 3, `symfony/http-kernel` 2, `symfony/mailer` 2,
      `symfony/filesystem` 1, `symfony/mime` 1 (medium), `phpseclib/phpseclib` 1.
-3. `StockServicesTest::it_does_not_reserve_anything_when_stock_is_insufficient`: `assertSame` сравнивает порядок
-   ключей, а `jsonb` его меняет. Это ошибка теста, а не базы.
-4. Доменные исключения в `app/Exceptions/` вместо `abort()` (46 вызовов в 24 файлах, включая репозитории и
+2. Доменные исключения в `app/Exceptions/` вместо `abort()` (46 вызовов в 24 файлах, включая репозитории и
    middleware). Перевод в HTTP — в `bootstrap/app.php`.
-5. Формат ошибок валидации `{"error", "errors"}`: сейчас `errors` не отдаётся (`bootstrap/app.php`).
-6. Eloquent и `DB::` только в репозиториях:
+3. Формат ошибок валидации `{"error", "errors"}`: сейчас `errors` не отдаётся (`bootstrap/app.php`).
+4. Eloquent и `DB::` только в репозиториях:
    - модели в 9 сервисах, `RequireCatalogAdmin`, `OutboxRelayCommand` и обоих обработчиках событий;
    - `DB::` вне репозиториев: 3 команды и 2 обработчика (в них — `TransactionManagerInterface`);
    - `OutboxEvent::record()` вызывается напрямую в 9 местах, нужен `OutboxRepositoryInterface`.
-7. Проверки вроде «код уже занят» перенести из репозиториев в сервисы (`AttributeRepository` и другие).
-8. `ProductRepository`: разбить большие методы, начиная с `getList` (фильтры через Pipeline).
-9. Контроллеры: `$request->toDto()`, `storeId` валидирует FormRequest (`attributes->get('storeId')` в 17 файлах),
+5. Проверки вроде «код уже занят» перенести из репозиториев в сервисы (`AttributeRepository` и другие).
+6. `ProductRepository`: разбить остальные большие методы (`getList` уже разобран на Pipeline-фильтры).
+7. Контроллеры: `$request->toDto()`, `storeId` валидирует FormRequest (`attributes->get('storeId')` в 17 файлах),
    кэш и логику вынести в сервисы, убрать неиспользуемый `Request` в `ListCategoryAttributesController`.
-10. Больше 3 параметров → DTO (например, `RetryPublisher::publishToExchange`, назначение атрибута категории).
-11. Убрать статические хелперы `StockMath`, `ClosurePathCalculator`, `AttributeValueValidator`.
-12. `TokenPayload::fromClaims(array)` должен принимать DTO claims.
-13. `S3Client` и `AMQPMessage` создавать через сервис-провайдер.
-14. Удалить `StorageInitCommand` (бакет создаётся на уровне хранилища). Демо-данные уже в сидерах.
-15. Перенести `app/Auth/` и `app/Messaging/` в целевую структуру.
-16. Мелочи: лишний `$table` в `OutboxEvent` и `ProcessedEvent`; русский текст в 54 файлах; лишние комментарии.
-17. Фильтр по нескольким категориям: добавить HTTP-тест на `categoryIds`, убрать новые докблоки (из-за них новое
-    замечание Pint `phpdoc_align`).
-18. Разгрести проверки: PHPStan 68 (в baseline), deptrac 28, Pint 90 файлов.
+8. Больше 3 параметров → DTO (например, `RetryPublisher::publishToExchange`, назначение атрибута категории).
+9. Убрать статические хелперы `StockMath`, `ClosurePathCalculator`, `AttributeValueValidator`.
+10. `TokenPayload::fromClaims(array)` должен принимать DTO claims.
+11. `S3Client` и `AMQPMessage` создавать через сервис-провайдер.
+12. Удалить `StorageInitCommand` (бакет создаётся на уровне хранилища). Демо-данные уже в сидерах.
+13. Перенести `app/Auth/` и `app/Messaging/` в целевую структуру.
+14. Мелочи: лишний `$table` в `OutboxEvent` и `ProcessedEvent`; русский текст в 54 файлах; лишние комментарии.
+15. Фильтр по нескольким категориям: добавить HTTP-тест на `categoryIds` в списке товаров.
+16. Разгрести проверки: PHPStan 68 (в baseline), deptrac 27, Pint 90 файлов.
 
 ## auth-service
 

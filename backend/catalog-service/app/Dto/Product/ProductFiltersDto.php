@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Dto\Product;
 
+use App\Enums\ProductSort;
+
 final readonly class ProductFiltersDto
 {
-    /**
-     * @param list<int> $categoryIds products of any of these categories, subcategories included
-     * @param array<string, string> $attributes code => значение
-     */
     public function __construct(
         public int $storeId,
         public array $categoryIds = [],
@@ -20,6 +18,7 @@ final readonly class ProductFiltersDto
         public ?string $status = null,
         public int $page = 1,
         public int $perPage = 20,
-    ) {
-    }
+        public ?string $search = null,
+        public ProductSort $sort = ProductSort::Oldest,
+    ) {}
 }

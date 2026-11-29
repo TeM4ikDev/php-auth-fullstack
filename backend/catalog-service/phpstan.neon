@@ -19,3 +19,5 @@ parameters:
         - '#Dynamic call to static method Illuminate\\Database\\Eloquent\\Relations\\#'
         -
             identifier: missingType.iterableValue
+        -
+            identifier: missingType.generics

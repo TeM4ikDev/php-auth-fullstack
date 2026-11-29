@@ -8,141 +8,61 @@ use App\Dto\PaginatedResponseDto;
 use App\Dto\Product\ProductDto;
 use App\Dto\Product\ProductFiltersDto;
 use App\Dto\Product\ProductResponseDto;
-use App\Models\Attribute;
+use App\Enums\ProductSort;
 use App\Models\AttributeOption;
 use App\Models\CategoryAttribute;
-use App\Models\CategoryClosure;
 use App\Models\Product;
 use App\Models\ProductAttributeValue;
 use App\Models\Stock;
+use App\Repositories\Eloquent\ProductFilters\AttributeFilter;
+use App\Repositories\Eloquent\ProductFilters\CategoryFilter;
+use App\Repositories\Eloquent\ProductFilters\PriceFilter;
+use App\Repositories\Eloquent\ProductFilters\ProductQuery;
+use App\Repositories\Eloquent\ProductFilters\SearchFilter;
+use App\Repositories\Eloquent\ProductFilters\StatusFilter;
+use App\Repositories\Eloquent\ProductFilters\StockFilter;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
 use App\Services\Product\AttributeValueValidator;
-use App\Services\Stock\StockMath;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pipeline\Pipeline;
 
 final class ProductRepository implements ProductRepositoryInterface
 {
     private const EAGER = ['attributeValues.attribute', 'attributeValues.option', 'images'];
 
+    private const FILTERS = [
+        StatusFilter::class,
+        PriceFilter::class,
+        CategoryFilter::class,
+        SearchFilter::class,
+        StockFilter::class,
+        AttributeFilter::class,
+    ];
+
+    public function __construct(private readonly Pipeline $pipeline) {}
+
     public function getList(ProductFiltersDto $filters): PaginatedResponseDto
     {
-        $query = Product::query()->where('store_id', $filters->storeId);
+        $query = new ProductQuery(Product::query()->where('store_id', $filters->storeId), $filters);
 
-        if ($filters->status !== null) {
-            $query->where('status', $filters->status);
-        }
+        $this->pipeline->send($query)->through(self::FILTERS)->thenReturn();
 
-        if ($filters->minPriceMinor !== null) {
-            $query->where('price_minor', '>=', $filters->minPriceMinor);
-        }
-
-        if ($filters->maxPriceMinor !== null) {
-            $query->where('price_minor', '<=', $filters->maxPriceMinor);
-        }
-
-        if ($filters->categoryIds !== []) {
-            $categoryIds = CategoryClosure::query()->whereIn('ancestor_id', $filters->categoryIds)->pluck('descendant_id')->unique();
-
-            if ($categoryIds->isEmpty()) {
-                return PaginatedResponseDto::empty();
-            }
-
-            $query->whereIn('category_id', $categoryIds);
-        }
-
-        $candidateIds = null;
-
-        if ($filters->attributes !== []) {
-            $candidateIds = $this->filterByAttributes($filters->storeId, $filters->attributes);
-
-            if ($candidateIds === []) {
-                return PaginatedResponseDto::empty();
-            }
-        }
-
-        if ($filters->inStock !== null) {
-            $candidateIds = $this->filterByStock($filters->storeId, $filters->inStock, $candidateIds);
-
-            if ($candidateIds === []) {
-                return PaginatedResponseDto::empty();
-            }
-        }
-
-        if ($candidateIds !== null) {
-            $query->whereIn('id', $candidateIds);
-        }
-
-        $paginator = $query->with(self::EAGER)->orderBy('id')->paginate($filters->perPage, ['*'], 'page', $filters->page);
+        $paginator = $this->applySort($query->builder, $filters->sort)
+            ->with(self::EAGER)
+            ->paginate($filters->perPage, ['*'], 'page', $filters->page);
 
         return PaginatedResponseDto::fromPaginator($paginator, ProductResponseDto::fromModel(...));
     }
 
-    /** @param array<string, string> $attributeFilters @return list<int> */
-    private function filterByAttributes(int $storeId, array $attributeFilters): array
+    private function applySort(Builder $query, ProductSort $sort): Builder
     {
-        $candidateIds = null;
-
-        foreach ($attributeFilters as $code => $value) {
-            $attribute = Attribute::query()->where('store_id', $storeId)->where('code', $code)->first();
-
-            if ($attribute === null) {
-                return [];
-            }
-
-            $query = ProductAttributeValue::query()->where('attribute_id', $attribute->id);
-
-            if ($attribute->type === 'enum') {
-                $option = AttributeOption::query()->where('attribute_id', $attribute->id)->where('value', $value)->first();
-
-                if ($option === null) {
-                    return [];
-                }
-
-                $query->where('option_id', $option->id);
-            } elseif ($attribute->type === 'number') {
-                if (!is_numeric($value)) {
-                    return [];
-                }
-
-                $query->where('value_number', (float) $value);
-            } elseif ($attribute->type === 'bool') {
-                $query->where('value_bool', in_array(strtolower($value), ['1', 'true', 'yes'], true));
-            } else {
-                $query->where('value_string', $value);
-            }
-
-            $matchingProductIds = $query->pluck('product_id')->map(static fn ($id): int => (int) $id)->all();
-
-            $candidateIds = $candidateIds === null ? $matchingProductIds : array_values(array_intersect($candidateIds, $matchingProductIds));
-
-            if ($candidateIds === []) {
-                return [];
-            }
-        }
-
-        return $candidateIds ?? [];
-    }
-
-    /** @param list<int>|null $candidateIds @return list<int> */
-    private function filterByStock(int $storeId, bool $wantInStock, ?array $candidateIds): array
-    {
-        $query = Stock::query()->where('store_id', $storeId);
-
-        if ($candidateIds !== null) {
-            $query->whereIn('product_id', $candidateIds);
-        }
-
-        $matching = [];
-
-        foreach ($query->get() as $stock) {
-            $available = StockMath::available((int) $stock->quantity, (int) $stock->reserved);
-            $inStock = $available > 0;
-
-            if ($inStock === $wantInStock) {
-                $matching[] = (int) $stock->product_id;
-            }
-        }
-
-        return $matching;
+        return match ($sort) {
+            ProductSort::Oldest => $query->orderBy('id'),
+            ProductSort::Newest => $query->orderByDesc('id'),
+            ProductSort::PriceAsc => $query->orderBy('price_minor')->orderBy('id'),
+            ProductSort::PriceDesc => $query->orderByDesc('price_minor')->orderBy('id'),
+            ProductSort::Name => $query->orderBy('name')->orderBy('id'),
+        };
     }
 
     public function getById(int $storeId, int $id): ?ProductResponseDto

@@ -11,11 +11,13 @@ use App\Messaging\RabbitMqConfig;
 use App\Messaging\RetryConfig;
 use App\Repositories\Eloquent\AttributeRepository;
 use App\Repositories\Eloquent\CategoryRepository;
+use App\Repositories\Eloquent\ProductFacetRepository;
 use App\Repositories\Eloquent\ProductRepository;
 use App\Repositories\Eloquent\StockRepository;
 use App\Repositories\Eloquent\StoreRepository;
 use App\Repositories\Interfaces\AttributeRepositoryInterface;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
+use App\Repositories\Interfaces\ProductFacetRepositoryInterface;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
 use App\Repositories\Interfaces\StockRepositoryInterface;
 use App\Repositories\Interfaces\StoreRepositoryInterface;
@@ -42,6 +44,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AttributeRepositoryInterface::class, AttributeRepository::class);
         $this->app->bind(CategoryRepositoryInterface::class, CategoryRepository::class);
         $this->app->bind(ProductRepositoryInterface::class, ProductRepository::class);
+        $this->app->bind(ProductFacetRepositoryInterface::class, ProductFacetRepository::class);
         $this->app->bind(StockRepositoryInterface::class, StockRepository::class);
 
         $this->app->singleton(
