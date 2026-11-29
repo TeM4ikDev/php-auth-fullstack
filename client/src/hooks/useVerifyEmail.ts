@@ -1,4 +1,4 @@
-import { AuthService } from "@/services/auth.service";
+import { authService } from "@/services/auth.service";
 import { getErrorMessage } from "@/utils/handleError";
 import { useEffect, useRef, useState } from "react";
 
@@ -17,7 +17,7 @@ export const useVerifyEmail = (token: string | null): VerifyState => {
         if (!token || called.current) return;
         called.current = true;
 
-        AuthService.verifyEmail(token)
+        authService.verifyEmail(token)
             .then(() => setState({ status: "success" }))
             .catch((error) => setState({ status: "error", error: getErrorMessage(error, "Failed to confirm the email") }));
     }, [token]);

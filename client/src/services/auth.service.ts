@@ -1,7 +1,7 @@
 import { apiConfig } from "@/types/pagesConfig";
 import type { IAuthResponse, ILoginPayload, IRegisterPayload, IUser } from "@/types/auth";
 
-class authService {
+class AuthService {
     private instance;
     private baseUrl;
 
@@ -39,4 +39,4 @@ class authService {
     }
 }
 
-export const AuthService = new authService();
+export const authService = new AuthService();

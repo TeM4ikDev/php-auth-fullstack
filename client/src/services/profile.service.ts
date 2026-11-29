@@ -1,7 +1,7 @@
 import { apiConfig } from "@/types/pagesConfig";
 import type { IChangePasswordPayload, IUpdateProfilePayload, IUser } from "@/types/auth";
 
-class profileService {
+class ProfileService {
     private instance = apiConfig.profile.baseInstance;
 
     async update(payload: IUpdateProfilePayload): Promise<IUser> {
@@ -18,4 +18,4 @@ class profileService {
     }
 }
 
-export const ProfileService = new profileService();
+export const profileService = new ProfileService();

@@ -1,4 +1,4 @@
-import { CatalogService } from "@/services/catalog.service";
+import { catalogService } from "@/services/catalog.service";
 import type { ICatalogFacet } from "@/types/catalog";
 import { getErrorMessage } from "@/utils/handleError";
 import { useEffect, useState } from "react";
@@ -15,7 +15,7 @@ export const useCatalogFacets = (storeId: number | null, categoryIds: number[]):
 
         let cancelled = false;
 
-        CatalogService.getFilters(storeId, key ? key.split(",").map(Number) : [])
+        catalogService.getFilters(storeId, key ? key.split(",").map(Number) : [])
             .then((next) => {
                 if (!cancelled) setFacets(next);
             })

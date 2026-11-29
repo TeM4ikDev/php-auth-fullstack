@@ -6,7 +6,7 @@ type ListResponse<T> = { data: T[]; total: number };
 const attrParams = (attr?: Record<string, string[]>): Record<string, string[]> =>
     Object.fromEntries(Object.entries(attr ?? {}).map(([code, values]) => [`attr[${code}]`, values]));
 
-class catalogService {
+class CatalogService {
     private instance = apiConfig.catalog.baseInstance;
 
     async getStores(): Promise<ICatalogStore[]> {
@@ -54,4 +54,4 @@ class catalogService {
     }
 }
 
-export const CatalogService = new catalogService();
+export const catalogService = new CatalogService();

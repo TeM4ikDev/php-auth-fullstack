@@ -1,7 +1,7 @@
 import { CategoryBreadcrumbs } from "@/components/catalog/CategoryBreadcrumbs";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { CatalogService } from "@/services/catalog.service";
+import { catalogService } from "@/services/catalog.service";
 import type { ICatalogStore, ICategoryNode, IProductSummary } from "@/types/catalog";
 import { findCategoryPath } from "@/utils/categories";
 import { cn } from "@/utils/cn";
@@ -25,7 +25,7 @@ export const ProductPage = () => {
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        CatalogService.getStores()
+        catalogService.getStores()
             .then((stores) => setStore(stores[0] ?? null))
             .catch(() => setStore(null));
     }, []);
@@ -36,7 +36,7 @@ export const ProductPage = () => {
         setIsLoading(true);
         setActiveImage(0);
 
-        Promise.all([CatalogService.getProduct(store.id, slug), CatalogService.getCategories(store.id)])
+        Promise.all([catalogService.getProduct(store.id, slug), catalogService.getCategories(store.id)])
             .then(([productData, categories]) => {
                 setProduct(productData);
                 setCategoryPath(findCategoryPath(categories, productData.categoryId));

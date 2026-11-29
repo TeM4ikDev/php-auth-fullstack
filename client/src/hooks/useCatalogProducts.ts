@@ -1,4 +1,4 @@
-import { CatalogService } from "@/services/catalog.service";
+import { catalogService } from "@/services/catalog.service";
 import type { IProductListFilter, IProductSummary } from "@/types/catalog";
 import { getErrorMessage } from "@/utils/handleError";
 import { useEffect, useState } from "react";
@@ -19,7 +19,7 @@ export const useCatalogProducts = (storeId: number | null, filter: IProductListF
 
         let cancelled = false;
 
-        CatalogService.getProducts(storeId, JSON.parse(key) as IProductListFilter)
+        catalogService.getProducts(storeId, JSON.parse(key) as IProductListFilter)
             .then(({ data, total }) => {
                 if (!cancelled) setLoaded({ key, products: data, total });
             })

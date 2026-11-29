@@ -1,6 +1,6 @@
-import { AuthService } from "@/services/auth.service";
-import { ProfileService } from "@/services/profile.service";
-import { UserService } from "@/services/user.service";
+import { authService } from "@/services/auth.service";
+import { profileService } from "@/services/profile.service";
+import { userService } from "@/services/user.service";
 import type {
     IChangePasswordPayload,
     ILoginPayload,
@@ -37,7 +37,7 @@ class UserStore {
         this.isLoading = true;
 
         try {
-            const user = await UserService.getMe();
+            const user = await userService.getMe();
             runInAction(() => this.login(user));
         } catch (error) {
             console.error("Failed to fetch profile:", error);
@@ -46,35 +46,35 @@ class UserStore {
     };
 
     signIn = async (payload: ILoginPayload) => {
-        const { accessToken, refreshToken, user } = await AuthService.login(payload);
+        const { accessToken, refreshToken, user } = await authService.login(payload);
         setTokenToLocalStorage(accessToken);
         setRefreshTokenToLocalStorage(refreshToken);
         runInAction(() => this.login(user));
     };
 
     signUp = async (payload: IRegisterPayload) => {
-        await AuthService.register(payload);
+        await authService.register(payload);
     };
 
     updateProfile = async (payload: IUpdateProfilePayload) => {
-        const user = await ProfileService.update(payload);
+        const user = await profileService.update(payload);
         runInAction(() => {
             this.user = user;
         });
     };
 
     changePassword = async (payload: IChangePasswordPayload) => {
-        await ProfileService.changePassword(payload);
+        await profileService.changePassword(payload);
     };
 
     deleteAccount = async () => {
-        await ProfileService.remove();
+        await profileService.remove();
         runInAction(() => this.logout());
     };
 
     signOut = async () => {
         try {
-            await AuthService.logout(getRefreshTokenFromLocalStorage());
+            await authService.logout(getRefreshTokenFromLocalStorage());
         } catch (error) {
             console.error("Failed to revoke the session on the server:", error);
         } finally {

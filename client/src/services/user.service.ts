@@ -1,7 +1,7 @@
 import { apiConfig } from "@/types/pagesConfig";
 import type { IUser } from "@/types/auth";
 
-class userService {
+class UserService {
     private instance = apiConfig.users.baseInstance;
 
     async getMe(): Promise<IUser> {
@@ -10,4 +10,4 @@ class userService {
     }
 }
 
-export const UserService = new userService();
+export const userService = new UserService();

@@ -1,4 +1,4 @@
-import { CatalogService } from "@/services/catalog.service";
+import { catalogService } from "@/services/catalog.service";
 import type { ICategoryNode, IProductSummary } from "@/types/catalog";
 import { getErrorMessage } from "@/utils/handleError";
 import { useEffect, useState } from "react";
@@ -22,13 +22,13 @@ export const useHomeCatalog = () => {
 
     useEffect(() => {
         const load = async () => {
-            const [store] = await CatalogService.getStores();
+            const [store] = await catalogService.getStores();
             if (!store) return;
 
             const [categories, list, inStock] = await Promise.all([
-                CatalogService.getCategories(store.id),
-                CatalogService.getProducts(store.id, { perPage: PRODUCTS_ON_HOME }),
-                CatalogService.getProducts(store.id, { inStock: true, perPage: 1 }),
+                catalogService.getCategories(store.id),
+                catalogService.getProducts(store.id, { perPage: PRODUCTS_ON_HOME }),
+                catalogService.getProducts(store.id, { inStock: true, perPage: 1 }),
             ]);
 
             setData({ storeId: store.id, categories, products: list.data, total: list.total, inStockTotal: inStock.total });

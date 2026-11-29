@@ -1,4 +1,4 @@
-import { CatalogService } from "@/services/catalog.service";
+import { catalogService } from "@/services/catalog.service";
 import type { IProductSummary } from "@/types/catalog";
 import { getErrorMessage } from "@/utils/handleError";
 import { useEffect, useState } from "react";
@@ -12,7 +12,7 @@ export const useCategoryShelf = (storeId: number, categoryId: number) => {
     useEffect(() => {
         let cancelled = false;
 
-        CatalogService.getProducts(storeId, { categoryIds: [categoryId], perPage: SHELF_SIZE })
+        catalogService.getProducts(storeId, { categoryIds: [categoryId], perPage: SHELF_SIZE })
             .then(({ data }) => {
                 if (!cancelled) setShelf({ categoryId, products: data });
             })

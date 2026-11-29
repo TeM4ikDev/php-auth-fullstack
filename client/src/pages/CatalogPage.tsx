@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { useCatalogFacets } from "@/hooks/useCatalogFacets";
 import { useCatalogProducts } from "@/hooks/useCatalogProducts";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import { CatalogService } from "@/services/catalog.service";
+import { catalogService } from "@/services/catalog.service";
 import type { ICatalogFilters, ICatalogStore, ICategoryNode } from "@/types/catalog";
 import { pruneAttributes } from "@/utils/facets";
 import { getErrorMessage } from "@/utils/handleError";
@@ -42,7 +42,7 @@ export const CatalogPage = () => {
     const storeId = store?.id ?? null;
 
     useEffect(() => {
-        CatalogService.getStores()
+        catalogService.getStores()
             .then((stores) => setStore(stores[0] ?? null))
             .catch((error) => toast.error(getErrorMessage(error, "Failed to load the catalog")));
     }, []);
@@ -50,7 +50,7 @@ export const CatalogPage = () => {
     useEffect(() => {
         if (storeId === null) return;
 
-        CatalogService.getCategories(storeId).then(setCategories).catch(() => setCategories([]));
+        catalogService.getCategories(storeId).then(setCategories).catch(() => setCategories([]));
     }, [storeId]);
 
     const facets = useCatalogFacets(storeId, filters.categoryIds);
