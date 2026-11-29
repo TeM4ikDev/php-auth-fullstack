@@ -1,6 +1,6 @@
 import {StrictMode} from 'react'
 import {createRoot} from 'react-dom/client'
-import {StoreProvider} from '@/store/root.store'
+import {StoreProvider} from '@/store/StoreProvider'
 import {ToastContainer} from 'react-toastify'
 import { GoogleOAuthProvider } from '@react-oauth/google'
 
