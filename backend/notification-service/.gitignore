@@ -1,2 +1,4 @@
 /vendor/
 /mongo-data/
+/.php-cs-fixer.cache
+/.deptrac.cache

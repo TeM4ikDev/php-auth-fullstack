@@ -1,0 +1,79 @@
+deptrac:
+  paths:
+    - ./src
+
+  layers:
+    - name: Controller
+      collectors:
+        - { type: classLike, value: '^App\\Controller\\.*' }
+    - name: Middleware
+      collectors:
+        - { type: classLike, value: '^App\\Http\\Middleware\\.*' }
+    - name: Http
+      collectors:
+        - { type: classLike, value: '^App\\Http\\(?!Middleware\\).*' }
+    - name: Request
+      collectors:
+        - { type: classLike, value: '^App\\Request\\.*' }
+    - name: Resource
+      collectors:
+        - { type: classLike, value: '^App\\Resource\\.*' }
+    - name: Service
+      collectors:
+        - { type: classLike, value: '^App\\Service\\.*' }
+    - name: RepositoryInterface
+      collectors:
+        - { type: classLike, value: '^App\\Repository\\\w+Interface$' }
+    - name: RepositoryException
+      collectors:
+        - { type: classLike, value: '^App\\Repository\\Exception\\.*' }
+    - name: Repository
+      collectors:
+        - { type: classLike, value: '^App\\Repository\\(?!\w+Interface$)\w+$' }
+    - name: MessagingContract
+      collectors:
+        - { type: classLike, value: '^App\\Messaging\\(\w+Interface|EventEnvelope)$' }
+    - name: Messaging
+      collectors:
+        - { type: classLike, value: '^App\\Messaging\\(?!(\w+Interface|EventEnvelope)$).*' }
+    - name: Dto
+      collectors:
+        - { type: classLike, value: '^App\\Dto\\.*' }
+    - name: Enum
+      collectors:
+        - { type: classLike, value: '^App\\Enum\\.*' }
+    - name: Config
+      collectors:
+        - { type: classLike, value: '^App\\Config\\.*' }
+    - name: Mail
+      collectors:
+        - { type: classLike, value: '^App\\Mail\\.*' }
+    - name: Connection
+      collectors:
+        - { type: classLike, value: '^App\\(Database|Redis)\\.*' }
+    - name: Bootstrap
+      collectors:
+        - { type: classLike, value: '^App\\(Kernel$|Container\\).*' }
+    - name: StorageDriver
+      collectors:
+        - { type: classLike, value: '^(PDO|PDOStatement|PDOException)$' }
+        - { type: classLike, value: '^(Predis|MongoDB)\\.*' }
+
+  ruleset:
+    Controller: [Service, RepositoryInterface, Request, Resource, Http, Dto, Enum]
+    Middleware: [Service, RepositoryInterface, Http, Config, Dto, Enum]
+    Http: [Middleware, Request, Service, RepositoryException, Bootstrap, Config, Dto, Enum]
+    Request: [Http, Dto, Enum]
+    Resource: [Dto, Enum]
+    Service: [RepositoryInterface, RepositoryException, MessagingContract, Mail, Config, Dto, Enum]
+    RepositoryInterface: [Dto, Enum]
+    RepositoryException: [Enum]
+    Repository: [RepositoryInterface, RepositoryException, Connection, StorageDriver, Config, Dto, Enum]
+    MessagingContract: [Dto, Enum]
+    Messaging: [MessagingContract, RepositoryInterface, Config, Dto, Enum]
+    Dto: [Enum]
+    Enum: []
+    Config: [Enum]
+    Mail: [Config]
+    Connection: [StorageDriver, Config]
+    Bootstrap: [Controller, Middleware, Http, Request, Resource, Service, RepositoryInterface, RepositoryException, Repository, MessagingContract, Messaging, Dto, Enum, Config, Mail, Connection, StorageDriver]

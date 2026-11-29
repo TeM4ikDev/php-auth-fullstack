@@ -1,0 +1,83 @@
+deptrac:
+  paths:
+    - ./app
+
+  layers:
+    - name: Controller
+      collectors:
+        - { type: classLike, value: '^App\\Http\\Controllers\\.*' }
+    - name: Middleware
+      collectors:
+        - { type: classLike, value: '^App\\Http\\Middleware\\.*' }
+    - name: Request
+      collectors:
+        - { type: classLike, value: '^App\\Http\\Requests\\.*' }
+    - name: Resource
+      collectors:
+        - { type: classLike, value: '^App\\Http\\Resources\\.*' }
+    - name: Console
+      collectors:
+        - { type: classLike, value: '^App\\Console\\.*' }
+    - name: Listener
+      collectors:
+        - { type: classLike, value: '^App\\(Listeners|Messaging\\Handler)\\.*' }
+    - name: Event
+      collectors:
+        - { type: classLike, value: '^App\\Events\\.*' }
+    - name: Service
+      collectors:
+        - { type: classLike, value: '^App\\(Services|Auth)\\.*' }
+        - { type: classLike, value: '^App\\Messaging\\(?!Handler\\).*' }
+    - name: RepositoryInterface
+      collectors:
+        - { type: classLike, value: '^App\\Repositories\\Interfaces\\.*' }
+    - name: Repository
+      collectors:
+        - { type: classLike, value: '^App\\Repositories\\(Eloquent|Redis)\\.*' }
+    - name: TransactionInterface
+      collectors:
+        - { type: classLike, value: '^App\\Infrastructure\\Interfaces\\.*' }
+    - name: Transaction
+      collectors:
+        - { type: classLike, value: '^App\\Infrastructure\\Persistence\\.*' }
+    - name: Model
+      collectors:
+        - { type: classLike, value: '^App\\Models\\.*' }
+    - name: Dto
+      collectors:
+        - { type: classLike, value: '^App\\Dto\\(?!.*ResponseDto$).*' }
+    - name: ResponseDto
+      collectors:
+        - { type: classLike, value: '^App\\Dto\\.*ResponseDto$' }
+    - name: Enum
+      collectors:
+        - { type: classLike, value: '^App\\Enums\\.*' }
+    - name: Exception
+      collectors:
+        - { type: classLike, value: '^App\\Exceptions\\.*' }
+    - name: Provider
+      collectors:
+        - { type: classLike, value: '^App\\Providers\\.*' }
+    - name: DbFacade
+      collectors:
+        - { type: classLike, value: '^Illuminate\\Support\\Facades\\DB$' }
+
+  ruleset:
+    Controller: [Service, RepositoryInterface, Request, Resource, Dto, ResponseDto, Enum, Exception]
+    Middleware: [Service, RepositoryInterface, Dto, ResponseDto, Enum, Exception]
+    Request: [Dto, Enum, Exception]
+    Resource: [Dto, ResponseDto, Enum]
+    Console: [Service, RepositoryInterface, Event, Dto, ResponseDto, Enum, Exception]
+    Listener: [Service, RepositoryInterface, TransactionInterface, Event, Dto, ResponseDto, Enum, Exception]
+    Event: [Dto, Enum]
+    Service: [RepositoryInterface, TransactionInterface, Event, Dto, ResponseDto, Enum, Exception]
+    RepositoryInterface: [Dto, ResponseDto, Enum]
+    Repository: [RepositoryInterface, Model, DbFacade, Dto, ResponseDto, Enum, Exception]
+    TransactionInterface: []
+    Transaction: [TransactionInterface, DbFacade]
+    Model: [Dto, Enum]
+    Dto: [ResponseDto, Enum]
+    ResponseDto: [Dto, Model, Enum]
+    Enum: []
+    Exception: [Enum]
+    Provider: [Controller, Middleware, Request, Resource, Console, Listener, Event, Service, RepositoryInterface, Repository, TransactionInterface, Transaction, Model, Dto, ResponseDto, Enum, Exception, DbFacade]

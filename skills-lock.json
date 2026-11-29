@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "skills": {
+    "code-review": {
+      "source": "soulcodex/agentic",
+      "commit": "92bc9e49ec420cf0b7887f3bf35be730d8ee093e",
+      "sourceType": "github",
+      "skillPath": "skills/development/code-review/SKILL.md",
+      "computedHash": "693cb22b58584e7d629e1be47dfee8b77e581853b771276425fc28e8df3985e6"
+    },
+    "code-review-architecture": {
+      "source": "soulcodex/agentic",
+      "commit": "92bc9e49ec420cf0b7887f3bf35be730d8ee093e",
+      "sourceType": "github",
+      "skillPath": "skills/development/code-review-architecture/SKILL.md",
+      "computedHash": "f713b894e4cf811419e890108b55ea88944509b9ad3f3c1edad5345c202a6775"
+    },
+    "code-review-php": {
+      "source": "soulcodex/agentic",
+      "commit": "92bc9e49ec420cf0b7887f3bf35be730d8ee093e",
+      "sourceType": "github",
+      "skillPath": "skills/development/code-review-php/SKILL.md",
+      "computedHash": "46c53b2c9569b6f94842febe71724e6618b6d99d26c40f1964f1636793c58132"
+    }
+  }
+}

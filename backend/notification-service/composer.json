@@ -12,10 +12,34 @@
     "scripts": {
         "serve": "php -S localhost:8001 -t public public/index.php",
         "consume": "php consume.php",
-        "test": "phpunit"
+        "test": "phpunit",
+        "cs": [
+            "Composer\\Config::disableProcessTimeout",
+            "php-cs-fixer fix --diff"
+        ],
+        "cs:check": [
+            "Composer\\Config::disableProcessTimeout",
+            "php-cs-fixer fix --diff --dry-run"
+        ],
+        "stan": [
+            "Composer\\Config::disableProcessTimeout",
+            "phpstan analyse --memory-limit=-1"
+        ],
+        "stan:baseline": [
+            "Composer\\Config::disableProcessTimeout",
+            "phpstan analyse --memory-limit=-1 --generate-baseline"
+        ],
+        "deptrac": [
+            "Composer\\Config::disableProcessTimeout",
+            "deptrac analyse"
+        ]
     },
     "require-dev": {
-        "phpunit/phpunit": "^12.0"
+        "phpunit/phpunit": "^12.0",
+        "phpstan/phpstan": "^2.3",
+        "phpstan/phpstan-strict-rules": "^2.1",
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "deptrac/deptrac": "^4.7"
     },
     "autoload": {
         "psr-4": {

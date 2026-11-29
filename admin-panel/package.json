@@ -36,7 +36,8 @@
     "dev": "refine dev",
     "build": "tsc && refine build",
     "start": "refine start",
-    "refine": "refine"
+    "refine": "refine",
+    "lint": "eslint ."
   },
   "browserslist": {
     "production": [
