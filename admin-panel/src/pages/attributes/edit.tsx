@@ -1,7 +1,7 @@
 import { Edit, useForm } from "@refinedev/antd";
 import { Form, Input } from "antd";
 import { useContext } from "react";
-import { StoreScopeContext } from "../../contexts/store-scope";
+import { StoreScopeContext } from "../../contexts/store-scope/context";
 
 export const AttributeEdit = () => {
   const { storeId } = useContext(StoreScopeContext);

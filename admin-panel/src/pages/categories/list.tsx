@@ -5,7 +5,7 @@ import { Button, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Tre
 import type { DataNode } from "antd/es/tree";
 import { useContext } from "react";
 import { StoreSwitcher } from "../../components";
-import { StoreScopeContext } from "../../contexts/store-scope";
+import { StoreScopeContext } from "../../contexts/store-scope/context";
 import type { ICategory } from "../../types/catalog";
 
 const { Text } = Typography;

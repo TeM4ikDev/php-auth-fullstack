@@ -3,7 +3,7 @@ import type { HttpError } from "@refinedev/core";
 import { Button, Form, InputNumber, Modal, Select, Space, Switch, Table, Tag, Typography, message } from "antd";
 import { useContext, useState } from "react";
 import { StoreSwitcher } from "../../components";
-import { StoreScopeContext } from "../../contexts/store-scope";
+import { StoreScopeContext } from "../../contexts/store-scope/context";
 import { assignAttributeToCategory } from "../../providers/catalog";
 import { request } from "../../providers/http";
 import { AttributeTypeOptions, type IAttribute, type ICategory } from "../../types/catalog";

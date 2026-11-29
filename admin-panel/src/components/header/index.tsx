@@ -2,7 +2,7 @@ import type { RefineThemedLayoutHeaderProps } from "@refinedev/antd";
 import { useGetIdentity } from "@refinedev/core";
 import { Layout as AntdLayout, Space, Switch, theme, Typography } from "antd";
 import React, { useContext } from "react";
-import { ColorModeContext } from "../../contexts/color-mode";
+import { ColorModeContext } from "../../contexts/color-mode/context";
 import { useIsMobile } from "../../hooks/useIsMobile";
 
 export const PROJECT_NAME = "Admin panel";

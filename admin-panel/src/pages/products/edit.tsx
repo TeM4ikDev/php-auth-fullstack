@@ -4,7 +4,7 @@ import type { BaseRecord } from "@refinedev/core";
 import { Button, Form, Image, Input, InputNumber, Select, Space, Switch, Typography, Upload, message } from "antd";
 import type { UploadProps } from "antd";
 import { useContext, useEffect, useState } from "react";
-import { StoreScopeContext } from "../../contexts/store-scope";
+import { StoreScopeContext } from "../../contexts/store-scope/context";
 import {
   deleteProductImage,
   getCategoryAttributes,

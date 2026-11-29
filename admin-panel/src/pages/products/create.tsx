@@ -2,7 +2,7 @@ import { Create, useForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
 import { Form, Input, InputNumber, Select, Switch } from "antd";
 import { useContext, useEffect, useState } from "react";
-import { StoreScopeContext } from "../../contexts/store-scope";
+import { StoreScopeContext } from "../../contexts/store-scope/context";
 import { getCategoryAttributes } from "../../providers/catalog";
 import { request } from "../../providers/http";
 import { AttributeTypes, type ICategory, type ICategoryAttribute } from "../../types/catalog";

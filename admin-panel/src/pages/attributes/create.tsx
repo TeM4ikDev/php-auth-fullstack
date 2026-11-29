@@ -2,7 +2,7 @@ import { MinusCircleOutlined, PlusOutlined } from "@ant-design/icons";
 import { Create, useForm } from "@refinedev/antd";
 import { Button, Form, Input, Select, Space } from "antd";
 import { useContext } from "react";
-import { StoreScopeContext } from "../../contexts/store-scope";
+import { StoreScopeContext } from "../../contexts/store-scope/context";
 import { AttributeTypeOptions, AttributeTypes } from "../../types/catalog";
 
 export const AttributeCreate = () => {

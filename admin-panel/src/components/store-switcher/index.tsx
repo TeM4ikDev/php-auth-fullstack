@@ -1,6 +1,6 @@
 import { Select, Space, Typography } from "antd";
 import { useContext } from "react";
-import { StoreScopeContext } from "../../contexts/store-scope";
+import { StoreScopeContext } from "../../contexts/store-scope/context";
 
 const { Text } = Typography;
 

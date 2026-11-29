@@ -1,18 +1,9 @@
-import { type PropsWithChildren, createContext, useEffect, useMemo, useState } from "react";
+import { type PropsWithChildren, useEffect, useMemo, useState } from "react";
 import { request } from "../../providers/http";
 import type { IStore } from "../../types/catalog";
+import { StoreScopeContext } from "./context";
 
 const SELECTED_STORE_KEY = "catalogSelectedStoreId";
-
-type StoreScopeContextType = {
-  storeId: number | null;
-  setStoreId: (storeId: number) => void;
-  stores: IStore[];
-  isLoading: boolean;
-  reload: () => void;
-};
-
-export const StoreScopeContext = createContext<StoreScopeContextType>({} as StoreScopeContextType);
 
 export const StoreScopeProvider: React.FC<PropsWithChildren> = ({ children }) => {
   const [stores, setStores] = useState<IStore[]>([]);
