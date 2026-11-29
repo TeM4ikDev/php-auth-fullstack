@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Dto\CreateUserDto;
+use App\Dto\ProfileDto;
 use App\Dto\UserDto;
 use App\Enum\UserRole;
-use App\Request\UpdateProfileRequest;
 
 interface UserRepositoryInterface
 {
@@ -23,7 +23,7 @@ interface UserRepositoryInterface
 
     public function markEmailVerified(int $id): UserDto;
 
-    public function update(int $id, UpdateProfileRequest $dto): UserDto;
+    public function update(int $id, ProfileDto $dto): UserDto;
 
     public function updatePassword(int $id, string $passwordHash): void;
 

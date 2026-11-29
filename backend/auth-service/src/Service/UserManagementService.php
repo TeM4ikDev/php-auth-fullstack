@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Dto\AdminUpdateUserDto;
+use App\Dto\ProfileDto;
 use App\Dto\UserDto;
 use App\Dto\UserListDto;
 use App\Enum\UserRole;
-use App\Http\Exception\ForbiddenException;
-use App\Http\Exception\NotFoundException;
 use App\Repository\UserRepositoryInterface;
-use App\Request\AdminUpdateUserRequest;
-use App\Request\UpdateProfileRequest;
+use App\Service\Exception\AccessDeniedException;
+use App\Service\Exception\OwnRoleChangeException;
+use App\Service\Exception\SelfBanException;
+use App\Service\Exception\UserNotFoundException;
 
 final class UserManagementService
 {
@@ -37,33 +39,29 @@ final class UserManagementService
         $user = $this->users->findByIdIncludingDeleted($id);
 
         if ($user === null) {
-            throw new NotFoundException(sprintf('User [%d] not found.', $id));
+            throw new UserNotFoundException($id);
         }
 
         return $user;
     }
 
-    public function update(UserDto $actor, int $id, AdminUpdateUserRequest $dto): UserDto
+    public function update(UserDto $actor, int $id, AdminUpdateUserDto $dto): UserDto
     {
         $target = $this->find($id);
 
         if (!$this->policy->canUpdateUser($actor, $target->id)) {
-            throw new ForbiddenException();
+            throw new AccessDeniedException();
         }
 
         if ($target->role !== $dto->role && !$this->policy->canChangeRole($actor, $target->id)) {
-            throw new ForbiddenException('You cannot change your own role.');
+            throw new OwnRoleChangeException();
         }
 
         if ($target->banned !== $dto->banned && !$this->policy->canBan($actor, $target->id)) {
-            throw new ForbiddenException('You cannot ban yourself.');
+            throw new SelfBanException();
         }
 
-        $updated = $this->users->update($target->id, UpdateProfileRequest::fromArray([
-            'name' => $dto->name,
-            'phone' => $dto->phone,
-            'email' => $dto->email,
-        ]));
+        $updated = $this->users->update($target->id, new ProfileDto($dto->name, $dto->phone, $dto->email));
 
         if ($target->role !== $dto->role) {
             $updated = $this->users->setRole($updated->id, $dto->role);
@@ -83,7 +81,7 @@ final class UserManagementService
         $target = $this->find($id);
 
         if (!$this->policy->canBan($actor, $target->id)) {
-            throw new ForbiddenException('You cannot ban yourself.');
+            throw new SelfBanException();
         }
 
         $updated = $this->users->setBanned($target->id, $banned);
@@ -97,7 +95,7 @@ final class UserManagementService
         $target = $this->find($id);
 
         if (!$this->policy->canChangeRole($actor, $target->id)) {
-            throw new ForbiddenException('You cannot change your own role.');
+            throw new OwnRoleChangeException();
         }
 
         $updated = $this->users->setRole($target->id, $role);

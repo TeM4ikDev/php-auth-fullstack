@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Request;
 
+use App\Dto\RegisterDto;
 use App\Request\Exception\ValidationException;
 
 final class RegisterRequest
@@ -44,5 +45,10 @@ final class RegisterRequest
         }
 
         return new self($name, $phone === '' ? null : $phone, strtolower($email), $password);
+    }
+
+    public function toDto(): RegisterDto
+    {
+        return new RegisterDto($this->name, $this->phone, $this->email, $this->password);
     }
 }

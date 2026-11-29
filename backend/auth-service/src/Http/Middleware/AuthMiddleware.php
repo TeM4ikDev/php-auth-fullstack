@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Enum\TokenType;
-use App\Http\Exception\ForbiddenException;
 use App\Http\Exception\UnauthenticatedException;
 use App\Http\Request;
 use App\Http\Response;
 use App\Repository\TokenBlacklistRepositoryInterface;
 use App\Service\AuthService;
+use App\Service\Exception\AccountBannedException;
 use App\Service\Exception\InvalidTokenException;
 use App\Service\Exception\TokenRevokedException;
 use App\Service\JwtService;
@@ -50,7 +50,7 @@ final class AuthMiddleware implements MiddlewareInterface
         }
 
         if ($user->banned) {
-            throw new ForbiddenException('Your account has been banned.');
+            throw new AccountBannedException();
         }
 
         return $next($request->withAttribute('user', $user)->withAttribute('tokenPayload', $payload));

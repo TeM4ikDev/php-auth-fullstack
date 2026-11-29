@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Request;
 
+use App\Dto\LoginDto;
 use App\Request\Exception\ValidationException;
 
 final class LoginRequest
@@ -24,5 +25,10 @@ final class LoginRequest
         }
 
         return new self(strtolower($email), $password);
+    }
+
+    public function toDto(): LoginDto
+    {
+        return new LoginDto($this->email, $this->password);
     }
 }

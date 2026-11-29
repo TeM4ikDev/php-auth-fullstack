@@ -7,23 +7,23 @@ namespace App\Service;
 use App\Config\AppConfig;
 use App\Dto\AuthResultDto;
 use App\Dto\CreateUserDto;
+use App\Dto\LoginDto;
+use App\Dto\RegisterDto;
 use App\Dto\SessionDto;
 use App\Dto\TokenPayloadDto;
 use App\Dto\UserDto;
 use App\Enum\TokenType;
-use App\Http\Exception\ForbiddenException;
 use App\Messaging\EventPublisherInterface;
 use App\Repository\RefreshTokenRepositoryInterface;
 use App\Repository\SessionRepositoryInterface;
 use App\Repository\TokenBlacklistRepositoryInterface;
+use App\Repository\TransactionManagerInterface;
 use App\Repository\UserRepositoryInterface;
-use App\Request\LoginRequest;
-use App\Request\RegisterRequest;
+use App\Service\Exception\AccountBannedException;
 use App\Service\Exception\EmailNotVerifiedException;
 use App\Service\Exception\InvalidCredentialsException;
 use App\Service\Exception\InvalidRefreshTokenException;
 use App\Service\Exception\InvalidVerificationTokenException;
-use PDO;
 use Throwable;
 
 final class AuthService
@@ -38,17 +38,15 @@ final class AuthService
         private readonly SessionRepositoryInterface $sessions,
         private readonly RefreshTokenRepositoryInterface $refreshTokens,
         private readonly TokenBlacklistRepositoryInterface $blacklist,
-        private readonly PDO $pdo,
+        private readonly TransactionManagerInterface $transactions,
     ) {
     }
 
-    public function register(RegisterRequest $dto): UserDto
+    public function register(RegisterDto $dto): UserDto
     {
         $verificationToken = bin2hex(random_bytes(32));
 
-        $this->pdo->beginTransaction();
-
-        try {
+        $user = $this->transactions->transaction(function () use ($dto, $verificationToken): UserDto {
             $user = $this->users->create(new CreateUserDto(
                 $dto->name,
                 $dto->email,
@@ -56,22 +54,17 @@ final class AuthService
                 $verificationToken,
                 $dto->phone,
             ));
-
             $this->publishUserRegistered($user);
 
-            $this->pdo->commit();
-        } catch (Throwable $e) {
-            $this->pdo->rollBack();
-
-            throw $e;
-        }
+            return $user;
+        });
 
         $this->sendVerificationEmail($user, $verificationToken);
 
         return $user;
     }
 
-    public function login(LoginRequest $dto): AuthResultDto
+    public function login(LoginDto $dto): AuthResultDto
     {
         $user = $this->users->findByEmail($dto->email);
 
@@ -80,7 +73,7 @@ final class AuthService
         }
 
         if ($user->banned) {
-            throw new ForbiddenException('Your account has been banned.');
+            throw new AccountBannedException();
         }
 
         if (!$user->isEmailVerified()) {

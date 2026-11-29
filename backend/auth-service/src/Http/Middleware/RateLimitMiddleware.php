@@ -8,7 +8,7 @@ use App\Config\AppConfig;
 use App\Http\Exception\TooManyRequestsException;
 use App\Http\Request;
 use App\Http\Response;
-use App\Service\RateLimiterInterface;
+use App\Repository\RateLimiterInterface;
 use Closure;
 
 final class RateLimitMiddleware implements MiddlewareInterface

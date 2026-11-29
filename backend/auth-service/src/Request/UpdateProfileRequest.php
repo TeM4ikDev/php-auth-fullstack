@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Request;
 
+use App\Dto\ProfileDto;
 use App\Request\Exception\ValidationException;
 
 final class UpdateProfileRequest
@@ -34,5 +35,10 @@ final class UpdateProfileRequest
         }
 
         return new self($name, $phone === '' ? null : $phone, strtolower($email));
+    }
+
+    public function toDto(): ProfileDto
+    {
+        return new ProfileDto($this->name, $this->phone, $this->email);
     }
 }

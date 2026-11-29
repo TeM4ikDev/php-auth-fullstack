@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use App\Dto\ChangePasswordDto;
+use App\Dto\ProfileDto;
 use App\Dto\UserDto;
 use App\Repository\UserRepositoryInterface;
-use App\Request\ChangePasswordRequest;
-use App\Request\UpdateProfileRequest;
 use App\Service\Exception\WrongCurrentPasswordException;
 
 final class ProfileService
@@ -19,12 +19,12 @@ final class ProfileService
     ) {
     }
 
-    public function update(UserDto $user, UpdateProfileRequest $dto): UserDto
+    public function update(UserDto $user, ProfileDto $dto): UserDto
     {
         return $this->users->update($user->id, $dto);
     }
 
-    public function changePassword(UserDto $user, ChangePasswordRequest $dto): void
+    public function changePassword(UserDto $user, ChangePasswordDto $dto): void
     {
         if (!$this->password->verify($dto->currentPassword, $user->passwordHash)) {
             throw new WrongCurrentPasswordException();

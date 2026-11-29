@@ -9,7 +9,7 @@ use App\Config\JwtConfig;
 use App\Dto\CreateUserDto;
 use App\Dto\UserDto;
 use App\Enum\UserRole;
-use App\Http\Exception\ForbiddenException;
+use App\Service\Exception\AccountBannedException;
 use App\Messaging\EventPublisherInterface;
 use App\Repository\RefreshTokenRepositoryInterface;
 use App\Repository\SessionRepositoryInterface;
@@ -23,10 +23,10 @@ use App\Service\Exception\InvalidRefreshTokenException;
 use App\Service\JwtService;
 use App\Service\MailerInterface;
 use App\Service\PasswordService;
-use PDO;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Tests\Doubles\InMemoryRefreshTokenRepository;
+use Tests\Doubles\ImmediateTransactionManager;
 use Tests\Doubles\InMemoryTokenBlacklistRepository;
 
 final class AuthServiceTest extends TestCase
@@ -57,14 +57,14 @@ final class AuthServiceTest extends TestCase
             $this->createStub(SessionRepositoryInterface::class),
             $this->createStub(RefreshTokenRepositoryInterface::class),
             $this->createStub(TokenBlacklistRepositoryInterface::class),
-            $this->pdo(),
+            new ImmediateTransactionManager(),
         );
 
         $user = $service->register(RegisterRequest::fromArray([
             'name' => 'Artem',
             'email' => 'artem@example.com',
             'password' => 'secret123',
-        ]));
+        ])->toDto());
 
         self::assertSame('artem@example.com', $user->email);
     }
@@ -78,7 +78,7 @@ final class AuthServiceTest extends TestCase
         $jwt = $this->jwt();
         $service = $this->service($users, $jwt);
 
-        $result = $service->login(LoginRequest::fromArray(['email' => 'artem@example.com', 'password' => 'secret123']));
+        $result = $service->login(LoginRequest::fromArray(['email' => 'artem@example.com', 'password' => 'secret123'])->toDto());
         $payload = $jwt->decode($result->accessToken);
 
         self::assertSame(UserRole::Analyst, $payload->role);
@@ -95,7 +95,7 @@ final class AuthServiceTest extends TestCase
         $this->expectException(InvalidCredentialsException::class);
 
         $this->service($users)
-            ->login(LoginRequest::fromArray(['email' => 'nobody@example.com', 'password' => 'secret123']));
+            ->login(LoginRequest::fromArray(['email' => 'nobody@example.com', 'password' => 'secret123'])->toDto());
     }
 
     #[Test]
@@ -107,7 +107,7 @@ final class AuthServiceTest extends TestCase
         $this->expectException(InvalidCredentialsException::class);
 
         $this->service($users)
-            ->login(LoginRequest::fromArray(['email' => 'artem@example.com', 'password' => 'wrong-password']));
+            ->login(LoginRequest::fromArray(['email' => 'artem@example.com', 'password' => 'wrong-password'])->toDto());
     }
 
     #[Test]
@@ -116,10 +116,10 @@ final class AuthServiceTest extends TestCase
         $users = $this->createStub(UserRepositoryInterface::class);
         $users->method('findByEmail')->willReturn($this->user(banned: true));
 
-        $this->expectException(ForbiddenException::class);
+        $this->expectException(AccountBannedException::class);
 
         $this->service($users)
-            ->login(LoginRequest::fromArray(['email' => 'artem@example.com', 'password' => 'secret123']));
+            ->login(LoginRequest::fromArray(['email' => 'artem@example.com', 'password' => 'secret123'])->toDto());
     }
 
     #[Test]
@@ -133,7 +133,7 @@ final class AuthServiceTest extends TestCase
         $refreshTokens = new InMemoryRefreshTokenRepository();
         $service = $this->service($users, refreshTokens: $refreshTokens);
 
-        $issued = $service->login(LoginRequest::fromArray(['email' => 'artem@example.com', 'password' => 'secret123']));
+        $issued = $service->login(LoginRequest::fromArray(['email' => 'artem@example.com', 'password' => 'secret123'])->toDto());
         $rotated = $service->refresh($issued->refreshToken);
 
         self::assertNotSame($issued->refreshToken, $rotated->refreshToken);
@@ -174,13 +174,8 @@ final class AuthServiceTest extends TestCase
             $sessions ?? $this->createStub(SessionRepositoryInterface::class),
             $refreshTokens ?? $this->createStub(RefreshTokenRepositoryInterface::class),
             $blacklist ?? $this->createStub(TokenBlacklistRepositoryInterface::class),
-            $this->pdo(),
+            new ImmediateTransactionManager(),
         );
-    }
-
-    private function pdo(): PDO
-    {
-        return new PDO('sqlite::memory:');
     }
 
     private function user(UserRole $role = UserRole::Customer, bool $banned = false, bool $verified = true): UserDto

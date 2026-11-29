@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Service\Exception;
 
-use App\Http\Exception\HttpException;
+use RuntimeException;
 
-final class EmailNotVerifiedException extends HttpException
+final class EmailNotVerifiedException extends RuntimeException
 {
-    public function __construct(string $message = 'Please verify your email before logging in.')
+    public function __construct()
     {
-        parent::__construct(403, $message);
+        parent::__construct('Please verify your email before logging in.');
     }
 }

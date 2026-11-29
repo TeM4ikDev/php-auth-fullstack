@@ -29,7 +29,7 @@ final class AuthController
 
     public function register(Request $request): Response
     {
-        $dto = RegisterRequest::fromArray($request->json());
+        $dto = RegisterRequest::fromArray($request->json())->toDto();
         $user = $this->auth->register($dto);
 
         return $this->response->created(UserResource::fromDto($user));
@@ -45,7 +45,7 @@ final class AuthController
 
     public function login(Request $request): Response
     {
-        $dto = LoginRequest::fromArray($request->json());
+        $dto = LoginRequest::fromArray($request->json())->toDto();
         $result = $this->auth->login($dto);
 
         return $this->response->ok(AuthResource::fromDto($result));

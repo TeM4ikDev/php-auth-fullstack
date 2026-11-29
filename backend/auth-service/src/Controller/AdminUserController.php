@@ -45,7 +45,7 @@ final class AdminUserController
         $updated = $this->users->update(
             $this->currentUser($request),
             UserIdRequest::fromRequest($request)->id,
-            AdminUpdateUserRequest::fromArray($request->json()),
+            AdminUpdateUserRequest::fromArray($request->json())->toDto(),
         );
 
         return $this->response->ok(UserResource::fromDto($updated));

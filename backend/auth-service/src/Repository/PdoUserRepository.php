@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Dto\CreateUserDto;
+use App\Dto\ProfileDto;
 use App\Dto\UserDto;
 use App\Enum\UserRole;
 use App\Repository\Exception\EmailAlreadyTakenException;
-use App\Request\UpdateProfileRequest;
 use PDO;
 use PDOException;
 use RuntimeException;
@@ -97,7 +97,7 @@ final class PdoUserRepository implements UserRepositoryInterface
         return $this->hydrateOrFail($statement->fetch(), sprintf('User [%d] could not be updated.', $id));
     }
 
-    public function update(int $id, UpdateProfileRequest $dto): UserDto
+    public function update(int $id, ProfileDto $dto): UserDto
     {
         $statement = $this->pdo->prepare(self::UPDATE_PROFILE);
 

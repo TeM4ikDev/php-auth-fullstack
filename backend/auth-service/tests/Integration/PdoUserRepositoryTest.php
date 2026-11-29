@@ -64,7 +64,7 @@ final class PdoUserRepositoryTest extends DatabaseTestCase
             'name' => 'Renamed',
             'phone' => '+375299998877',
             'email' => 'renamed@example.com',
-        ]));
+        ])->toDto());
 
         self::assertSame('Renamed', $updated->name);
         self::assertSame('+375299998877', $updated->phone);

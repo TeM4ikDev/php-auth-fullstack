@@ -20,19 +20,21 @@ use App\Messaging\OutboxEventPublisher;
 use App\Redis\RedisConnectionFactory;
 use App\Repository\OutboxRepositoryInterface;
 use App\Repository\PdoOutboxRepository;
+use App\Repository\PdoTransactionManager;
 use App\Repository\PdoUserRepository;
+use App\Repository\RateLimiterInterface;
+use App\Repository\RedisRateLimiter;
 use App\Repository\RedisRefreshTokenRepository;
 use App\Repository\RedisSessionRepository;
 use App\Repository\RedisTokenBlacklistRepository;
 use App\Repository\RefreshTokenRepositoryInterface;
 use App\Repository\SessionRepositoryInterface;
 use App\Repository\TokenBlacklistRepositoryInterface;
+use App\Repository\TransactionManagerInterface;
 use App\Repository\UserRepositoryInterface;
 use App\Service\AccessPolicy;
 use App\Service\MailerInterface;
 use App\Service\PhpMailerService;
-use App\Service\RateLimiterInterface;
-use App\Service\RedisRateLimiter;
 use PHPMailer\PHPMailer\PHPMailer;
 use Predis\Client;
 
@@ -115,6 +117,11 @@ return static function (Container $container): void {
     $container->singleton(
         RefreshTokenRepositoryInterface::class,
         static fn (Container $c): RefreshTokenRepositoryInterface => new RedisRefreshTokenRepository($c->get(Client::class)),
+    );
+
+    $container->singleton(
+        TransactionManagerInterface::class,
+        static fn (Container $c): TransactionManagerInterface => new PdoTransactionManager($c->get(PDO::class)),
     );
 
     $container->singleton(ResponseFactory::class, static fn (): ResponseFactory => new ResponseFactory());

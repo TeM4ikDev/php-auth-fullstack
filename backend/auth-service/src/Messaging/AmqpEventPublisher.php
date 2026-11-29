@@ -29,7 +29,7 @@ final class AmqpEventPublisher
         $channel->exchange_declare($this->config->exchange, 'topic', false, true, false);
 
         $message = new AMQPMessage(
-            (string) json_encode($payload, JSON_THROW_ON_ERROR),
+            json_encode($payload, JSON_THROW_ON_ERROR),
             [
                 'content_type' => 'application/json',
                 'delivery_mode' => AMQPMessage::DELIVERY_MODE_PERSISTENT,

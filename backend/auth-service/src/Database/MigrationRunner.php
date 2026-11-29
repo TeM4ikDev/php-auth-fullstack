@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Database;
 
 use PDO;
+use RuntimeException;
 
 final class MigrationRunner
 {
@@ -14,7 +15,12 @@ final class MigrationRunner
 
     public function run(string $migrationsPath): void
     {
-        $files = glob(rtrim($migrationsPath, '/\\') . '/*.sql') ?: [];
+        $files = glob(rtrim($migrationsPath, '/\\') . '/*.sql');
+
+        if ($files === false) {
+            throw new RuntimeException(sprintf('Cannot list migrations in [%s].', $migrationsPath));
+        }
+
         sort($files);
 
         foreach ($files as $file) {

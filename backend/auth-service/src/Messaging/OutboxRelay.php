@@ -21,7 +21,7 @@ final class OutboxRelay
 
     public function run(): void
     {
-        while (true) {
+        for (;;) {
             if ($this->runOnce() === 0) {
                 sleep(self::IDLE_SLEEP_SECONDS);
             }

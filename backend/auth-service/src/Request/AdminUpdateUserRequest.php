@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Request;
 
+use App\Dto\AdminUpdateUserDto;
 use App\Enum\UserRole;
 use App\Request\Exception\ValidationException;
 
@@ -33,5 +34,10 @@ final class AdminUpdateUserRequest
         }
 
         return new self($profile->name, $profile->phone, $profile->email, $role, $data['banned']);
+    }
+
+    public function toDto(): AdminUpdateUserDto
+    {
+        return new AdminUpdateUserDto($this->name, $this->phone, $this->email, $this->role, $this->banned);
     }
 }

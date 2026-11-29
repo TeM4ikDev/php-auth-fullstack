@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Request;
 
+use App\Dto\ChangePasswordDto;
 use App\Request\Exception\ValidationException;
 
 final class ChangePasswordRequest
@@ -36,5 +37,10 @@ final class ChangePasswordRequest
         }
 
         return new self($currentPassword, $newPassword);
+    }
+
+    public function toDto(): ChangePasswordDto
+    {
+        return new ChangePasswordDto($this->currentPassword, $this->newPassword);
     }
 }

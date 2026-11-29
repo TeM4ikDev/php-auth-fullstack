@@ -30,7 +30,7 @@ final class ProfileController
     public function update(Request $request): Response
     {
         $user = $this->currentUser($request);
-        $updated = $this->profile->update($user, UpdateProfileRequest::fromArray($request->json()));
+        $updated = $this->profile->update($user, UpdateProfileRequest::fromArray($request->json())->toDto());
 
         return $this->response->ok(UserResource::fromDto($updated));
     }
@@ -38,7 +38,7 @@ final class ProfileController
     public function changePassword(Request $request): Response
     {
         $user = $this->currentUser($request);
-        $this->profile->changePassword($user, ChangePasswordRequest::fromArray($request->json()));
+        $this->profile->changePassword($user, ChangePasswordRequest::fromArray($request->json())->toDto());
 
         return $this->response->noContent();
     }

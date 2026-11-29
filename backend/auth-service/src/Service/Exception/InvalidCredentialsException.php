@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Service\Exception;
 
-use App\Http\Exception\HttpException;
+use RuntimeException;
 
-final class InvalidCredentialsException extends HttpException
+final class InvalidCredentialsException extends RuntimeException
 {
     public function __construct()
     {
-        parent::__construct(401, 'Incorrect email or password.');
+        parent::__construct('Incorrect email or password.');
     }
 }

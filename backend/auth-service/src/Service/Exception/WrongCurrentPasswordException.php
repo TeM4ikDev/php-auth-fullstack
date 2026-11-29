@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Service\Exception;
 
-use App\Http\Exception\HttpException;
+use RuntimeException;
 
-final class WrongCurrentPasswordException extends HttpException
+final class WrongCurrentPasswordException extends RuntimeException
 {
-    public function __construct(string $message = 'Current password is incorrect.')
+    public function __construct()
     {
-        parent::__construct(422, $message);
+        parent::__construct('Current password is incorrect.');
     }
 }
