@@ -9,9 +9,10 @@ interface Props {
     isLoading: boolean;
     isRefreshing?: boolean;
     emptyText?: string;
+    skeletonCount?: number;
 }
 
-const SKELETON_COUNT = 4;
+const DEFAULT_SKELETON_COUNT = 4;
 const GRID = "grid w-full grid-cols-2 md:grid-cols-3 xl:grid-cols-4";
 
 const ProductSkeleton = () => (
@@ -25,11 +26,12 @@ export const ProductList = ({
     isLoading,
     isRefreshing = false,
     emptyText = "No products match these filters. Remove a filter to see more.",
+    skeletonCount = DEFAULT_SKELETON_COUNT,
 }: Props) => {
     if (isLoading) {
         return (
             <div className={GRID}>
-                {Array.from({ length: SKELETON_COUNT }, (_, index) => <ProductSkeleton key={index} />)}
+                {Array.from({ length: skeletonCount }, (_, index) => <ProductSkeleton key={index} />)}
             </div>
         );
     }

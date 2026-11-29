@@ -93,7 +93,7 @@ export const CatalogPage = () => {
                 <div className="flex min-w-0 flex-col gap-4">
                     {!isLoading && <p className="px-2 text-sm text-text-secondary">Found: {total}</p>}
 
-                    <ProductList items={products} isLoading={isLoading} isRefreshing={isRefreshing} />
+                    <ProductList items={products} isLoading={isLoading} isRefreshing={isRefreshing} skeletonCount={PER_PAGE} />
 
                     {!isLoading && totalPages > 1 && (
                         <div className="flex w-full items-center justify-between gap-2">
