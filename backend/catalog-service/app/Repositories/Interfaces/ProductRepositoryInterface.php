@@ -17,6 +17,8 @@ interface ProductRepositoryInterface
 
     public function getByIdOrSlug(int $storeId, string $idOrSlug): ?ProductResponseDto;
 
+    public function getImages(int $productId): array;
+
     public function existsSku(int $storeId, string $sku): bool;
 
     public function existsSlug(int $storeId, string $slug): bool;

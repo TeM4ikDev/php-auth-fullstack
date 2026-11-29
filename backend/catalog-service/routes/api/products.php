@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Products\CreateProductController;
 use App\Http\Controllers\Api\Products\DeleteProductController;
 use App\Http\Controllers\Api\Products\DeleteProductImageController;
 use App\Http\Controllers\Api\Products\GetStockController;
+use App\Http\Controllers\Api\Products\ListProductImagesController;
 use App\Http\Controllers\Api\Products\ListProductsController;
 use App\Http\Controllers\Api\Products\Public\GetProductController;
 use App\Http\Controllers\Api\Products\Public\ListProductFacetsController;
@@ -28,6 +29,7 @@ Route::middleware(['auth.jwt', 'catalog.admin', 'catalog.store'])->prefix('catal
     Route::get('/products/{id}/stock', GetStockController::class);
     Route::put('/products/{id}/stock', SetStockController::class);
 
+    Route::get('/products/{id}/images', ListProductImagesController::class);
     Route::post('/products/{id}/images', UploadProductImageController::class);
     Route::delete('/products/{id}/images/{imageId}', DeleteProductImageController::class);
 });

@@ -7,12 +7,14 @@ namespace App\Repositories\Eloquent;
 use App\Dto\PaginatedResponseDto;
 use App\Dto\Product\ProductDto;
 use App\Dto\Product\ProductFiltersDto;
+use App\Dto\Product\ProductImageResponseDto;
 use App\Dto\Product\ProductResponseDto;
 use App\Enums\ProductSort;
 use App\Models\AttributeOption;
 use App\Models\CategoryAttribute;
 use App\Models\Product;
 use App\Models\ProductAttributeValue;
+use App\Models\ProductImage;
 use App\Models\Stock;
 use App\Repositories\Eloquent\ProductFilters\AttributeFilter;
 use App\Repositories\Eloquent\ProductFilters\CategoryFilter;
@@ -80,6 +82,17 @@ final class ProductRepository implements ProductRepositoryInterface
         $product = Product::query()->where('store_id', $storeId)->where($field, $value)->with(self::EAGER)->first();
 
         return $product !== null ? ProductResponseDto::fromModel($product) : null;
+    }
+
+    public function getImages(int $productId): array
+    {
+        return ProductImage::query()
+            ->where('product_id', $productId)
+            ->orderBy('position')
+            ->orderBy('id')
+            ->get()
+            ->map(ProductImageResponseDto::fromModel(...))
+            ->all();
     }
 
     public function existsSku(int $storeId, string $sku): bool
