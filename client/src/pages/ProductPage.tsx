@@ -1,15 +1,15 @@
+import { CategoryBreadcrumbs } from "@/components/catalog/CategoryBreadcrumbs";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { CatalogService } from "@/services/catalog.service";
 import type { ICatalogStore, ICategoryNode, IProductSummary } from "@/types/catalog";
+import { findCategoryPath } from "@/utils/categories";
 import { cn } from "@/utils/cn";
 import { getErrorMessage } from "@/utils/handleError";
 import { formatPrice } from "@/utils/price";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
-
-const flatten = (nodes: ICategoryNode[]): ICategoryNode[] => nodes.flatMap((node) => [node, ...flatten(node.children)]);
 
 /** storage_gb → Storage gb */
 const attributeLabel = (code: string): string => (code.charAt(0).toUpperCase() + code.slice(1)).replaceAll("_", " ");
@@ -20,7 +20,7 @@ export const ProductPage = () => {
 
     const [store, setStore] = useState<ICatalogStore | null>(null);
     const [product, setProduct] = useState<IProductSummary | null>(null);
-    const [categoryName, setCategoryName] = useState<string | null>(null);
+    const [categoryPath, setCategoryPath] = useState<ICategoryNode[]>([]);
     const [activeImage, setActiveImage] = useState(0);
     const [isLoading, setIsLoading] = useState(true);
 
@@ -39,7 +39,7 @@ export const ProductPage = () => {
         Promise.all([CatalogService.getProduct(store.id, slug), CatalogService.getCategories(store.id)])
             .then(([productData, categories]) => {
                 setProduct(productData);
-                setCategoryName(flatten(categories).find((node) => node.id === productData.categoryId)?.name ?? null);
+                setCategoryPath(findCategoryPath(categories, productData.categoryId));
             })
             .catch((error) => {
                 toast.error(getErrorMessage(error, "Product not found"));
@@ -50,6 +50,8 @@ export const ProductPage = () => {
 
     return (
         <PageContainer returnPage loading={isLoading} itemsStart className="gap-4">
+            {product && <CategoryBreadcrumbs path={categoryPath} />}
+
             {product && (
                 <div className="grid items-start gap-6 md:grid-cols-2 md:gap-10">
                     <div className="flex w-full min-w-0 flex-col gap-2.5">
@@ -71,7 +73,7 @@ export const ProductPage = () => {
                                         type="button"
                                         onClick={() => setActiveImage(index)}
                                         className={cn(
-                                            "h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-white p-1",
+                                            "h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-spotlight p-1",
                                             index === activeImage ? "border-primary" : "border-transparent"
                                         )}
                                     >
@@ -86,11 +88,11 @@ export const ProductPage = () => {
                     <div className="flex w-full flex-col gap-1.5">
                         <h1 className="text-3xl leading-tight font-black text-balance text-text-primary md:text-4xl">{product.name}</h1>
                         <p className="text-sm font-normal text-text-secondary">
-                            {categoryName ? `${categoryName}, article ${product.sku}` : `Article ${product.sku}`}
+                            Article {product.sku}
                         </p>
                     </div>
 
-                    <span className="w-fit rounded-xl bg-paper px-4 py-2 text-3xl font-black tabular-nums text-ink">
+                    <span className="w-fit rounded-xl border border-surface-border-strong bg-surface-raised px-4 py-2 text-3xl font-black tabular-nums text-text-primary">
                         {formatPrice(product.priceMinor, product.currency)}
                     </span>
 

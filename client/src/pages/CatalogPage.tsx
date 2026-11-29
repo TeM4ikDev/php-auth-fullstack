@@ -2,14 +2,32 @@ import { CatalogFilters } from "@/components/catalog/CatalogFilters";
 import { ProductList } from "@/components/catalog/ProductList";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { Button } from "@/components/ui/Button";
+import { useCatalogFacets } from "@/hooks/useCatalogFacets";
+import { useCatalogProducts } from "@/hooks/useCatalogProducts";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { CatalogService } from "@/services/catalog.service";
-import type { ICatalogFilters, ICatalogStore, ICategoryNode, IProductSummary } from "@/types/catalog";
+import type { ICatalogFilters, ICatalogStore, ICategoryNode } from "@/types/catalog";
+import { pruneAttributes } from "@/utils/facets";
 import { getErrorMessage } from "@/utils/handleError";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
 const PER_PAGE = 20;
+const SEARCH_DELAY_MS = 300;
+
+const NO_FILTERS: ICatalogFilters = {
+    categoryIds: [],
+    minPrice: "",
+    maxPrice: "",
+    inStock: false,
+    search: "",
+    sort: "oldest",
+    attributes: {},
+};
+
+/** Цены вводят в основных единицах, API ждёт копейки */
+const toMinor = (price: string): number | undefined => (price ? Math.round(Number(price) * 100) : undefined);
 
 export const CatalogPage = () => {
     const [store, setStore] = useState<ICatalogStore | null>(null);
@@ -17,18 +35,11 @@ export const CatalogPage = () => {
     // ссылка с главной открывает каталог с уже выбранной категорией: /catalog?category=3
     const [searchParams] = useSearchParams();
     const [filters, setFilters] = useState<ICatalogFilters>(() => ({
+        ...NO_FILTERS,
         categoryIds: searchParams.getAll("category").map(Number).filter(Boolean),
-        minPrice: "",
-        maxPrice: "",
-        inStock: false,
     }));
-    const { categoryIds, minPrice, maxPrice, inStock } = filters;
     const [page, setPage] = useState(1);
-
-    const [products, setProducts] = useState<IProductSummary[]>([]);
-    const [total, setTotal] = useState(0);
-    const [isLoading, setIsLoading] = useState(true);
-    const [isRefreshing, setIsRefreshing] = useState(false);
+    const storeId = store?.id ?? null;
 
     useEffect(() => {
         CatalogService.getStores()
@@ -37,37 +48,26 @@ export const CatalogPage = () => {
     }, []);
 
     useEffect(() => {
-        if (!store) return;
+        if (storeId === null) return;
 
-        CatalogService.getCategories(store.id).then(setCategories).catch(() => setCategories([]));
-    }, [store]);
+        CatalogService.getCategories(storeId).then(setCategories).catch(() => setCategories([]));
+    }, [storeId]);
 
-    useEffect(() => {
-        if (!store) return;
+    const facets = useCatalogFacets(storeId, filters.categoryIds);
+    const attributes = useMemo(() => pruneAttributes(filters.attributes, facets), [filters.attributes, facets]);
+    const search = useDebouncedValue(filters.search.trim(), SEARCH_DELAY_MS);
 
-        const isFirstLoad = products.length === 0;
-        if (isFirstLoad) setIsLoading(true);
-        else setIsRefreshing(true);
-
-        CatalogService.getProducts(store.id, {
-            categoryIds,
-            minPrice: minPrice ? Math.round(Number(minPrice) * 100) : undefined,
-            maxPrice: maxPrice ? Math.round(Number(maxPrice) * 100) : undefined,
-            inStock: inStock || undefined,
-            page,
-            perPage: PER_PAGE,
-        })
-            .then((result) => {
-                setProducts(result.data);
-                setTotal(result.total);
-            })
-            .catch((error) => toast.error(getErrorMessage(error, "Failed to load products")))
-            .finally(() => {
-                setIsLoading(false);
-                setIsRefreshing(false);
-            });
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [store, categoryIds, minPrice, maxPrice, inStock, page]);
+    const { products, total, isLoading, isRefreshing } = useCatalogProducts(storeId, {
+        categoryIds: filters.categoryIds,
+        minPrice: toMinor(filters.minPrice),
+        maxPrice: toMinor(filters.maxPrice),
+        inStock: filters.inStock || undefined,
+        search,
+        sort: filters.sort,
+        attr: attributes,
+        page,
+        perPage: PER_PAGE,
+    });
 
     const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
 
@@ -79,11 +79,20 @@ export const CatalogPage = () => {
     return (
         <PageContainer title="Catalog" itemsStart className="gap-4">
             <div className="grid items-start gap-4 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-6">
-                <aside className="min-w-0 md:sticky md:top-20">
-                    <CatalogFilters categories={categories} value={filters} onChange={changeFilters} />
+                {/* фильтров много — на широком экране колонка прокручивается сама, а не уезжает за край */}
+                <aside className="min-w-0 md:sticky md:top-20 md:max-h-[calc(100dvh-6rem)] md:overflow-y-auto md:scrollbar-hide">
+                    <CatalogFilters
+                        categories={categories}
+                        facets={facets}
+                        value={{ ...filters, attributes }}
+                        onChange={changeFilters}
+                        onReset={() => changeFilters(NO_FILTERS)}
+                    />
                 </aside>
 
                 <div className="flex min-w-0 flex-col gap-4">
+                    {!isLoading && <p className="px-2 text-sm text-text-secondary">Found: {total}</p>}
+
                     <ProductList items={products} isLoading={isLoading} isRefreshing={isRefreshing} />
 
                     {!isLoading && totalPages > 1 && (

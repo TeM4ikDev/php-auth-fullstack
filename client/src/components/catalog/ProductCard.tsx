@@ -3,6 +3,7 @@ import { ShelfItem } from "@/components/ui/ShelfItem";
 import type { IProductSummary } from "@/types/catalog";
 import { RoutesConfig } from "@/types/pagesConfig";
 import { formatPrice } from "@/utils/price";
+import { Star } from "lucide-react";
 import { Link } from "react-router-dom";
 
 interface Props {
@@ -10,16 +11,25 @@ interface Props {
 }
 
 export const ProductCard = ({ product }: Props) => {
-    const { name, slug, sku, priceMinor, currency, images } = product;
+    const { name, slug, sku, priceMinor, currency, images, attributes } = product;
+    const { brand, rating } = attributes;
 
     return (
         <Link to={RoutesConfig.PRODUCT.path.replace(":slug", slug)} className="group block h-full rounded-xl">
             <ShelfItem
                 ticket={
-                    <div className="flex flex-1 flex-col gap-1 rounded-b-xl bg-paper px-3 py-2.5 text-ink">
-                        <span className="line-clamp-2 text-sm leading-5 group-hover:underline">{name}</span>
-                        <span className="text-xs font-normal text-ink/60">{sku}</span>
-                        <span className="mt-auto pt-1 text-xl leading-6 font-black tabular-nums">{formatPrice(priceMinor, currency)}</span>
+                    <div className="flex flex-1 flex-col gap-1 rounded-b-xl border border-t-0 border-surface-border bg-surface-raised px-3 py-2.5 transition-colors group-hover:border-primary">
+                        <span className="truncate text-xs font-normal text-text-secondary">{typeof brand === "string" ? brand : sku}</span>
+                        <span className="line-clamp-2 text-sm leading-5 text-text-primary">{name}</span>
+                        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-2 pt-2">
+                            <span className="text-xl leading-6 font-black tabular-nums text-text-primary">{formatPrice(priceMinor, currency)}</span>
+                            {typeof rating === "number" && (
+                                <span className="flex items-center gap-1 text-xs text-text-secondary" aria-label={`Rating ${rating} out of 5`}>
+                                    <Star aria-hidden className="h-3.5 w-3.5 fill-warning text-warning" />
+                                    {rating.toFixed(1)}
+                                </span>
+                            )}
+                        </div>
                     </div>
                 }
             >

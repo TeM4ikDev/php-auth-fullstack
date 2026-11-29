@@ -15,7 +15,7 @@ export const PriceStrip = ({ products }: { products: IProductSummary[] }) => (
                             <Link
                                 to={RoutesConfig.PRODUCT.path.replace(":slug", product.slug)}
                                 tabIndex={isCopy ? -1 : undefined}
-                                className="flex items-baseline gap-3 rounded-lg bg-paper px-4 py-2 whitespace-nowrap text-ink"
+                                className="flex items-baseline gap-3 rounded-lg border border-surface-border bg-surface-raised px-4 py-2 whitespace-nowrap text-text-primary hover:border-primary"
                             >
                                 <span className="text-sm">{product.name}</span>
                                 <span className="text-base font-black tabular-nums">{formatPrice(product.priceMinor, product.currency)}</span>

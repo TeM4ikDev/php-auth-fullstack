@@ -10,7 +10,7 @@ interface Props {
 /** Без фотографии показываем артикул крупно, как маркировку на коробке */
 export const ProductImage = ({ src, alt, sku, className }: Props) => (
     <div
-        className={cn("flex w-full items-center justify-center overflow-hidden", src ? "bg-white p-3" : "bg-surface-raised", className)}
+        className={cn("bg-spotlight flex w-full items-center justify-center overflow-hidden", src && "p-3", className)}
     >
         {src ? (
             <img src={src} alt={alt} loading="lazy" className="h-full w-full object-contain" />

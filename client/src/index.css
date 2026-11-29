@@ -102,6 +102,11 @@
     box-shadow: var(--edge-light);
   }
 
+  .bg-spotlight {
+    background-color: var(--color-surface-raised);
+    background-image: radial-gradient(circle at 50% 45%, rgb(255 255 255 / 0.14), transparent 68%);
+  }
+
   .scrollbar-hide {
     scrollbar-width: none;
   }

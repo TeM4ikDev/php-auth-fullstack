@@ -64,6 +64,7 @@ class ApiConfig {
         stores: 'stores',
         categories: 'categories',
         products: 'products',
+        filters: 'filters',
     };
 }
 

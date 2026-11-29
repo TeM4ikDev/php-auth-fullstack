@@ -37,6 +37,19 @@ export interface ICatalogFilters {
     minPrice: string;
     maxPrice: string;
     inStock: boolean;
+    search: string;
+    sort: CatalogSort;
+    /** код атрибута → выбранные значения */
+    attributes: Record<string, string[]>;
+}
+
+export type CatalogSort = "oldest" | "newest" | "price_asc" | "price_desc" | "name";
+
+/** Атрибут, по которому можно фильтровать, и сколько товаров у каждого значения */
+export interface ICatalogFacet {
+    code: string;
+    name: string;
+    values: { value: string; count: number }[];
 }
 
 export interface IProductListFilter {
@@ -44,7 +57,9 @@ export interface IProductListFilter {
     minPrice?: number;
     maxPrice?: number;
     inStock?: boolean;
-    attr?: Record<string, string>;
+    attr?: Record<string, string[]>;
+    search?: string;
+    sort?: CatalogSort;
     page?: number;
     perPage?: number;
 }
