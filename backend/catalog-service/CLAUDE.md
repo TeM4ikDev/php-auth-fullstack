@@ -21,7 +21,7 @@ app/
 ├── Repositories/{Interfaces,Eloquent,Redis}/
 └── Services/<Area>/       one action per class, execute(Dto)
     ├── Auth/              JwtDecoder, ResolveCatalogActorService, GrantSuperadminService
-    └── Messaging/         publisher, retry publisher, topology, connection factory, outbox relay
+    └── Messaging/         publisher, retry publisher, topology, consumed message handler, outbox relay
 ```
 
 Scheduled commands (`routes/console.php`) run in the `catalog-scheduler` service (`schedule:work`).

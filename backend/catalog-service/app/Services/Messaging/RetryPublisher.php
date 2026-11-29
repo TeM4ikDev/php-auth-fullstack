@@ -6,7 +6,7 @@ namespace App\Services\Messaging;
 
 use App\Dto\Messaging\RetryMessageDto;
 
-final class RetryPublisher
+final class RetryPublisher implements RetryPublisherInterface
 {
     public function __construct(
         private readonly RabbitMqConnectionFactory $connections,

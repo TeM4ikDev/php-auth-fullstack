@@ -35,6 +35,8 @@ use App\Services\Messaging\AmqpMessageFactory;
 use App\Services\Messaging\EventPublisherInterface;
 use App\Services\Messaging\RabbitMqConfig;
 use App\Services\Messaging\RetryConfig;
+use App\Services\Messaging\RetryPublisher;
+use App\Services\Messaging\RetryPublisherInterface;
 use App\Services\Product\AttributeValues\AttributeValueResolver;
 use App\Services\Product\AttributeValues\BooleanValueValidator;
 use App\Services\Product\AttributeValues\NumberValueValidator;
@@ -115,6 +117,7 @@ class AppServiceProvider extends ServiceProvider
         );
 
         $this->app->singleton(EventPublisherInterface::class, AmqpEventPublisher::class);
+        $this->app->bind(RetryPublisherInterface::class, RetryPublisher::class);
     }
 
     private function registerAttributeValidation(): void
