@@ -1,3 +1,4 @@
+import { ProductImage } from "@/components/catalog/ProductImage";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { CatalogService } from "@/services/catalog.service";
 import type { ICatalogStore, ICategoryNode, IProductSummary } from "@/types/catalog";
@@ -9,6 +10,9 @@ import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
 const flatten = (nodes: ICategoryNode[]): ICategoryNode[] => nodes.flatMap((node) => [node, ...flatten(node.children)]);
+
+/** storage_gb → Storage gb */
+const attributeLabel = (code: string): string => (code.charAt(0).toUpperCase() + code.slice(1)).replaceAll("_", " ");
 
 export const ProductPage = () => {
     const { slug } = useParams<{ slug: string }>();
@@ -47,14 +51,16 @@ export const ProductPage = () => {
     return (
         <PageContainer returnPage loading={isLoading} itemsStart className="gap-4">
             {product && (
-                <>
-                    <div className="flex w-full flex-col gap-2.5">
-                        <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-3xl bg-white/[0.04]">
-                            {product.images[activeImage] ? (
-                                <img src={product.images[activeImage]} alt={product.name} className="h-full w-full object-cover" />
-                            ) : (
-                                <span className="text-sm text-text-tertiary">No image</span>
-                            )}
+                <div className="grid items-start gap-6 md:grid-cols-2 md:gap-10">
+                    <div className="flex w-full min-w-0 flex-col gap-2.5">
+                        <div>
+                            <ProductImage
+                                src={product.images[activeImage]}
+                                alt={product.name}
+                                sku={product.sku}
+                                className="aspect-square rounded-t-2xl"
+                            />
+                            <div aria-hidden className="h-2.5 border-t border-white/25 bg-surface-border-strong" />
                         </div>
 
                         {product.images.length > 1 && (
@@ -66,7 +72,7 @@ export const ProductPage = () => {
                                         onClick={() => setActiveImage(index)}
                                         className={cn(
                                             "h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2",
-                                            index === activeImage ? "border-gold-500" : "border-transparent"
+                                            index === activeImage ? "border-primary" : "border-transparent"
                                         )}
                                     >
                                         <img src={url} alt="" className="h-full w-full object-cover" />
@@ -76,27 +82,32 @@ export const ProductPage = () => {
                         )}
                     </div>
 
+                    <div className="flex min-w-0 flex-col gap-4">
                     <div className="flex w-full flex-col gap-1.5">
-                        {categoryName && <p className="text-xs text-text-secondary">{categoryName}</p>}
-                        <p className="text-xl font-medium text-text-primary">{product.name}</p>
-                        <p className="text-xs text-text-tertiary">SKU: {product.sku}</p>
+                        <h1 className="text-3xl leading-tight font-black text-balance text-text-primary md:text-4xl">{product.name}</h1>
+                        <p className="text-sm font-normal text-text-secondary">
+                            {categoryName ? `${categoryName}, article ${product.sku}` : `Article ${product.sku}`}
+                        </p>
                     </div>
 
-                    <span className="text-lg text-text-primary">{formatPrice(product.priceMinor, product.currency)}</span>
+                    <span className="w-fit rounded-xl bg-paper px-4 py-2 text-3xl font-black tabular-nums text-ink">
+                        {formatPrice(product.priceMinor, product.currency)}
+                    </span>
 
-                    {product.description && <p className="text-sm text-text-secondary">{product.description}</p>}
+                    {product.description && <p className="text-base leading-7 font-normal text-text-secondary">{product.description}</p>}
 
                     {Object.keys(product.attributes).length > 0 && (
-                        <div className="flex w-full flex-col gap-2 rounded-2xl border border-pablo-border p-3">
+                        <dl className="flex w-full flex-col">
                             {Object.entries(product.attributes).map(([code, value]) => (
-                                <div key={code} className="flex items-center justify-between gap-2">
-                                    <span className="text-xs text-text-secondary">{code}</span>
-                                    <span className="text-sm text-text-primary">{String(value)}</span>
+                                <div key={code} className="flex items-center justify-between gap-4 border-b border-surface-border py-2.5">
+                                    <dt className="text-sm font-normal text-text-secondary">{attributeLabel(code)}</dt>
+                                    <dd className="text-sm text-text-primary">{String(value)}</dd>
                                 </div>
                             ))}
-                        </div>
+                        </dl>
                     )}
-                </>
+                    </div>
+                </div>
             )}
         </PageContainer>
     );

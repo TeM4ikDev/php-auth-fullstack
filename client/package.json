@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:docker": "vite --mode docker",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/golos-text": "^5.3.0",
     "@headlessui/react": "^2.2.10",
     "@react-oauth/google": "^0.13.5",
     "axios": "^1.20.0",

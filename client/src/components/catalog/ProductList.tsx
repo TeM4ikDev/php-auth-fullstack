@@ -1,10 +1,8 @@
 import { ProductCard } from "@/components/catalog/ProductCard";
-import { Block } from "@/components/ui/Block";
+import { ShelfItem } from "@/components/ui/ShelfItem";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { IProductSummary } from "@/types/catalog";
 import { cn } from "@/utils/cn";
-import { useRef } from "react";
-import { useNavigate } from "react-router-dom";
 
 interface Props {
     items: IProductSummary[];
@@ -15,56 +13,37 @@ interface Props {
 }
 
 const SKELETON_COUNT = 4;
+const GRID = "grid w-full grid-cols-2 md:grid-cols-3 xl:grid-cols-4";
 
-const ProductCardSkeleton = () => (
-    <Block>
-        <Skeleton className="aspect-square w-full rounded-3xl" />
-
-        <div className="flex flex-col gap-2.5">
-            <div className="flex flex-col gap-1.5">
-                <Skeleton className="h-3 w-1/2" />
-                <Skeleton className="h-3.5 w-4/5" />
-            </div>
-
-            <Skeleton className="h-[1.125rem] w-3/4" />
-        </div>
-    </Block>
+const ProductSkeleton = () => (
+    <ShelfItem ticket={<Skeleton className="h-24 w-full rounded-t-none rounded-b-xl" />}>
+        <Skeleton className="aspect-4/5 w-full rounded-t-xl rounded-b-none" />
+    </ShelfItem>
 );
 
-export const ProductList = ({ items, isLoading, isRefreshing = false, emptyText = "Nothing found" }: Props) => {
-    const navigate = useNavigate();
+export const ProductList = ({
+    items,
+    isLoading,
+    isRefreshing = false,
+    emptyText = "No products match these filters. Remove a filter to see more.",
+}: Props) => {
+    if (isLoading) {
+        return (
+            <div className={GRID}>
+                {Array.from({ length: SKELETON_COUNT }, (_, index) => <ProductSkeleton key={index} />)}
+            </div>
+        );
+    }
 
-    const appearedRef = useRef(false);
-    const appear = !isLoading && !appearedRef.current;
-    if (!isLoading) appearedRef.current = true;
-
-    const isEmpty = !items || items.length === 0;
+    if (items.length === 0) {
+        return <p className="w-full py-10 text-center text-sm font-normal text-text-secondary">{emptyText}</p>;
+    }
 
     return (
-        <Block variant="transparent" appear={appear}>
-            {isLoading ? (
-                <div className="grid w-full grid-cols-2 gap-2.5">
-                    {Array.from({ length: SKELETON_COUNT }, (_, index) => <ProductCardSkeleton key={index} />)}
-                </div>
-            ) : (
-                <>
-                    <div
-                        className={cn(
-                            "grid w-full grid-cols-2 gap-2.5 transition-opacity duration-150",
-                            isRefreshing ? "opacity-50" : "opacity-100",
-                            isEmpty && "hidden"
-                        )}
-                    >
-                        {items.map((item) => (
-                            <ProductCard key={item.id} product={item} onClick={() => navigate(`/catalog/${item.slug}`)} />
-                        ))}
-                    </div>
-
-                    <div className={cn(!isEmpty && "hidden")}>
-                        <p className="w-full py-10 text-center text-sm text-text-secondary">{emptyText}</p>
-                    </div>
-                </>
-            )}
-        </Block>
+        <div className={cn(GRID, "transition-opacity duration-150", isRefreshing && "opacity-50")}>
+            {items.map((item) => (
+                <ProductCard key={item.id} product={item} />
+            ))}
+        </div>
     );
 };

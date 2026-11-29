@@ -38,10 +38,10 @@ const RadioMarker = ({ checked }: { checked: boolean }) => (
     <span
         className={cn(
             "flex aspect-square h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
-            checked ? "border-gold-500" : "border-text-secondary"
+            checked ? "border-primary" : "border-text-secondary"
         )}
     >
-        {checked && <span className="h-[11px] w-[11px] shrink-0 rounded-full bg-gold-500" />}
+        {checked && <span className="h-[11px] w-[11px] shrink-0 rounded-full bg-primary" />}
     </span>
 );
 
@@ -49,10 +49,10 @@ const CheckboxMarker = ({ checked }: { checked: boolean }) => (
     <span
         className={cn(
             "flex aspect-square h-6 w-6 shrink-0 items-center justify-center rounded-[0.4375rem] border-2 transition-colors",
-            checked ? "border-gold-500 bg-gold-500" : "border-text-secondary bg-transparent"
+            checked ? "border-primary bg-primary" : "border-text-secondary bg-transparent"
         )}
     >
-        {checked && <Check className="h-4 w-4 text-text-primary-inverted" strokeWidth={3} />}
+        {checked && <Check className="h-4 w-4 text-primary-contrast" strokeWidth={3} />}
     </span>
 );
 
@@ -115,7 +115,7 @@ export function List<T extends string>(props: ListProps<T>) {
                             <span
                                 className={cn(
                                     "text-sm  leading-[1.125rem]",
-                                    marker === "none" && checked ? "text-gold-500" : "text-text-primary"
+                                    marker === "none" && checked ? "text-primary" : "text-text-primary"
                                 )}
                             >
                                 {item.label}
@@ -130,7 +130,7 @@ export function List<T extends string>(props: ListProps<T>) {
                 );
 
                 const itemClasses = cn(
-                    "flex w-full items-center gap-2 text-left",
+                    "flex w-full items-center gap-3 text-left",
                     item.disabled && "cursor-not-allowed opacity-50",
                     itemClassName
                 );

@@ -1,23 +1,29 @@
-import { PageContainer } from "@/components/layout/PageContainer";
-import { Block } from "@/components/ui/Block";
+import { AuthLayout } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { useStore } from "@/store/root.store";
 import { RoutesConfig } from "@/types/pagesConfig";
 import { getErrorMessage } from "@/utils/handleError";
-import { LogIn } from "lucide-react";
 import { observer } from "mobx-react-lite";
 import { useState, type FormEvent } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 
 export const LoginPage = observer(() => {
     const { userStore } = useStore();
-    const navigate = useNavigate();
+    const location = useLocation();
+    // ProtectedRoute передаёт сюда страницу, с которой гостя отправили входить
+    const returnTo = (location.state as { from?: string } | null)?.from ?? RoutesConfig.PROFILE.path;
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
+
+    // срабатывает и после входа, и если уже вошедший открыл /login
+    if (userStore.isAuth) {
+        return <Navigate to={returnTo} replace />;
+    }
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
@@ -25,8 +31,7 @@ export const LoginPage = observer(() => {
 
         try {
             await userStore.signIn({ email: email.trim(), password });
-            navigate(RoutesConfig.PROFILE.path, { replace: true });
-            toast.success("Signed in successfully!")
+            toast.success("Signed in");
         } catch (error) {
             toast.error(getErrorMessage(error, "Failed to sign in"));
         } finally {
@@ -35,42 +40,28 @@ export const LoginPage = observer(() => {
     };
 
     return (
-        <PageContainer>
-            <Block className="max-w-110! w-full p-5 gap-5" icons={[<LogIn />]} title="Sign in">
-                <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-                    <Input
-                        type="email"
-                        name="email"
-                        placeholder="Email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        isRequired
-                    />
-                    <Input
-                        type="password"
-                        name="password"
-                        placeholder="Password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        isRequired
-                    />
+        <AuthLayout
+            title="Sign in"
+            lead="Use the email you registered with to open your account."
+            ticket={
+                <>
+                    No account yet?{" "}
+                    <Link to={RoutesConfig.REGISTER.path} className="underline">
+                        Create one
+                    </Link>
+                </>
+            }
+        >
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                <Field label="Email">
+                    <Input type="email" name="email" autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} isRequired />
+                </Field>
+                <Field label="Password">
+                    <Input type="password" name="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} isRequired />
+                </Field>
 
-                    <Button
-                        text="Sign in"
-                        formSubmit
-                        loading={loading}
-                        disabled={!email.trim() || !password}
-                    />
-                </form>
-
-
-                <p className="text-center text-sm text-text-secondary">
-                    Don't have an account?{" "}
-                    <NavLink to={RoutesConfig.REGISTER.path} className="text-brand-500">
-                        Sign up
-                    </NavLink>
-                </p>
-            </Block>
-        </PageContainer>
+                <Button text="Sign in" formSubmit loading={loading} disabled={!email.trim() || !password} />
+            </form>
+        </AuthLayout>
     );
 });

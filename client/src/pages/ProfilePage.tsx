@@ -1,97 +1,30 @@
 import { PageContainer } from "@/components/layout/PageContainer";
+import { PasswordForm } from "@/components/profile/PasswordForm";
+import { ProfileDetailsForm } from "@/components/profile/ProfileDetailsForm";
+import { ProfileSection } from "@/components/profile/ProfileSection";
 import { Badge } from "@/components/ui/Badge";
-import { Block } from "@/components/ui/Block";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { useStore } from "@/store/root.store";
 import { RoleLabels, UserRoles } from "@/types";
 import { RoutesConfig } from "@/types/pagesConfig";
 import { getErrorMessage } from "@/utils/handleError";
-import { KeyRound, LogOut, Trash2, UserRound } from "lucide-react";
 import { observer } from "mobx-react-lite";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-
-const MIN_PASSWORD_LENGTH = 8;
 
 export const ProfilePage = observer(() => {
     const { userStore } = useStore();
     const { user } = userStore;
     const navigate = useNavigate();
 
-    const [name, setName] = useState("");
-    const [phone, setPhone] = useState("");
-    const [email, setEmail] = useState("");
-    const [savingProfile, setSavingProfile] = useState(false);
-
-    const [currentPassword, setCurrentPassword] = useState("");
-    const [newPassword, setNewPassword] = useState("");
-    const [savingPassword, setSavingPassword] = useState(false);
-
     const [deleteOpen, setDeleteOpen] = useState(false);
     const [deleting, setDeleting] = useState(false);
-
-    useEffect(() => {
-        if (!user) return;
-
-        setName(user.name);
-        setPhone(user.phone ?? "");
-        setEmail(user.email);
-    }, [user]);
 
     if (!user) {
         return <Navigate to={RoutesConfig.LOGIN.path} replace />;
     }
-
-    const profileChanged =
-        name.trim() !== user.name || phone.trim() !== (user.phone ?? "") || email.trim() !== user.email;
-    const canSaveProfile = !!name.trim() && !!email.trim() && profileChanged;
-
-    const passwordError =
-        newPassword && newPassword.length < MIN_PASSWORD_LENGTH
-            ? `At least ${MIN_PASSWORD_LENGTH} characters`
-            : undefined;
-    const canSavePassword = !!currentPassword && !!newPassword && !passwordError;
-
-    const handleSaveProfile = async (e: FormEvent) => {
-        e.preventDefault();
-        if (!canSaveProfile) return;
-
-        setSavingProfile(true);
-
-        try {
-            await userStore.updateProfile({
-                name: name.trim(),
-                phone: phone.trim() || null,
-                email: email.trim(),
-            });
-            toast.success("Profile updated");
-        } catch (error) {
-            toast.error(getErrorMessage(error, "Failed to update profile"));
-        } finally {
-            setSavingProfile(false);
-        }
-    };
-
-    const handleChangePassword = async (e: FormEvent) => {
-        e.preventDefault();
-        if (!canSavePassword) return;
-
-        setSavingPassword(true);
-
-        try {
-            await userStore.changePassword({ currentPassword, newPassword });
-            setCurrentPassword("");
-            setNewPassword("");
-            toast.success("Password changed");
-        } catch (error) {
-            toast.error(getErrorMessage(error, "Failed to change password"));
-        } finally {
-            setSavingPassword(false);
-        }
-    };
 
     const handleDelete = async () => {
         setDeleting(true);
@@ -114,88 +47,31 @@ export const ProfilePage = observer(() => {
     };
 
     return (
-        <PageContainer itemsStart className="gap-5">
-            <Block
-                className="max-w-140! w-full p-5 gap-5"
-                icons={[<UserRound />]}
-                title="Profile"
-                subtitle={<Badge text={RoleLabels[user.role] ?? user.role} tone={user.role === UserRoles.Admin ? "brand" : "neutral"} />}
-            >
-                <form onSubmit={handleSaveProfile} className="flex flex-col gap-3">
-                    <Input
-                        name="name"
-                        placeholder="Name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        isRequired
-                    />
-                    <Input
-                        type="tel"
-                        name="phone"
-                        placeholder="Phone"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                    />
-                    <Input
-                        type="email"
-                        name="email"
-                        placeholder="Email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        isRequired
-                    />
+        <PageContainer itemsStart className="gap-0">
+            <div className="mx-auto max-w-3xl">
+                <header className="flex flex-col items-start gap-3 py-4 md:py-8">
+                    <h1 className="max-w-full text-4xl leading-none font-black tracking-tight wrap-break-word md:text-6xl">{user.name}</h1>
+                    <div className="flex flex-wrap items-center gap-3 text-sm font-normal text-text-secondary">
+                        <span className="break-all">{user.email}</span>
+                        <Badge text={RoleLabels[user.role] ?? user.role} tone={user.role === UserRoles.Admin ? "brand" : "neutral"} />
+                    </div>
+                </header>
 
-                    <Button
-                        text="Save changes"
-                        formSubmit
-                        loading={savingProfile}
-                        disabled={!canSaveProfile}
-                    />
-                </form>
-            </Block>
+                <ProfileSection title="Your details" description="Your name, the email you sign in with and a phone number.">
+                    <ProfileDetailsForm key={user.id} user={user} />
+                </ProfileSection>
 
-            <Block className="max-w-140! w-full p-5 gap-5" icons={[<KeyRound />]} title="Change password">
-                <form onSubmit={handleChangePassword} className="flex flex-col gap-3">
-                    <Input
-                        type="password"
-                        name="currentPassword"
-                        placeholder="Current password"
-                        value={currentPassword}
-                        onChange={(e) => setCurrentPassword(e.target.value)}
-                        isRequired
-                    />
-                    <Input
-                        type="password"
-                        name="newPassword"
-                        placeholder="New password"
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        error={passwordError}
-                        isRequired
-                    />
+                <ProfileSection title="Password" description="Enter the current password to set a new one.">
+                    <PasswordForm />
+                </ProfileSection>
 
-                    <Button
-                        text="Change password"
-                        formSubmit
-                        loading={savingPassword}
-                        disabled={!canSavePassword}
-                    />
-                </form>
-            </Block>
+                <ProfileSection title="This device" description="Sign out here when you are using a shared computer.">
+                    <Button text="Log out" color="secondary" widthMin onClick={handleLogout} />
+                </ProfileSection>
 
-            <div className="flex max-w-140! w-full flex-col gap-2 sm:flex-row">
-                <Button
-                    text="Log out"
-                    color="transparent"
-                    icon={<LogOut className="h-4 w-4" />}
-                    onClick={handleLogout}
-                />
-                <Button
-                    text="Delete account"
-                    color="red"
-                    icon={<Trash2 className="h-4 w-4" />}
-                    onClick={() => setDeleteOpen(true)}
-                />
+                <ProfileSection title="Delete account" description="Your profile is deactivated and this email can no longer be used to sign in.">
+                    <Button text="Delete account" color="danger" widthMin onClick={() => setDeleteOpen(true)} />
+                </ProfileSection>
             </div>
 
             <Modal
@@ -204,8 +80,8 @@ export const ProfilePage = observer(() => {
                 title="Delete account?"
                 description="Your profile will be deactivated and you will not be able to sign in with this email again."
             >
-                <Button text="Delete" color="red" loading={deleting} onClick={handleDelete} />
-                <Button text="Cancel" color="transparent" onClick={() => setDeleteOpen(false)} />
+                <Button text="Delete account" color="danger" loading={deleting} onClick={handleDelete} />
+                <Button text="Keep account" color="ghost" onClick={() => setDeleteOpen(false)} />
             </Modal>
         </PageContainer>
     );

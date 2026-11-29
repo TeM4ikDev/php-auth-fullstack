@@ -1,8 +1,11 @@
+import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { Loader } from "@/components/layout/Loader";
 import { NavFooter } from "@/components/layout/NavFooter";
 import NotFound from "@/components/layout/NotFound";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
+import { ScrollTopButton } from "@/components/layout/ScrollTopButton";
+import { useWindowScroll } from "@/hooks/useWindowScroll";
 import { CatalogPage } from "@/pages/CatalogPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { MainPage } from "@/pages/MainPage";
@@ -18,12 +21,13 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 const AppContent = observer(() => {
     const { userStore: { isLoading } } = useStore();
+    const { showScrollTop, scrollToTop } = useWindowScroll();
 
     return (
-        <div className="relative flex h-svh flex-col overflow-y-auto bg-back-primary">
+        <div className="flex min-h-dvh flex-col bg-surface">
             <Header />
 
-            <div className="flex flex-1 flex-col">
+            <main className="flex flex-1 flex-col">
                 {isLoading ? (
                     <div className="flex flex-1 items-center justify-center">
                         <Loader />
@@ -51,9 +55,11 @@ const AppContent = observer(() => {
                         <Route path="*" element={<NotFound />} />
                     </Routes>
                 )}
-            </div>
+            </main>
 
+            <Footer />
             <NavFooter />
+            <ScrollTopButton visible={showScrollTop} onClick={scrollToTop} />
         </div>
     );
 });

@@ -1,17 +1,15 @@
-import { PageContainer } from "@/components/layout/PageContainer";
-import { Block } from "@/components/ui/Block";
+import { AuthLayout } from "@/components/layout/AuthLayout";
 import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
 import { Input } from "@/components/ui/Input";
 import { useStore } from "@/store/root.store";
 import { RoutesConfig } from "@/types/pagesConfig";
 import { getErrorMessage } from "@/utils/handleError";
-import { MailCheck, UserPlus } from "lucide-react";
+import { getPasswordError, MIN_PASSWORD_LENGTH } from "@/utils/password";
 import { observer } from "mobx-react-lite";
 import { useState, type FormEvent } from "react";
-import { NavLink } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { toast } from "react-toastify";
-
-const MIN_PASSWORD_LENGTH = 8;
 
 export const RegisterPage = observer(() => {
     const { userStore } = useStore();
@@ -23,12 +21,12 @@ export const RegisterPage = observer(() => {
     const [loading, setLoading] = useState(false);
     const [registered, setRegistered] = useState(false);
 
-    const passwordError =
-        password && password.length < MIN_PASSWORD_LENGTH
-            ? `At least ${MIN_PASSWORD_LENGTH} characters`
-            : undefined;
-
+    const passwordError = getPasswordError(password);
     const canSubmit = !!name.trim() && !!email.trim() && !!password && !passwordError;
+
+    if (userStore.isAuth) {
+        return <Navigate to={RoutesConfig.PROFILE.path} replace />;
+    }
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
@@ -45,7 +43,7 @@ export const RegisterPage = observer(() => {
             });
             setRegistered(true);
         } catch (error) {
-            toast.error(getErrorMessage(error, "Failed to register"));
+            toast.error(getErrorMessage(error, "Failed to create the account"));
         } finally {
             setLoading(false);
         }
@@ -53,67 +51,57 @@ export const RegisterPage = observer(() => {
 
     if (registered) {
         return (
-            <PageContainer>
-                <Block className="max-w-110! w-full p-5 gap-5" icons={[<MailCheck />]} title="Check your email">
-                    <p className="text-center text-sm text-text-secondary">
-                        We sent a confirmation link to <b>{email.trim()}</b>. Open it to activate your account,
-                        then sign in.
-                    </p>
-
-                    <NavLink to={RoutesConfig.LOGIN.path} className="text-brand-500 text-center text-sm">
-                        Go to sign in
-                    </NavLink>
-                </Block>
-            </PageContainer>
+            <AuthLayout
+                title="Check your email"
+                lead={
+                    <>
+                        We sent a confirmation link to <b>{email.trim()}</b>. Open it to activate your account, then sign in.
+                    </>
+                }
+            >
+                <Button text="Go to sign in" routeKey="LOGIN" />
+            </AuthLayout>
         );
     }
 
     return (
-        <PageContainer>
-            <Block className="max-w-110! w-full p-5 gap-5" icons={[<UserPlus />]} title="Sign up">
-                <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-                    <Input
-                        name="name"
-                        placeholder="Name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        isRequired
-                    />
-                    <Input
-                        type="tel"
-                        name="phone"
-                        placeholder="Phone (optional)"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                    />
-                    <Input
-                        type="email"
-                        name="email"
-                        placeholder="Email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        isRequired
-                    />
+        <AuthLayout
+            title="Create account"
+            lead="We will email you a link to confirm the address before you can sign in."
+            ticket={
+                <>
+                    Already registered?{" "}
+                    <Link to={RoutesConfig.LOGIN.path} className="underline">
+                        Sign in
+                    </Link>
+                </>
+            }
+        >
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                <Field label="Name">
+                    <Input name="name" autoComplete="name" autoFocus value={name} onChange={(e) => setName(e.target.value)} isRequired />
+                </Field>
+                <Field label="Email">
+                    <Input type="email" name="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} isRequired />
+                </Field>
+                <Field label="Phone (optional)">
+                    <Input type="tel" name="phone" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                </Field>
+                <Field label="Password">
                     <Input
                         type="password"
                         name="password"
-                        placeholder="Password"
+                        autoComplete="new-password"
+                        placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         error={passwordError}
                         isRequired
                     />
+                </Field>
 
-                    <Button text="Sign up" formSubmit loading={loading} disabled={!canSubmit} />
-                </form>
-
-                <p className="text-center text-sm text-text-secondary">
-                    Already have an account?{" "}
-                    <NavLink to={RoutesConfig.LOGIN.path} className="text-brand-500">
-                        Sign in
-                    </NavLink>
-                </p>
-            </Block>
-        </PageContainer>
+                <Button text="Create account" formSubmit loading={loading} disabled={!canSubmit} />
+            </form>
+        </AuthLayout>
     );
 });

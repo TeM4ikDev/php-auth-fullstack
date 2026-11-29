@@ -1,6 +1,5 @@
 import { useStore } from "@/store/root.store"
 import { cn } from "@/utils/cn"
-import { motion } from "framer-motion"
 import { ArrowLeft, LogOut } from "lucide-react"
 import React, { type ReactNode } from "react"
 import { useNavigate } from "react-router-dom"
@@ -40,34 +39,23 @@ export const PageContainer: React.FC<PageContainerProps> = ({ title, children, c
     }
 
     return (
-        <motion.section
-            initial={{ opacity: 0,  }}
-            animate={{ opacity: 1,  }}
-            exit={{ opacity: 0,  }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-            style={{ willChange: 'opacity' }}
+        <section
             className={cn(
-                "flex font-bold flex-col *:w-full w-full max-w-[600px] mx-auto  flex-1 min-h-min md:px-4 z-10 p-4 gap-2 items-center",
+                "mx-auto flex w-full max-w-6xl flex-1 flex-col items-center gap-4 px-4 py-4 *:w-full md:px-6 md:py-8",
                 !itemsStart ? "justify-center" : "justify-start",
-                "min-h-full",
                 className
             )}
         >
-            {title && (
-                <div className="relative w-full flex justify-center  items-center p-0">
-                    <h1 className="text-2xl md:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 text-center">
-                        {title}
-                    </h1>
-                    {returnPage && (
-                        <div className="absolute left-0">
-                            <Button icon={<ArrowLeft />} onClick={() => navigate(-1)} />
-                        </div>
-                    )}
+            {title && <h1 className="text-2xl font-bold text-text-primary md:text-3xl">{title}</h1>}
+
+            {returnPage && (
+                <div className="flex">
+                    <Button color="ghost" widthMin text="Back" icon={<ArrowLeft className="h-4 w-4" />} onClick={() => navigate(-1)} />
                 </div>
             )}
 
 
             {!loading ? children : <Loader />}
-        </motion.section>
+        </section>
     )
 }

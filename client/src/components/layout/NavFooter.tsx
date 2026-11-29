@@ -1,47 +1,30 @@
 import { useRoutes } from "@/hooks/useRoutes";
-import { forwardRef } from "react";
+import { isRouteActive } from "@/types/pagesConfig";
+import { cn } from "@/utils/cn";
 import { NavLink } from "react-router-dom";
 
-export const hiddenRoutes: string[] = [
-    // RoutesConfig.LOGIN.path,
-    // RoutesConfig.REGISTER.path,
-];
-
-export const isNavFooterHidden = (pathname: string): boolean => {
-    return hiddenRoutes.some(route => pathname.startsWith(route));
-};
-
-export const NavFooter = forwardRef<HTMLDivElement>((_, ref) => {
-    const { headerRoutes, isActive, pathname } = useRoutes();
-
-    if (isNavFooterHidden(pathname)) {
-        return null;
-    }
+/** Нижняя навигация только для телефонов — на широких экранах ссылки находятся в шапке */
+export const NavFooter = () => {
+    const { headerRoutes, pathname } = useRoutes();
 
     return (
-        <div
-            ref={ref}
-            className="sticky bottom-0 left-0 right-0 z-40 flex w-full items-center justify-center rounded-t-xl border-t border-white/[0.12] bg-back-primary/85 backdrop-blur-sm"
+        <nav
+            className="sticky bottom-0 z-40 flex w-full border-t border-surface-border bg-surface/95 backdrop-blur-sm md:hidden"
+            style={{ paddingBottom: "var(--safe-area-inset-bottom)" }}
         >
-            {headerRoutes.map((item) => {
-                const Icon = item.icon;
-                const active = isActive(item.path);
-
-                return (
-                    <NavLink
-                        key={item.path}
-                        to={item.path}
-                        className="flex flex-1 flex-col items-center gap-1 py-4 "
-                    >
-                        {Icon && (
-                            <Icon className={`h-6 w-6 ${active ? "text-brand-500" : "text-text-secondary"}`} />
-                        )}
-                        <span className={`text-xs ${active ? "text-text-primary" : "text-text-secondary"}`}>
-                            {item.label}
-                        </span>
-                    </NavLink>
-                );
-            })}
-        </div>
+            {headerRoutes.map(({ path, icon: Icon, label }) => (
+                <NavLink
+                    key={path}
+                    to={path}
+                    className={cn(
+                        "flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-xs font-bold",
+                        isRouteActive(path, pathname) ? "text-primary" : "text-text-secondary"
+                    )}
+                >
+                    {Icon && <Icon className="h-5 w-5" />}
+                    <span className="max-w-full truncate">{label}</span>
+                </NavLink>
+            ))}
+        </nav>
     );
-});
+};

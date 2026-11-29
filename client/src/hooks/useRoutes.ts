@@ -10,14 +10,15 @@ export const useRoutes = () => {
     const { pathname } = useLocation();
 
     const isAdmin = user?.role === UserRoles.Admin;
+    const isAuth = !!user;
 
     const getPathByKey = (key: RouteKey): string => RoutesConfig[key]?.path ?? '/';
 
     const headerRoutes = useMemo(
         () => Object.values(RoutesConfig).filter((route): route is Route =>
-            !!route.showInHeader && !route.disabled && (!route.admin || isAdmin)
+            !!route.showInHeader && !route.disabled && (!route.admin || isAdmin) && (!route.needsAuth || isAuth)
         ),
-        [isAdmin]
+        [isAdmin, isAuth]
     );
 
     const isActive = (path: string) => pathname === path;

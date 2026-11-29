@@ -10,15 +10,12 @@ interface SliderProps {
     label?: string;
     disabled?: boolean;
     className?: string;
-    /** Delay before calling onChange after the user stops dragging the thumb (ms). */
     debounceMs?: number;
 }
 
 export function Slider({
     value, onChange, min = 0, max = 100, step = 1, label, disabled = false, className, debounceMs = 400,
 }: SliderProps) {
-    // local value — moves instantly so the thumb doesn't lag;
-    // the outer onChange (-> request to the backend) fires with a delay after it stops
     const [localValue, setLocalValue] = useState(value);
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -37,11 +34,11 @@ export function Slider({
     };
 
     return (
-        <div className={cn("rounded-2xl bg-pablo-card border border-pablo-border px-4 py-3", disabled && "opacity-50", className)}>
+        <div className={cn("rounded-2xl bg-surface-raised border border-surface-border px-4 py-3", disabled && "opacity-50", className)}>
             {label && (
                 <div className="mb-2 flex items-center justify-between">
-                    <span className="text-sm font-semibold text-white">{label}</span>
-                    <span className="rounded-full bg-gold-500/10 px-2 py-0.5 text-xs font-bold text-gold-400">{localValue}</span>
+                    <span className="text-sm font-bold text-text-primary">{label}</span>
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">{localValue}</span>
                 </div>
             )}
             <input
@@ -52,7 +49,7 @@ export function Slider({
                 value={localValue}
                 disabled={disabled}
                 onChange={(e) => handleChange(Number(e.target.value))}
-                className="w-full accent-gold-500 disabled:cursor-not-allowed"
+                className="w-full accent-primary disabled:cursor-not-allowed"
             />
         </div>
     );

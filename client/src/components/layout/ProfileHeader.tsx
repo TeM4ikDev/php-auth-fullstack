@@ -1,31 +1,22 @@
-import {useStore} from "@/store/root.store";
-import {User} from "lucide-react";
-import {observer} from "mobx-react-lite";
-import {NavLink} from "react-router-dom";
+import { useStore } from "@/store/root.store";
+import { RoutesConfig } from "@/types/pagesConfig";
+import { User } from "lucide-react";
+import { observer } from "mobx-react-lite";
+import { NavLink } from "react-router-dom";
 
 export const ProfileHeader = observer(() => {
-    const {userStore: {user }} = useStore();
+    const { userStore: { user } } = useStore();
     const name = user?.name || "User";
 
-
-
     return (
-        <div className="flex items-start gap-2 justify-center">
-            <NavLink className="flex flex-1 items-center gap-3" to="/profile">
-                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-full border border-border-brended">
-                    <div className="flex h-full w-full items-center justify-center bg-pablo-card">
-                        <User className="h-6 w-6 text-text-secondary"/>
-                    </div>
-                </div>
-                <div className="flex flex-col gap-1">
-                    <p className="text-sm leading-[1.125rem] text-text-primary">{name}</p>
-                    {user?.email && (
-                        <p className="text-[0.625rem] leading-[0.875rem] text-text-secondary">
-                            {user.email}
-                        </p>
-                    )}
-                </div>
-            </NavLink>
-        </div>
+        <NavLink to={RoutesConfig.PROFILE.path} className="flex min-w-0 items-center gap-2.5" aria-label={name}>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-surface-border-strong bg-surface-raised">
+                <User className="h-4 w-4 text-text-secondary" />
+            </span>
+            <span className="hidden min-w-0 flex-col sm:flex">
+                <span className="truncate text-sm font-bold leading-5">{name}</span>
+                {user?.email && <span className="truncate text-xs text-text-secondary">{user.email}</span>}
+            </span>
+        </NavLink>
     );
 });

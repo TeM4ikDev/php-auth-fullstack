@@ -4,7 +4,7 @@ import { RoutesConfig } from "@/types/pagesConfig";
 import type { UserRoles } from "@/types";
 import { observer } from "mobx-react-lite";
 import { useEffect, type ReactNode } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 
 interface Props {
@@ -15,13 +15,14 @@ interface Props {
 export const ProtectedRoute = observer(({ children, allowedRoles }: Props) => {
     const { userStore: { isLoading, userRole } } = useStore();
     const allowed = !!userRole && allowedRoles.includes(userRole);
+    const { pathname } = useLocation();
 
     // Toast in an effect, not in the render body — otherwise StrictMode shows it twice
     useEffect(() => {
-        if (!isLoading && !allowed) {
+        if (!isLoading && userRole && !allowed) {
             toast.error('Insufficient permissions');
         }
-    }, [isLoading, allowed]);
+    }, [isLoading, userRole, allowed]);
 
     if (isLoading) {
         return <Loader />;
@@ -30,7 +31,9 @@ export const ProtectedRoute = observer(({ children, allowedRoles }: Props) => {
     if (!allowed) {
         // An unauthenticated visitor is sent to sign in; a signed-in one without the
         // required role goes home, since signing in again would not help.
-        return <Navigate to={userRole ? RoutesConfig.HOME.path : RoutesConfig.LOGIN.path} replace />;
+        return userRole
+            ? <Navigate to={RoutesConfig.HOME.path} replace />
+            : <Navigate to={RoutesConfig.LOGIN.path} state={{ from: pathname }} replace />;
     }
 
     return <>{children}</>;

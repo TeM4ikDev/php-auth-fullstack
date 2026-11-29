@@ -1,34 +1,30 @@
-import { Block } from "@/components/ui/Block";
+import { ProductImage } from "@/components/catalog/ProductImage";
+import { ShelfItem } from "@/components/ui/ShelfItem";
 import type { IProductSummary } from "@/types/catalog";
+import { RoutesConfig } from "@/types/pagesConfig";
 import { formatPrice } from "@/utils/price";
+import { Link } from "react-router-dom";
 
 interface Props {
     product: IProductSummary;
-    onClick?: () => void;
 }
 
-export const ProductCard = ({ product, onClick }: Props) => {
-    const { name, sku, priceMinor, currency, images } = product;
-    const image = images[0];
+export const ProductCard = ({ product }: Props) => {
+    const { name, slug, sku, priceMinor, currency, images } = product;
 
     return (
-        <Block onClick={onClick}>
-            <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-3xl bg-white/[0.04]">
-                {image ? (
-                    <img src={image} alt={name} className="h-full w-full object-cover" />
-                ) : (
-                    <span className="text-xs text-text-tertiary">No image</span>
-                )}
-            </div>
-
-            <div className="flex flex-col gap-2.5">
-                <div className="flex flex-col">
-                    <p className="text-xs text-text-secondary">{sku}</p>
-                    <p className="truncate text-sm text-text-primary">{name}</p>
-                </div>
-
-                <span className="text-sm text-text-primary">{formatPrice(priceMinor, currency)}</span>
-            </div>
-        </Block>
+        <Link to={RoutesConfig.PRODUCT.path.replace(":slug", slug)} className="group block h-full rounded-xl">
+            <ShelfItem
+                ticket={
+                    <div className="flex flex-1 flex-col gap-1 rounded-b-xl bg-paper px-3 py-2.5 text-ink">
+                        <span className="line-clamp-2 text-sm leading-5 group-hover:underline">{name}</span>
+                        <span className="text-xs font-normal text-ink/60">{sku}</span>
+                        <span className="mt-auto pt-1 text-xl leading-6 font-black tabular-nums">{formatPrice(priceMinor, currency)}</span>
+                    </div>
+                }
+            >
+                <ProductImage src={images[0]} alt={name} sku={sku} className="aspect-4/5 rounded-t-xl" />
+            </ShelfItem>
+        </Link>
     );
 };

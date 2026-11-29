@@ -9,10 +9,10 @@ export interface Range {
 interface RangeSliderProps {
     value: Range;
     onChange: (value: Range) => void;
-    /** scale bounds, not to be confused with value.min / value.max */
     lowerBound?: number;
     upperBound?: number;
     step?: number;
+    curve?: number;
     formatLabel?: (value: number) => string;
     disabled?: boolean;
     className?: string;
@@ -20,7 +20,6 @@ interface RangeSliderProps {
 
 type Thumb = "min" | "max";
 
-// the thumb's travel is narrowed by its own width, otherwise at 0% and 100% half the circle sticks out past the block
 const THUMB_SIZE = 26;
 
 const clamp = (value: number, from: number, to: number) => Math.min(Math.max(value, from), to);
@@ -31,6 +30,7 @@ export const RangeSlider = ({
     lowerBound = 0,
     upperBound = 100,
     step = 1,
+    curve = 0,
     formatLabel = (v) => `${v}%`,
     disabled = false,
     className,
@@ -39,8 +39,17 @@ export const RangeSlider = ({
     const dragging = useRef<Thumb | null>(null);
 
     const span = upperBound - lowerBound;
-    const toPercent = (v: number) => ((v - lowerBound) / span) * 100;
-    // position of the thumb's center within the track, narrowed by its own width
+    const ease = Math.expm1(curve);
+    const toTrackRatio = (v: number) => {
+        const f = clamp((v - lowerBound) / span, 0, 1);
+        return curve ? Math.log(f * ease + 1) / curve : f;
+    };
+    const fromTrackRatio = (ratio: number) => {
+        const t = clamp(ratio, 0, 1);
+        const f = curve ? Math.expm1(curve * t) / ease : t;
+        return lowerBound + span * f;
+    };
+    const toPercent = (v: number) => toTrackRatio(v) * 100;
     const toOffset = (v: number) =>
         `calc(${THUMB_SIZE / 2}px + (100% - ${THUMB_SIZE}px) * ${toPercent(v) / 100})`;
 
@@ -49,11 +58,10 @@ export const RangeSlider = ({
         if (!track) return lowerBound;
         const rect = track.getBoundingClientRect();
         const ratio = clamp((clientX - rect.left) / rect.width, 0, 1);
-        const raw = lowerBound + ratio * span;
+        const raw = fromTrackRatio(ratio);
         return clamp(Math.round(raw / step) * step, lowerBound, upperBound);
     };
 
-    // thumbs cannot pass through each other
     const commit = (thumb: Thumb, next: number) => {
         if (thumb === "min") onChange({ min: Math.min(next, value.max), max: value.max });
         else onChange({ min: value.min, max: Math.max(next, value.min) });
@@ -75,7 +83,6 @@ export const RangeSlider = ({
         event.currentTarget.releasePointerCapture(event.pointerId);
     };
 
-    // tapping the track pulls the nearest thumb toward it
     const handleTrackPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
         if (disabled) return;
         const next = valueFromClientX(event.clientX);
@@ -107,8 +114,8 @@ export const RangeSlider = ({
         onKeyDown: handleKeyDown(thumb),
         style: { left: toOffset(value[thumb]) },
         className: cn(
-            "absolute top-1/2 h-[26px] w-[26px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white",
-            "drop-shadow-[0_2px_2px_rgba(24,39,75,0.12)] focus:outline-none focus-visible:ring-2 focus-visible:ring-border-brended",
+            "absolute top-1/2 h-[26px] w-[26px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-text-primary",
+            "drop-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
             disabled ? "cursor-not-allowed" : "cursor-grab touch-none active:cursor-grabbing"
         ),
     });
@@ -117,18 +124,18 @@ export const RangeSlider = ({
         <div className={cn("flex w-full flex-col gap-2", disabled && "opacity-50", className)}>
             <div className="flex w-full gap-1 text-xs font-normal leading-4">
                 <span className="flex-1 text-text-secondary">{formatLabel(value.min)}</span>
-                <span className="flex-1 text-right text-gold-500">{formatLabel(value.max)}</span>
+                <span className="flex-1 text-right text-primary">{formatLabel(value.max)}</span>
             </div>
 
             <div className="relative h-[23px] w-full">
                 <div
                     ref={trackRef}
                     onPointerDown={handleTrackPointerDown}
-                    className="absolute top-2 h-1.5 rounded-full bg-back-alpha-xs"
+                    className="absolute top-2 h-1.5 rounded-full bg-surface-overlay"
                     style={{ left: THUMB_SIZE / 2, right: THUMB_SIZE / 2 }}
                 />
                 <div
-                    className="pointer-events-none absolute top-2 h-1.5 rounded-full bg-border-brended"
+                    className="pointer-events-none absolute top-2 h-1.5 rounded-full bg-primary"
                     style={{
                         left: toOffset(value.min),
                         width: `calc((100% - ${THUMB_SIZE}px) * ${(toPercent(value.max) - toPercent(value.min)) / 100})`,

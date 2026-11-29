@@ -8,18 +8,15 @@ export type StatusTone = "success" | "error" | "neutral";
 interface Props {
     isOpen: boolean;
     setIsOpen: (open: boolean) => void;
-    /** neutral — no icon: pending state */
     tone?: StatusTone;
     title: string;
     description?: ReactNode;
-    /** extra line under the description, e.g. "One-time · $120" */
     note?: ReactNode;
-    /** buttons */
     children?: ReactNode;
 }
 
 const ICONS: Record<Exclude<StatusTone, "neutral">, { Icon: typeof CheckCircle2; color: string }> = {
-    success: { Icon: CheckCircle2, color: "text-success-secondary" },
+    success: { Icon: CheckCircle2, color: "text-success-soft" },
     error: { Icon: AlertTriangle, color: "text-text-primary" },
 };
 

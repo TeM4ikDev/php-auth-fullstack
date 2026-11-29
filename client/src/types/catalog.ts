@@ -31,8 +31,16 @@ export interface IProductSummary {
     images: string[];
 }
 
+/** Состояние фильтров на странице каталога; цены — в основных единицах валюты, как их вводит пользователь */
+export interface ICatalogFilters {
+    categoryIds: number[];
+    minPrice: string;
+    maxPrice: string;
+    inStock: boolean;
+}
+
 export interface IProductListFilter {
-    categoryId?: number;
+    categoryIds?: number[];
     minPrice?: number;
     maxPrice?: number;
     inStock?: boolean;

@@ -25,7 +25,7 @@ class catalogService {
         const { data } = await this.instance.get<ListResponse<IProductSummary>>(apiConfig.catalog.products, {
             params: {
                 storeId,
-                categoryId: filter.categoryId,
+                categoryIds: filter.categoryIds,
                 minPrice: filter.minPrice,
                 maxPrice: filter.maxPrice,
                 // Laravel's `boolean` rule only accepts 1/0/"1"/"0" — not the "true"/"false" strings axios would send for a JS boolean

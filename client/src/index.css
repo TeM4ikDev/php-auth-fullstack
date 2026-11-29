@@ -1,51 +1,54 @@
 @import 'tailwindcss';
 
-
-
 @theme {
-  --color-back-darker: #0a0c0f;
-  --color-back-primary: #0f1115;
-  --color-back-secondary: #171a20;
-  --color-back-elevated: #1f232b;
-  --color-back-alpha-xs: oklch(1 0 0 / 4%);
-  --color-back-brended: oklch(0.62 0.19 259 / 14%);
+  --color-primary: #3b82f6;
+  --color-primary-hover: #2563eb;
+  --color-primary-contrast: #ffffff;
 
-  --color-text-primary: #e7e9ec;
-  --color-text-secondary: #9aa1ac;
-  --color-text-primary-inverted: #0a0c0f;
+  --color-surface: #0f1012;
+  --color-surface-raised: #1a1b1e;
+  --color-surface-overlay: rgb(255 255 255 / 0.08);
+  --color-surface-scrim: rgb(0 0 0 / 0.5);
+  --color-surface-border: #26272b;
+  --color-surface-border-strong: #3a3b40;
 
-  --color-border-secon: #262a31;
-  --color-border-brended: oklch(0.62 0.19 259 / 50%);
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #8d8e91;
+  --color-text-tertiary: #5b5c60;
+  --color-text-inverted: #000000;
 
-  --color-brand-400: #60a5fa;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
+  --color-success: #22c55e;
+  --color-success-soft: #4ade80;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --color-error-soft: #f87171;
 
-  --color-success-primary: #22c55e;
-  --color-success-secondary: #4ade80;
-  --color-error-primary: #ef4444;
-  --color-error-secondary: #f87171;
-  --color-warning-primary: #f59e0b;
-  --color-warning-secondary: #fbbf24;
+  /* бумажный ценник на полке */
+  --color-paper: #eef1f5;
+  --color-ink: #0f1012;
 
-  --color-gold-400: var(--color-brand-400);
-  --color-gold-500: var(--color-brand-500);
-  --color-gold-600: var(--color-brand-600);
-  --color-gold-700: var(--color-brand-700);
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
 
-  --color-pablo-darker: var(--color-back-darker);
-  --color-pablo-dark: var(--color-back-primary);
-  --color-pablo-card: var(--color-back-secondary);
-  --color-pablo-cardLight: var(--color-back-elevated);
-  --color-pablo-border: var(--color-border-secon);
+  --font-sans: 'Golos Text Variable', Arial, sans-serif;
 
-  --color-blackSabath-700: var(--color-back-elevated);
-  --color-blackSabath-800: var(--color-back-secondary);
-  --color-blackSabath-900: var(--color-back-primary);
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
 
-  --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, Consolas, monospace;
+  @keyframes shimmer {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+}
+
+:root {
+  --safe-area-inset-top: env(safe-area-inset-top, 0px);
+  --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+
+  --bg-glass: black;
+  --saturation: 140%;
+  --edge-light: inset 0 1px 0 rgb(255 255 255 / 0.1);
 }
 
 @layer base {
@@ -53,7 +56,48 @@
     color-scheme: dark;
   }
 
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-surface-border);
+  }
+
   body {
-    @apply bg-back-primary text-text-primary font-sans antialiased;
+    margin: 0;
+    @apply bg-surface text-text-primary font-sans font-bold antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* Tailwind 4 больше не ставит pointer на кнопки сам */
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer utilities {
+  .action-toast .Toastify__progress-bar--bg {
+    display: none;
+  }
+
+  .glass-border,
+  .glass-border-lite {
+    isolation: isolate;
+    box-shadow: var(--edge-light);
+  }
+
+  .blur-glass {
+    isolation: isolate;
+    background-color: color-mix(in srgb, var(--bg-glass) 12%, transparent);
+    backdrop-filter: blur(8px) saturate(var(--saturation));
+    -webkit-backdrop-filter: blur(8px) saturate(var(--saturation));
+    box-shadow: var(--edge-light);
+  }
+
+  .scrollbar-hide {
+    scrollbar-width: none;
   }
 }

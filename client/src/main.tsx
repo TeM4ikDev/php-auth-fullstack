@@ -4,6 +4,7 @@ import {StoreProvider} from '@/store/root.store'
 import {ToastContainer} from 'react-toastify'
 import { GoogleOAuthProvider } from '@react-oauth/google'
 
+import '@fontsource-variable/golos-text'
 import './index.css'
 import App from './App.tsx'
 
@@ -20,7 +21,7 @@ createRoot(document.getElementById('root')!).render(
                 className="flex flex-col gap-1 my-2 min-w-50 p-2 "
                 toastClassName={(props) =>
                     (props?.defaultClassName ?? "") +
-                    "!backdrop-blur-sm !bg-[#232323] !mb-0 !w-full !rounded-xl !h-auto !p-2 !text-white !flex !items-center !gap-0.5 !text-base !font-bold !select-none !min-h-12"
+                    " glass-border !bg-surface-raised !mb-0 !w-full !rounded-2xl !h-auto !p-3 !text-text-primary !flex !items-center !gap-0.5 !text-base !font-bold !select-none !min-h-12"
                 }
                 hideProgressBar={true}
                 closeButton={false}

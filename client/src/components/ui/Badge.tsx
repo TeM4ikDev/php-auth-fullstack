@@ -17,17 +17,17 @@ interface DeltaBadgeProps {
 }
 
 const TONE_STYLES: Record<BadgeTone, string> = {
-    neutral: "bg-white/[0.04] text-text-secondary",
-    brand: "bg-gold-500/[0.08] text-gold-500",
-    success: "bg-success-primary/30 text-success-secondary",
-    error: "bg-price-down/20 text-error-secondary",
-    warning: "bg-white/[0.04] text-warning-primary",
-    process: "bg-white/[0.04] text-text-secondary",
+    neutral: "bg-surface-overlay text-text-secondary",
+    brand: "bg-primary/[0.08] text-primary",
+    success: "bg-success/30 text-success-soft",
+    error: "bg-error/20 text-error-soft",
+    warning: "bg-surface-overlay text-warning",
+    process: "bg-surface-overlay text-text-secondary",
 };
 
 const DOT_STYLES: Partial<Record<BadgeTone, string>> = {
-    warning: "bg-warning-primary",
-    process: "bg-gold-500",
+    warning: "bg-warning",
+    process: "bg-primary",
 };
 
 export const Badge = ({ text, tone = "neutral", className }: BadgeProps) => {

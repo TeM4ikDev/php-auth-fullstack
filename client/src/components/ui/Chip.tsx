@@ -6,15 +6,11 @@ import { type ReactNode } from "react";
 interface ChipProps {
     text: ReactNode;
     onClick?: () => void;
-    /** chevron on the right — chip opens a list or a sheet */
     chevron?: boolean;
-    /** image on the left: a url or a ready-made node (e.g. a colored dot) */
     image?: string | ReactNode;
-    /** cross on the right — chip clears the selection */
     onRemove?: () => void;
     active?: boolean;
     disabled?: boolean;
-    /** m — regular filter chip, s — compact (presets inside cards) */
     size?: "s" | "m";
     className?: string;
 }
@@ -43,30 +39,32 @@ export const Chip = ({
     );
 
     const shell = cn(
-        "flex font-normal shrink-0 items-center whitespace-nowrap rounded-full bg-back-alpha-xs text-xs leading-4 text-text-primary transition-colors",
-        active && "border border-border-brended",
+        "flex glass-border border border-surface-border-strong font-bold shrink-0 items-center whitespace-nowrap rounded-lg bg-surface-overlay text-xs leading-4 text-text-primary transition-colors",
+        active && "border-primary",
         disabled && "cursor-not-allowed opacity-50",
         className
     );
 
-    // with a cross, the chip is two clickable zones, so it can't be a single button
     if (onRemove) {
         return (
-            <span className={cn(shell, "justify-center")}>
+            <span className={cn(shell, " justify-center")}>
                 <button
                     type="button"
                     onClick={onClick}
                     disabled={disabled}
-                    className={cn("flex items-center gap-2.5 pl-3", size === "s" ? "py-1.5" : "py-2.5", !onClick && "cursor-default")}
+                    className={cn("flex  items-center gap-2.5 pl-3", size === "s" ? "py-1.5" : "py-2.5", !onClick && "cursor-default")}
                 >
                     {content}
                 </button>
                 <button
                     type="button"
-                    onClick={onRemove}
+                    onClick={(event) => {
+                        event.stopPropagation();
+                        onRemove();
+                    }}
                     disabled={disabled}
                     aria-label="Remove"
-                    className="flex shrink-0 items-center justify-center rounded-xl p-[9px] text-text-primary transition-opacity hover:opacity-70"
+                    className="flex  shrink-0 items-center justify-center rounded-xl p-[9px] text-text-primary transition-opacity hover:opacity-70"
                 >
                     <X className="h-[18px] w-[18px]" />
                 </button>
@@ -87,10 +85,9 @@ export const Chip = ({
 };
 
 export const ChipGroup = ({ children, className }: { children: ReactNode; className?: string }) => {
-    // a row of chips is almost always wider than the screen, so teach it to scroll with the mouse
     const ref = useDragScroll<HTMLDivElement>();
 
     return (
-        <div ref={ref} className={cn("flex items-center gap-2", className)}>{children}</div>
+        <div ref={ref} className={cn("flex min-h-max items-center gap-2 overflow-x-auto scrollbar-hide", className)}>{children}</div>
     );
 };

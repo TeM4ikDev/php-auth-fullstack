@@ -1,7 +1,8 @@
 import { cn } from "@/utils/cn";
 import { motion, useReducedMotion } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import React, { type ReactNode, useCallback, useMemo, useRef, useState } from "react";
+import { Button } from "./Button";
 
 export interface BlockProps {
     children?: ReactNode;
@@ -17,13 +18,13 @@ export interface BlockProps {
     smallTitle?: boolean;
     mediumTitle?: boolean;
     overflowHidden?: boolean;
-    /** fade content in from a dark overlay when the block appears */
     appear?: boolean;
     onClick?: () => void;
     disabled?: boolean;
+    showChevron?: boolean;
+    lite?: boolean;
 }
 
-/** fade-in duration in seconds */
 const APPEAR_DURATION = 0.45;
 
 export const Block = React.memo(({
@@ -43,6 +44,8 @@ export const Block = React.memo(({
     appear,
     onClick,
     disabled = false,
+    showChevron = false,
+    lite = false,
 }: BlockProps) => {
     const [isCollapsed, setIsCollapsed] = useState(isCollapsedInitially);
     const blockRef = useRef<HTMLDivElement>(null);
@@ -53,13 +56,13 @@ export const Block = React.memo(({
     const getBackgroundColor = useMemo(() => {
         switch (variant) {
             case 'lighter':
-                return 'bg-back-alpha-xs';
+                return 'bg-surface-overlay';
             case 'darker':
-                return 'bg-blackSabath-900';
+                return 'bg-surface-raised';
             case 'transparent':
                 return 'bg-transparent border-none !shadow-none !p-0 !rounded-none';
             default:
-                return 'bg-back-alpha-xs';
+                return 'bg-surface-overlay';
         }
     }, [variant]);
 
@@ -68,7 +71,7 @@ export const Block = React.memo(({
             ref={blockRef}
             className={cn(
                 getBackgroundColor,
-                `flex w-full gap-3 p-3 h-min min-h-0 flex-col relative shadow-lg rounded-3xl border border-pablo-border `,
+                `flex ${lite ? 'glass-border-lite' : 'glass-border'} w-full gap-3 p-3 h-min min-h-0 flex-col relative rounded-2xl border border-surface-border `,
                 overflowHidden && '!overflow-hidden',
                 className,
                 onClick && 'cursor-pointer',
@@ -81,7 +84,7 @@ export const Block = React.memo(({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ duration: 0.3, ease: "easeIn" }}
-                    className="absolute  top-0 left-0 w-full h-full bg-black/50 z-20 rounded-xl"
+                    className="absolute  top-0 left-0 w-full h-full bg-surface-scrim z-20 rounded-xl"
                 />
             )}
 
@@ -91,7 +94,7 @@ export const Block = React.memo(({
                     initial={{ opacity: 1 }}
                     animate={{ opacity: 0 }}
                     transition={{ duration: APPEAR_DURATION, ease: "easeOut" }}
-                    className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] bg-pablo-darker"
+                    className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] bg-surface"
                 />
             )}
 
@@ -114,24 +117,27 @@ export const Block = React.memo(({
                             </div>
                         </div>
                         {subtitle && (
-                            <p className={cn("!text-xs font-bold md:text-lg w-full text-gray-400", titleCenter && '!text-center', smallTitle && '!text-xs')}>{subtitle}</p>
+                            <p className={cn("!text-xs font-bold md:text-lg w-full text-text-secondary", titleCenter && '!text-center', smallTitle && '!text-xs')}>{subtitle}</p>
                         )}
                     </div>
                     {canCollapse && (
-                        <button
+                        <Button
                             onClick={() => handleCollapse(!isCollapsed)}
-                            className="p-1 rounded-md hover:bg-pablo-cardLight transition-colors"
-                            aria-label={isCollapsed ? 'Expand block' : 'Collapse block'}
-                        >
-                            <motion.div animate={{ rotate: isCollapsed ? 0 : 180 }} transition={{ duration: 0.2, ease: "easeInOut" }} style={{ willChange: 'transform' }}>
-                                <ChevronDown className="w-5 h-5" />
-                            </motion.div>
-                        </button>
+                            color="secondary"
+                            icon={<ChevronDown className={cn("w-4 h-4", isCollapsed && 'rotate-180')} />}
+                            className="glass-border"
+                        />
                     )}
                 </div>
             )}
 
             {!isCollapsed && children}
+
+            {showChevron && (
+                <span className="flex shrink-0 items-center">
+                    <ChevronRight className="h-6 w-6 text-text-primary" />
+                </span>
+            )}
         </div>
     );
 });

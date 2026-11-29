@@ -23,28 +23,28 @@ export const Switch: React.FC<SwitchProps> = ({
 
   if (!showSwitch) {
     return (
-      <span className={cn("px-2 py-1 text-xs font-semibold rounded-full", value ? 'bg-gold-500/20 text-gold-400' : 'bg-red-900 text-red-300')}>
+      <span className={cn("px-2 py-1 text-xs font-bold rounded-full", value ? 'bg-primary/20 text-primary' : 'bg-error/20 text-error-soft')}>
         {label}
       </span>
     );
   }
 
   return (
-    <div className="flex items-center gap-2 w-min justify-center">
+    <div className="flex items-center gap-2 w-fit justify-center">
       <HeadlessSwitch
         disabled={disabled}
         checked={value}
         onChange={onToggle}
         className={cn(
           "relative inline-flex h-6 min-w-11 w-11 items-center rounded-full transition-colors focus:outline-none",
-          value ? 'bg-blackSabath-700' : 'bg-blackSabath-900',
+          value ? 'bg-surface-border-strong' : 'bg-surface-raised',
           disabled && 'opacity-40 cursor-not-allowed'
         )}
       >
-        <span className={cn("inline-block h-4 w-4 transform rounded-full bg-white transition-transform", value ? 'translate-x-6' : 'translate-x-1')} />
+        <span className={cn("inline-block h-4 w-4 transform rounded-full bg-text-primary transition-transform", value ? 'translate-x-6' : 'translate-x-1')} />
       </HeadlessSwitch>
       {label && (
-        <span className={cn("text-xs font-semibold", value ? 'text-gold-400' : 'text-gray-400')}>{label}</span>
+        <span className={cn("text-xs font-bold", value ? 'text-primary' : 'text-text-secondary')}>{label}</span>
       )}
     </div>
   );

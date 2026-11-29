@@ -1,15 +1,15 @@
-import { useRoutes } from "@/hooks/useRoutes";
-import type { RouteKey } from "@/types/pagesConfig";
+import { RoutesConfig, type RouteKey } from "@/types/pagesConfig";
 import { cn } from "@/utils/cn";
-import { motion } from "framer-motion";
-import React, { type ReactNode, useMemo } from "react";
+import React, { type ReactNode } from "react";
 import { NavLink } from "react-router-dom";
+
+type ButtonColor = "primary" | "secondary" | "success" | "danger" | "ghost" | "none";
 
 interface Props {
     text?: string | ReactNode;
     onClick?: () => void;
     routeKey?: RouteKey;
-    color?: "red" | "blue" | "green" | "transparent" | "gold" | "none" | "gray";
+    color?: ButtonColor;
     widthMin?: boolean;
     openNewPage?: boolean;
     href?: string;
@@ -18,37 +18,40 @@ interface Props {
     className?: string;
     icon?: ReactNode;
     loading?: boolean;
+    ariaLabel?: string;
 }
 
-export const Button = React.memo(({ text, onClick, routeKey, icon, widthMin = false, href, className, openNewPage = false, disabled = false, formSubmit = false, color = "gold", loading = false }: Props) => {
-    const { getPathByKey } = useRoutes();
+const BUTTON_COLORS: Record<ButtonColor, string> = {
+    primary: "bg-primary text-primary-contrast border border-primary/50 active:bg-primary-hover md:hover:bg-primary-hover",
+    secondary: "bg-surface-overlay text-text-primary border border-surface-border-strong active:bg-surface-border md:hover:bg-surface-border",
+    success: "bg-success text-primary-contrast border border-success/50 active:bg-success-soft md:hover:bg-success-soft",
+    danger: "bg-error text-primary-contrast border border-error/50 active:bg-error-soft md:hover:bg-error-soft",
+    ghost: "bg-transparent text-text-secondary border border-surface-border active:bg-surface-overlay md:hover:bg-surface-overlay",
+    none: "",
+};
 
-    const buttonColor = useMemo(() => {
-        if (color === "red") return "bg-gradient-to-r from-red-500/90 to-red-600/90 active:from-red-600 active:to-red-700 md:hover:from-red-600 md:hover:to-red-700 border border-red-500/50";
-        if (color === "green") return "bg-gradient-to-r from-green-500/90 to-green-600/90 active:from-green-600 active:to-green-700 md:hover:from-green-600 md:hover:to-green-700 border border-green-500/50";
-        if (color === "transparent") return "bg-gradient-to-r from-gray-800/30 to-gray-700/30 active:from-gray-800/50 active:to-gray-700/50 md:hover:from-gray-800/50 md:hover:to-gray-700/50 border border-gray-600/50 text-gray-300";
-        if (color === "gold") return "bg-gradient-to-r from-gold-500 to-gold-500/90 active:from-gold-600 active:to-gold-700 md:hover:from-gold-600 md:hover:to-gold-700 border border-gold-500/50 text-pablo-darker";
-        if (color === "gray") return " bg-blackSabath-800 active:from-gray-600 active:to-gray-700 md:hover:from-gray-600 md:hover:to-gray-700 border border-gray-500/50 text-gray-300";
-        if (color === "none") return "";
-        return "bg-gradient-to-r from-blue-500/90 to-blue-600/90 active:from-blue-600 active:to-blue-700 md:hover:from-blue-600 md:hover:to-blue-700 border border-blue-500/50";
-    }, [color]);
+export const Button = React.memo(({ text, onClick, routeKey, icon, widthMin = false, href, className, openNewPage = false, disabled = false, formSubmit = false, color = "primary", loading = false, ariaLabel }: Props) => {
+    const disabledColor = color === "none"
+        ? "text-text-tertiary"
+        : "bg-surface-overlay border border-surface-border text-text-tertiary";
 
     const isIconOnly = !text;
     const buttonWidth = isIconOnly ? "aspect-square w-auto shrink-0" : !widthMin ? "w-full" : "w-min";
 
     let path = '';
-    if (routeKey) path = getPathByKey(routeKey);
+    if (routeKey) path = RoutesConfig[routeKey]?.path ?? '/';
     if (!path && href) path = href;
 
     const renderButton = () => (
         <button
             type={formSubmit ? 'submit' : 'button'}
             onClick={onClick}
+            aria-label={ariaLabel}
             className={cn(
                 buttonWidth,
-                (disabled || loading) ? "bg-gradient-to-r from-gray-700/50 to-gray-600/50 cursor-not-allowed text-gray-500 border border-gray-600/30" : buttonColor,
-                "relative flex !font-extrabold text-sm flex-row justify-center items-center text-nowrap transition-all duration-200 gap-3  rounded-xl shadow-sm",
-                `${!text ? 'py-2.5 px-2.5' : 'py-2.5 px-4'} `,
+                (disabled || loading) ? cn(disabledColor, "cursor-not-allowed") : BUTTON_COLORS[color],
+                "relative flex !font-bold text-sm flex-row justify-center items-center text-nowrap transition-all duration-200 gap-3 rounded-xl",
+                isIconOnly ? "p-2.5 glass-border" : "py-2.5 px-4",
                 className
             )}
             disabled={disabled || loading}
@@ -62,11 +65,7 @@ export const Button = React.memo(({ text, onClick, routeKey, icon, widthMin = fa
 
             {loading && (
                 <span className="absolute inset-0 flex items-center justify-center">
-                    <motion.span
-                        style={{ width: 16, height: 16, border: '2px solid #fff', borderTop: '2px solid transparent', borderRadius: '50%', display: 'inline-block', willChange: 'transform' }}
-                        animate={{ rotate: 360 }}
-                        transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
-                    />
+                    <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                 </span>
             )}
         </button>
