@@ -6,26 +6,18 @@ namespace App\Messaging;
 
 use App\Config\RabbitMqConfig;
 use App\Config\RetryConfig;
-use App\EventHandler\OrderCancelledHandler;
-use App\EventHandler\OrderConfirmedHandler;
-use App\EventHandler\OrderPaidHandler;
-use App\EventHandler\UserRegisteredHandler;
+use App\EventHandler\EventDispatcher;
 use PhpAmqpLib\Message\AMQPMessage;
 
 final class EventConsumer
 {
-    private const ROUTING_KEYS = ['user.registered', 'order.paid', 'order.confirmed', 'order.cancelled'];
-
     public function __construct(
         private readonly RabbitMqConnectionFactory $connections,
         private readonly RabbitMqConfig $config,
         private readonly RetryConfig $retryConfig,
-        private readonly UserRegisteredHandler $userRegistered,
-        private readonly OrderPaidHandler $orderPaid,
-        private readonly OrderConfirmedHandler $orderConfirmed,
-        private readonly OrderCancelledHandler $orderCancelled,
-    ) {
-    }
+        private readonly IncomingMessageDecoder $decoder,
+        private readonly EventDispatcher $dispatcher,
+    ) {}
 
     public function run(): void
     {
@@ -34,7 +26,7 @@ final class EventConsumer
 
         RetryTopology::declare($channel, $this->config, $this->retryConfig);
 
-        foreach (self::ROUTING_KEYS as $routingKey) {
+        foreach ($this->dispatcher->types() as $routingKey) {
             $channel->queue_bind($this->config->queue, $this->config->exchange, $routingKey);
         }
 
@@ -48,36 +40,13 @@ final class EventConsumer
 
     private function handle(AMQPMessage $message): void
     {
-        $body = json_decode($message->getBody(), true);
-        $body = is_array($body) ? $body : [];
-
         $headers = $message->has('application_headers')
             ? $message->get('application_headers')->getNativeData()
             : [];
 
-        $isEnvelope = isset($body['eventId'], $body['type'], $body['payload']) && is_array($body['payload']);
-
-        $payload = $isEnvelope ? $body['payload'] : $body;
-        $eventId = $isEnvelope
-            ? (string) $body['eventId']
-            : (isset($headers['x-event-id']) && $headers['x-event-id'] !== '' ? (string) $headers['x-event-id'] : null);
-
-        $event = $isEnvelope
-            ? (string) $body['type']
-            : (isset($headers['x-event']) ? (string) $headers['x-event'] : $message->getRoutingKey());
-        $attempt = isset($headers['x-attempt']) ? (int) $headers['x-attempt'] : 1;
-        $notificationId = isset($headers['x-notification-id']) ? (string) $headers['x-notification-id'] : null;
-
-        $handler = match ($event) {
-            'user.registered' => $this->userRegistered,
-            'order.paid' => $this->orderPaid,
-            'order.confirmed' => $this->orderConfirmed,
-            'order.cancelled' => $this->orderCancelled,
-            default => null,
-        };
-
-        $handler?->handle($payload, $attempt, $notificationId, $eventId);
-
+        $this->dispatcher->dispatch(
+            $this->decoder->decode($message->getBody(), $headers, (string) $message->getRoutingKey()),
+        );
         $message->ack();
     }
 }

@@ -13,6 +13,11 @@ use App\Config\RedisConfig;
 use App\Config\RedisConfigFactory;
 use App\Config\RetryConfig;
 use App\Container\Container;
+use App\EventHandler\EventDispatcher;
+use App\EventHandler\OrderCancelledHandler;
+use App\EventHandler\OrderConfirmedHandler;
+use App\EventHandler\OrderPaidHandler;
+use App\EventHandler\UserRegisteredHandler;
 use App\Http\ResponseFactory;
 use App\Mail\PhpMailerFactory;
 use App\Messaging\AmqpRetryPublisher;
@@ -24,6 +29,7 @@ use App\Repository\NotificationRepositoryInterface;
 use App\Repository\ProcessedEventRepositoryInterface;
 use App\Repository\RedisTokenBlacklistRepository;
 use App\Repository\TokenBlacklistRepositoryInterface;
+use App\Service\EventFailureService;
 use App\Service\JwtService;
 use App\Service\MailerInterface;
 use App\Service\NotificationProcessor;
@@ -114,4 +120,17 @@ return static function (Container $container): void {
     );
 
     $container->singleton(ResponseFactory::class, static fn (): ResponseFactory => new ResponseFactory());
+
+    $container->singleton(
+        EventDispatcher::class,
+        static fn (Container $c): EventDispatcher => new EventDispatcher(
+            [
+                'user.registered' => $c->get(UserRegisteredHandler::class),
+                'order.paid' => $c->get(OrderPaidHandler::class),
+                'order.confirmed' => $c->get(OrderConfirmedHandler::class),
+                'order.cancelled' => $c->get(OrderCancelledHandler::class),
+            ],
+            $c->get(EventFailureService::class),
+        ),
+    );
 };

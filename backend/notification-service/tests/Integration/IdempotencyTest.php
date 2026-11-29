@@ -7,6 +7,8 @@ namespace Tests\Integration;
 use App\Config\MailConfig;
 use App\Config\MongoConfig;
 use App\Config\RetryConfig;
+use App\Dto\EventPayloadDto;
+use App\Dto\IncomingEventDto;
 use App\EventHandler\UserRegisteredHandler;
 use App\Mail\PhpMailerFactory;
 use App\Messaging\RetryPublisherInterface;
@@ -76,9 +78,9 @@ final class IdempotencyTest extends IntegrationTestCase
         $eventId = bin2hex(random_bytes(16));
         $payload = ['id' => 999, 'name' => 'Idempotency', 'email' => $this->recipient];
 
-        $this->handler->handle($payload, 1, null, $eventId);
+        $this->handler->handle(new IncomingEventDto('user.registered', new EventPayloadDto($payload), eventId: $eventId));
 
-        $this->handler->handle($payload, 1, null, $eventId);
+        $this->handler->handle(new IncomingEventDto('user.registered', new EventPayloadDto($payload), eventId: $eventId));
 
         self::assertSame(1, $this->notifications->countAll(['recipient' => $this->recipient]));
         self::assertSame(1, $this->countMailhogMessages($this->recipient));

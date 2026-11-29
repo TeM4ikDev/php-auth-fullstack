@@ -9,14 +9,16 @@ Two entry points:
 
 ## Where things live
 
-- `src/EventHandler/`: one `*Handler implements EventHandlerInterface` per event type. The `type` → handler
-  map and the bound routing keys are in `Messaging/EventConsumer`.
+- `src/EventHandler/`: one `*Handler implements EventHandlerInterface::handle(IncomingEventDto)` per event type,
+  and `EventDispatcher`, which routes by type and catches failures. The type → handler map is in
+  `config/services.php`.
 - `src/Messaging/`: consumer, `RetryTopology` (retry queues + DLQ), `AmqpRetryPublisher`, connection factory.
 - `src/Service/`: `NotificationService` / `NotificationProcessor` (create + send), `RetryPolicy`,
   `NotificationQueryService` (API reads), `NotificationReplayService`.
 - `src/Repository/`: `Mongo*Repository` behind interfaces (`NotificationRepositoryInterface`,
   `ProcessedEventRepositoryInterface`), `RedisTokenBlacklistRepository`.
-- Exceptions go in `Service/Exception/`, `Request/Exception/` and `Http/Exception/`, the same as auth-service.
+- Exceptions go in `Service/Exception/`, `Request/Exception/`, `Dto/Exception/` and `Http/Exception/`. Domain
+  exceptions carry no HTTP status; add them to `ExceptionHandler::DOMAIN_STATUSES`.
 
 ## Consumer rules
 
@@ -29,7 +31,8 @@ Two entry points:
 - A handler failure must not escape the consume loop. Record the failed status in Mongo, schedule a retry via
   `RetryPolicy` + `AmqpRetryPublisher` (`x-attempt`), and send exhausted messages to the DLQ. Ack only after that.
 - Unknown event types are acked and ignored, never requeued forever.
-- Decode the payload into a DTO before it reaches a handler. Don't pass raw arrays deeper.
+- Handlers read the payload through `EventPayloadDto`. An invalid payload goes straight to the DLQ; any other
+  failure is retried with `x-attempt`, `x-notification-id` and `x-event-id` preserved.
 
 ## Mongo
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Config;
 
+use RuntimeException;
+
 final class EnvLoader
 {
     public static function load(string $path): void
@@ -12,7 +14,11 @@ final class EnvLoader
             return;
         }
 
-        $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+        $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+
+        if ($lines === false) {
+            throw new RuntimeException(sprintf('Cannot read the env file [%s].', $path));
+        }
 
         foreach ($lines as $line) {
             $line = trim($line);

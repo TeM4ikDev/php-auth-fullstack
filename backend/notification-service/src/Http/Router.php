@@ -84,7 +84,10 @@ final class Router
             function (Request $request) use ($route): Response {
                 [$class, $method] = $route->handler;
 
-                return $this->container->get($class)->{$method}($request);
+                $handler = [$this->container->get($class), $method];
+                assert(is_callable($handler));
+
+                return $handler($request);
             },
         );
     }

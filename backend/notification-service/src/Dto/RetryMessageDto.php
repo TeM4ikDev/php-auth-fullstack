@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace App\Dto;
 
-final class RetryMessageDto
+final readonly class RetryMessageDto
 {
     public function __construct(
-        public readonly string $notificationId,
-        public readonly string $event,
-        public readonly array $payload,
-        public readonly int $failedAttempt,
-    ) {
+        public ?string $notificationId,
+        public string $event,
+        public array $payload,
+        public int $failedAttempt,
+        public ?string $eventId = null,
+    ) {}
+
+    public function nextAttempt(): self
+    {
+        return new self($this->notificationId, $this->event, $this->payload, $this->failedAttempt + 1, $this->eventId);
     }
 }

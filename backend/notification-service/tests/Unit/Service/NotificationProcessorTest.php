@@ -6,6 +6,8 @@ namespace Tests\Unit\Service;
 
 use App\Config\RetryConfig;
 use App\Dto\CreateNotificationDto;
+use App\Dto\EventPayloadDto;
+use App\Dto\IncomingEventDto;
 use App\Dto\NotificationDto;
 use App\Dto\RetryMessageDto;
 use App\Enum\NotificationChannel;
@@ -42,7 +44,7 @@ final class NotificationProcessorTest extends TestCase
 
         $processor = new NotificationProcessor($notifications, $sender, $this->retryPolicy(), $retryPublisher, $this->createStub(ProcessedEventRepositoryInterface::class));
 
-        $processor->process($this->dto(), 1, null, null);
+        $processor->process($this->dto(), $this->event());
     }
 
     #[Test]
@@ -68,7 +70,7 @@ final class NotificationProcessorTest extends TestCase
 
         $processor = new NotificationProcessor($notifications, $sender, $this->retryPolicy(), $retryPublisher, $this->createStub(ProcessedEventRepositoryInterface::class));
 
-        $processor->process($this->dto(), 1, null, null);
+        $processor->process($this->dto(), $this->event());
     }
 
     #[Test]
@@ -95,7 +97,7 @@ final class NotificationProcessorTest extends TestCase
 
         $processor = new NotificationProcessor($notifications, $sender, $this->retryPolicy(), $retryPublisher, $this->createStub(ProcessedEventRepositoryInterface::class));
 
-        $processor->process($this->dto(), 4, $notification->id, null);
+        $processor->process($this->dto(), $this->event(4, $notification->id));
     }
 
     #[Test]
@@ -119,7 +121,7 @@ final class NotificationProcessorTest extends TestCase
             $this->createStub(ProcessedEventRepositoryInterface::class),
         );
 
-        $processor->process($this->dto(), 2, $notification->id, null);
+        $processor->process($this->dto(), $this->event(2, $notification->id));
     }
 
     #[Test]
@@ -144,7 +146,7 @@ final class NotificationProcessorTest extends TestCase
             $processedEvents,
         );
 
-        $processor->process($this->dto(), 1, null, 'event-1');
+        $processor->process($this->dto(), $this->event(eventId: 'event-1'));
     }
 
     #[Test]
@@ -168,7 +170,12 @@ final class NotificationProcessorTest extends TestCase
             $processedEvents,
         );
 
-        $processor->process($this->dto(), 1, null, 'event-2');
+        $processor->process($this->dto(), $this->event(eventId: 'event-2'));
+    }
+
+    private function event(int $attempt = 1, ?string $notificationId = null, ?string $eventId = null): IncomingEventDto
+    {
+        return new IncomingEventDto('user.registered', new EventPayloadDto([]), $attempt, $notificationId, $eventId);
     }
 
     private function retryPolicy(): RetryPolicy

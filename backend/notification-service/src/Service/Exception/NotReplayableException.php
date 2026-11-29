@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Service\Exception;
 
-use App\Http\Exception\HttpException;
+use RuntimeException;
 
-final class NotReplayableException extends HttpException
+final class NotReplayableException extends RuntimeException
 {
-    public function __construct(string $message = 'Only failed notifications can be replayed.')
+    public function __construct()
     {
-        parent::__construct(422, $message);
+        parent::__construct('Only failed notifications can be replayed.');
     }
 }

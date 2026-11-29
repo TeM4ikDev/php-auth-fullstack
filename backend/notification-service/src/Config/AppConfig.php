@@ -18,7 +18,10 @@ final class AppConfig
         $origins = $config->get('CORS_ALLOWED_ORIGINS', self::DEFAULT_CORS_ORIGINS) ?? '';
 
         return new self(
-            array_values(array_filter(array_map('trim', explode(',', $origins)))),
+            array_values(array_filter(
+                array_map(trim(...), explode(',', $origins)),
+                static fn (string $origin): bool => $origin !== '',
+            )),
         );
     }
 }

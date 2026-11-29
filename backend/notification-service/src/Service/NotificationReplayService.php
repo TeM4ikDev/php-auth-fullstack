@@ -6,9 +6,9 @@ namespace App\Service;
 
 use App\Dto\NotificationDto;
 use App\Enum\NotificationStatus;
-use App\Http\Exception\NotFoundException;
 use App\Messaging\RetryPublisherInterface;
 use App\Repository\NotificationRepositoryInterface;
+use App\Service\Exception\NotificationNotFoundException;
 use App\Service\Exception\NotReplayableException;
 
 final class NotificationReplayService
@@ -24,7 +24,7 @@ final class NotificationReplayService
         $notification = $this->notifications->findById($id);
 
         if ($notification === null) {
-            throw new NotFoundException(sprintf('Notification [%s] not found.', $id));
+            throw new NotificationNotFoundException($id);
         }
 
         if ($notification->status !== NotificationStatus::Failed) {

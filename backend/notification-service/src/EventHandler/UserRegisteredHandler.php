@@ -5,22 +5,24 @@ declare(strict_types=1);
 namespace App\EventHandler;
 
 use App\Dto\CreateNotificationDto;
+use App\Dto\IncomingEventDto;
 use App\Enum\NotificationChannel;
 use App\Service\NotificationProcessorInterface;
 
 final class UserRegisteredHandler implements EventHandlerInterface
 {
-    public function __construct(private readonly NotificationProcessorInterface $processor)
-    {
-    }
+    public function __construct(private readonly NotificationProcessorInterface $processor) {}
 
-    public function handle(array $payload, int $attempt, ?string $notificationId, ?string $eventId): void
+    public function handle(IncomingEventDto $event): void
     {
         $this->processor->process(
-            new CreateNotificationDto('user.registered', NotificationChannel::Email, (string) $payload['email'], $payload),
-            $attempt,
-            $notificationId,
-            $eventId,
+            new CreateNotificationDto(
+                $event->type,
+                NotificationChannel::Email,
+                $event->payload->requireString('email'),
+                $event->payload->toArray(),
+            ),
+            $event,
         );
     }
 }

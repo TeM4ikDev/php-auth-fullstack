@@ -6,8 +6,8 @@ namespace App\Service;
 
 use App\Dto\NotificationDto;
 use App\Dto\NotificationListDto;
-use App\Http\Exception\NotFoundException;
 use App\Repository\NotificationRepositoryInterface;
+use App\Service\Exception\NotificationNotFoundException;
 
 final class NotificationQueryService
 {
@@ -30,7 +30,7 @@ final class NotificationQueryService
         $notification = $this->notifications->findById($id);
 
         if ($notification === null) {
-            throw new NotFoundException(sprintf('Notification [%s] not found.', $id));
+            throw new NotificationNotFoundException($id);
         }
 
         return $notification;

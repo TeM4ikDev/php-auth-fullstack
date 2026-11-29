@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Dto\CreateNotificationDto;
+use App\Dto\IncomingEventDto;
 use App\Dto\RetryMessageDto;
 use App\Messaging\RetryPublisherInterface;
 use App\Repository\NotificationRepositoryInterface;
@@ -22,32 +23,33 @@ final class NotificationProcessor implements NotificationProcessorInterface
     ) {
     }
 
-    public function process(CreateNotificationDto $dto, int $attempt, ?string $notificationId, ?string $eventId): void
+    public function process(CreateNotificationDto $dto, IncomingEventDto $event): void
     {
-        if ($eventId !== null && $this->processedEvents->isProcessed($eventId)) {
+        if ($event->eventId !== null && $this->processedEvents->isProcessed($event->eventId)) {
             return;
         }
 
-        $notification = $notificationId !== null ? $this->notifications->findById($notificationId) : null;
+        $notification = $event->notificationId !== null ? $this->notifications->findById($event->notificationId) : null;
         $notification ??= $this->notifications->create($dto);
 
         try {
             $this->sender->send($dto);
             $this->notifications->markSent($notification->id);
 
-            if ($eventId !== null) {
-                $this->processedEvents->markProcessed($eventId, $dto->event);
+            if ($event->eventId !== null) {
+                $this->processedEvents->markProcessed($event->eventId, $dto->event);
             }
         } catch (Throwable $e) {
-            $this->handleFailure($notification->id, $dto, $attempt, $e);
+            $this->handleFailure($notification->id, $dto, $event, $e);
         }
     }
 
-    private function handleFailure(string $id, CreateNotificationDto $dto, int $attempt, Throwable $e): void
+    private function handleFailure(string $id, CreateNotificationDto $dto, IncomingEventDto $event, Throwable $e): void
     {
+        $attempt = $event->attempt;
         error_log("Notification [{$id}] attempt {$attempt} failed: " . $e->getMessage());
 
-        $message = new RetryMessageDto($id, $dto->event, $dto->payload, $attempt);
+        $message = new RetryMessageDto($id, $dto->event, $dto->payload, $attempt, $event->eventId);
 
         if ($this->retryPolicy->isExhausted($attempt)) {
             $this->notifications->markFailed($id, $e->getMessage(), deadLettered: true);

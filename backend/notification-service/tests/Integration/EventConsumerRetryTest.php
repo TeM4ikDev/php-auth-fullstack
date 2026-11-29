@@ -8,6 +8,8 @@ use App\Config\MongoConfig;
 use App\Config\RabbitMqConfig;
 use App\Config\RetryConfig;
 use App\Dto\CreateNotificationDto;
+use App\Dto\EventPayloadDto;
+use App\Dto\IncomingEventDto;
 use App\Enum\NotificationChannel;
 use App\Enum\NotificationStatus;
 use App\Messaging\AmqpRetryPublisher;
@@ -109,7 +111,7 @@ final class EventConsumerRetryTest extends IntegrationTestCase
         RetryTopology::declare($channel, $this->rabbitConfig, $this->retryConfig);
 
         try {
-            $processor->process($dto, 1, null, null);
+            $processor->process($dto, $this->event(1, null));
 
             $notificationId = $this->notifications->findAll(10, 0, [])[0]->id;
             self::assertSame(NotificationStatus::Retrying, $this->notifications->findById($notificationId)->status);
@@ -121,7 +123,7 @@ final class EventConsumerRetryTest extends IntegrationTestCase
             self::assertSame(2, $headers['x-attempt']);
             $redelivered->ack();
 
-            $processor->process($dto, (int) $headers['x-attempt'], (string) $headers['x-notification-id'], null);
+            $processor->process($dto, $this->event((int) $headers['x-attempt'], (string) $headers['x-notification-id']));
             self::assertSame(NotificationStatus::Retrying, $this->notifications->findById($notificationId)->status);
 
             $redelivered2 = $this->waitForMessage($channel, $this->rabbitConfig->queue, 2_000);
@@ -131,7 +133,7 @@ final class EventConsumerRetryTest extends IntegrationTestCase
             self::assertSame(3, $headers2['x-attempt']);
             $redelivered2->ack();
 
-            $processor->process($dto, (int) $headers2['x-attempt'], (string) $headers2['x-notification-id'], null);
+            $processor->process($dto, $this->event((int) $headers2['x-attempt'], (string) $headers2['x-notification-id']));
 
             $final = $this->notifications->findById($notificationId);
             self::assertSame(NotificationStatus::Failed, $final->status);
@@ -145,6 +147,11 @@ final class EventConsumerRetryTest extends IntegrationTestCase
             $channel->close();
             $connection->close();
         }
+    }
+
+    private function event(int $attempt, ?string $notificationId): IncomingEventDto
+    {
+        return new IncomingEventDto('user.registered', new EventPayloadDto([]), $attempt, $notificationId);
     }
 
     private function waitForMessage(AMQPChannel $channel, string $queue, int $timeoutMs): ?AMQPMessage

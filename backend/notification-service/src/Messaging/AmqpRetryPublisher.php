@@ -27,54 +27,41 @@ final class AmqpRetryPublisher implements RetryPublisherInterface
 
     public function scheduleRetry(RetryMessageDto $message): void
     {
-        $this->publishToExchange(
-            $this->config->retryExchange,
-            (string) $message->failedAttempt,
-            $message->payload,
-            $message->event,
-            $message->notificationId,
-            $message->failedAttempt + 1,
-        );
+        $this->publishToExchange($this->config->retryExchange, (string) $message->failedAttempt, $message->nextAttempt());
     }
 
     public function sendToDlq(RetryMessageDto $message): void
     {
-        $this->publishToExchange(
-            $this->config->dlxExchange,
-            '',
-            $message->payload,
-            $message->event,
-            $message->notificationId,
-            $message->failedAttempt,
-        );
+        $this->publishToExchange($this->config->dlxExchange, '', $message);
     }
 
     public function republish(string $notificationId, string $event, array $payload): void
     {
-        $this->publishToExchange($this->config->exchange, $event, $payload, $event, $notificationId, 1);
+        $this->publishToExchange($this->config->exchange, $event, new RetryMessageDto($notificationId, $event, $payload, 1));
     }
 
-    private function publishToExchange(
-        string $exchange,
-        string $routingKey,
-        array $payload,
-        string $event,
-        string $notificationId,
-        int $attemptHeader,
-    ): void {
+    private function publishToExchange(string $exchange, string $routingKey, RetryMessageDto $retry): void
+    {
         $channel = $this->channel();
+
         RetryTopology::declare($channel, $this->config, $this->retryConfig);
 
+        $headers = array_filter(
+            [
+                'x-event' => $retry->event,
+                'x-notification-id' => $retry->notificationId,
+                'x-event-id' => $retry->eventId,
+                'x-attempt' => $retry->failedAttempt,
+            ],
+            static fn (mixed $value): bool => $value !== null,
+        );
+
         $message = new AMQPMessage(
-            (string) json_encode($payload, JSON_THROW_ON_ERROR),
+            json_encode($retry->payload, JSON_THROW_ON_ERROR),
             [
                 'content_type' => 'application/json',
                 'delivery_mode' => AMQPMessage::DELIVERY_MODE_PERSISTENT,
-                'application_headers' => new AMQPTable([
-                    'x-event' => $event,
-                    'x-notification-id' => $notificationId,
-                    'x-attempt' => $attemptHeader,
-                ]),
+                'application_headers' => new AMQPTable($headers),
             ],
         );
 

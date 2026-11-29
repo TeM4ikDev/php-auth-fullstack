@@ -12,7 +12,7 @@ final class Config
     {
         $value = $_ENV[$key] ?? getenv($key);
 
-        return ($value === false || $value === '' || $value === null) ? $default : (string) $value;
+        return ($value === false || $value === '') ? $default : (string) $value;
     }
 
     public function getInt(string $key, int $default): int

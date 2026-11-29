@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\EventHandler;
 
 use App\Dto\CreateNotificationDto;
+use App\Dto\EventPayloadDto;
+use App\Dto\IncomingEventDto;
 use App\EventHandler\UserRegisteredHandler;
 use App\Service\NotificationProcessorInterface;
 use PHPUnit\Framework\Attributes\Test;
@@ -17,6 +19,8 @@ final class UserRegisteredHandlerTest extends TestCase
     {
         $payload = ['id' => 1111, 'name' => 'Art', 'email' => 'test@example.com'];
 
+        $event = new IncomingEventDto('user.registered', new EventPayloadDto($payload), 3, 'existing-id', 'event-1');
+
         $processor = $this->createMock(NotificationProcessorInterface::class);
         $processor->expects(self::once())
             ->method('process')
@@ -26,11 +30,9 @@ final class UserRegisteredHandlerTest extends TestCase
                         && $dto->recipient === 'test@example.com'
                         && $dto->payload === $payload;
                 }),
-                3,
-                'existing-id',
-                'event-1',
+                $event,
             );
 
-        (new UserRegisteredHandler($processor))->handle($payload, 3, 'existing-id', 'event-1');
+        (new UserRegisteredHandler($processor))->handle($event);
     }
 }
