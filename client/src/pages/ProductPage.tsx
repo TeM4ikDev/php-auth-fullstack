@@ -1,52 +1,19 @@
 import { CategoryBreadcrumbs } from "@/components/catalog/CategoryBreadcrumbs";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { catalogService } from "@/services/catalog.service";
-import type { ICatalogStore, ICategoryNode, IProductSummary } from "@/types/catalog";
-import { findCategoryPath } from "@/utils/categories";
+import { useProduct } from "@/hooks/useProduct";
 import { cn } from "@/utils/cn";
-import { getErrorMessage } from "@/utils/handleError";
 import { formatPrice } from "@/utils/price";
-import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { toast } from "react-toastify";
+import { useState } from "react";
+import { useParams } from "react-router-dom";
 
-/** storage_gb → Storage gb */
 const attributeLabel = (code: string): string => (code.charAt(0).toUpperCase() + code.slice(1)).replaceAll("_", " ");
 
 export const ProductPage = () => {
     const { slug } = useParams<{ slug: string }>();
-    const navigate = useNavigate();
-
-    const [store, setStore] = useState<ICatalogStore | null>(null);
-    const [product, setProduct] = useState<IProductSummary | null>(null);
-    const [categoryPath, setCategoryPath] = useState<ICategoryNode[]>([]);
-    const [activeImage, setActiveImage] = useState(0);
-    const [isLoading, setIsLoading] = useState(true);
-
-    useEffect(() => {
-        catalogService.getStores()
-            .then((stores) => setStore(stores[0] ?? null))
-            .catch(() => setStore(null));
-    }, []);
-
-    useEffect(() => {
-        if (!store || !slug) return;
-
-        setIsLoading(true);
-        setActiveImage(0);
-
-        Promise.all([catalogService.getProduct(store.id, slug), catalogService.getCategories(store.id)])
-            .then(([productData, categories]) => {
-                setProduct(productData);
-                setCategoryPath(findCategoryPath(categories, productData.categoryId));
-            })
-            .catch((error) => {
-                toast.error(getErrorMessage(error, "Product not found"));
-                navigate("/catalog", { replace: true });
-            })
-            .finally(() => setIsLoading(false));
-    }, [store, slug, navigate]);
+    const { product, categoryPath, isLoading } = useProduct(slug);
+    const [gallery, setGallery] = useState({ slug, index: 0 });
+    const activeImage = gallery.slug === slug ? gallery.index : 0;
 
     return (
         <PageContainer returnPage loading={isLoading} itemsStart className="gap-4">
@@ -71,7 +38,7 @@ export const ProductPage = () => {
                                     <button
                                         key={url}
                                         type="button"
-                                        onClick={() => setActiveImage(index)}
+                                        onClick={() => setGallery({ slug, index })}
                                         className={cn(
                                             "h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-spotlight p-1",
                                             index === activeImage ? "border-primary" : "border-transparent"
