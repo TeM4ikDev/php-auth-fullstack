@@ -122,7 +122,7 @@ export const CategoryList = () => {
 
       <Modal {...editModal.modalProps} title="Edit category">
         <Form {...editModal.formProps} layout="vertical">
-          <Form.Item label="Parent" name="parentId">
+          <Form.Item label="Parent" name="parentId" normalize={(value: number | undefined) => value ?? null}>
             <Select
               allowClear
               placeholder="No parent (root category)"
