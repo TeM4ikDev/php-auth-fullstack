@@ -71,11 +71,11 @@ export const ProductPage = () => {
                                         type="button"
                                         onClick={() => setActiveImage(index)}
                                         className={cn(
-                                            "h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2",
+                                            "h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-white p-1",
                                             index === activeImage ? "border-primary" : "border-transparent"
                                         )}
                                     >
-                                        <img src={url} alt="" className="h-full w-full object-cover" />
+                                        <img src={url} alt="" className="h-full w-full object-contain" />
                                     </button>
                                 ))}
                             </div>
@@ -101,7 +101,7 @@ export const ProductPage = () => {
                             {Object.entries(product.attributes).map(([code, value]) => (
                                 <div key={code} className="flex items-center justify-between gap-4 border-b border-surface-border py-2.5">
                                     <dt className="text-sm font-normal text-text-secondary">{attributeLabel(code)}</dt>
-                                    <dd className="text-sm text-text-primary">{String(value)}</dd>
+                                    <dd className="min-w-0 text-right text-sm text-text-primary">{String(value)}</dd>
                                 </div>
                             ))}
                         </dl>
