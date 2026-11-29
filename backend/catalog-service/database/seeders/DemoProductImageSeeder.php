@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Database\Seeders;
+
+use App\Models\Product;
+use App\Services\Product\UploadProductImageService;
+use Database\Seeders\Demo\DemoProduct;
+use Database\Seeders\Demo\DemoProductSource;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Http;
+
+final class DemoProductImageSeeder extends Seeder
+{
+    private const EXTENSION = 'webp';
+
+    private const MIME = 'image/webp';
+
+    private const TIMEOUT_SECONDS = 30;
+
+    private const ATTEMPTS = 3;
+
+    private const RETRY_DELAY_MS = 500;
+
+    public function run(UploadProductImageService $upload, DemoProductSource $source): void
+    {
+        $demoProducts = $source->products()->keyBy('sku');
+
+        $products = Product::query()
+            ->whereHas('store', static fn (Builder $store) => $store->where('slug', DemoCatalogSeeder::STORE_SLUG))
+            ->whereIn('sku', $demoProducts->keys())
+            ->with('images')
+            ->get();
+
+        foreach ($products as $product) {
+            $this->uploadMissing($product, $demoProducts->get($product->sku), $upload);
+        }
+    }
+
+    private function uploadMissing(Product $product, DemoProduct $demo, UploadProductImageService $upload): void
+    {
+        $uploaded = $product->images->pluck('original_name');
+
+        foreach ($demo->images as $index => $url) {
+            $fileName = sprintf('%s-%d.%s', $product->sku, $index + 1, self::EXTENSION);
+
+            if ($uploaded->contains($fileName)) {
+                continue;
+            }
+
+            $response = Http::timeout(self::TIMEOUT_SECONDS)
+                ->retry(self::ATTEMPTS, self::RETRY_DELAY_MS, throw: false)
+                ->get($url);
+
+            if (! $response->successful() || $response->header('Content-Type') !== self::MIME) {
+                $this->command?->warn("Skipped {$url}: HTTP {$response->status()}");
+
+                continue;
+            }
+
+            $upload->execute(
+                $product->store_id,
+                $product->id,
+                $fileName,
+                self::EXTENSION,
+                self::MIME,
+                $response->body(),
+            );
+        }
+    }
+}

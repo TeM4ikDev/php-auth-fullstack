@@ -28,12 +28,12 @@
 11. Убрать статические хелперы `StockMath`, `ClosurePathCalculator`, `AttributeValueValidator`.
 12. `TokenPayload::fromClaims(array)` должен принимать DTO claims.
 13. `S3Client` и `AMQPMessage` создавать через сервис-провайдер.
-14. Удалить `DemoDataCommand` и `StorageInitCommand`, сделать фабрики и сиды (`database/factories/` пустая).
+14. Удалить `StorageInitCommand` (бакет создаётся на уровне хранилища). Демо-данные уже в сидерах.
 15. Перенести `app/Auth/` и `app/Messaging/` в целевую структуру.
 16. Мелочи: лишний `$table` в `OutboxEvent` и `ProcessedEvent`; русский текст в 54 файлах; лишние комментарии.
 17. Фильтр по нескольким категориям: добавить HTTP-тест на `categoryIds`, убрать новые докблоки (из-за них новое
     замечание Pint `phpdoc_align`).
-18. Разгрести проверки: PHPStan 68 (в baseline), deptrac 49, Pint 90 файлов.
+18. Разгрести проверки: PHPStan 68 (в baseline), deptrac 28, Pint 90 файлов.
 
 ## auth-service
 

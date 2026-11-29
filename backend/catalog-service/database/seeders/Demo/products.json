@@ -1,0 +1,1742 @@
+[
+  {
+    "sku": "SMA-APP-IPH-121",
+    "name": "iPhone 5s",
+    "category": "smartphones",
+    "description": "The iPhone 5s is a classic smartphone known for its compact design and advanced features during its release. While it's an older model, it still provides a reliable user experience.",
+    "priceMinor": 19999,
+    "quantity": 25,
+    "attributes": {
+      "brand": "Apple",
+      "rating": 2.8,
+      "weight": 2,
+      "dimensions": "5.3 x 18.4 x 17.7",
+      "warranty": "Lifetime warranty",
+      "shipping": "Ships in 1 month",
+      "returns": "60 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-5s/1.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-5s/2.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-5s/3.webp"
+    ]
+  },
+  {
+    "sku": "SMA-APP-IPH-122",
+    "name": "iPhone 6",
+    "category": "smartphones",
+    "description": "The iPhone 6 is a stylish and capable smartphone with a larger display and improved performance. It introduced new features and design elements, making it a popular choice in its time.",
+    "priceMinor": 29999,
+    "quantity": 60,
+    "attributes": {
+      "brand": "Apple",
+      "rating": 3.4,
+      "weight": 7,
+      "dimensions": "11 x 9.1 x 9.7",
+      "warranty": "1 month warranty",
+      "shipping": "Ships overnight",
+      "returns": "7 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-6/1.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-6/2.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-6/3.webp"
+    ]
+  },
+  {
+    "sku": "SMA-APP-IPH-123",
+    "name": "iPhone 13 Pro",
+    "category": "smartphones",
+    "description": "The iPhone 13 Pro is a cutting-edge smartphone with a powerful camera system, high-performance chip, and stunning display. It offers advanced features for users who demand top-notch technology.",
+    "priceMinor": 109999,
+    "quantity": 56,
+    "attributes": {
+      "brand": "Apple",
+      "rating": 4.1,
+      "weight": 8,
+      "dimensions": "12.6 x 5.3 x 14.3",
+      "warranty": "3 year warranty",
+      "shipping": "Ships in 2 weeks",
+      "returns": "7 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-13-pro/1.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-13-pro/2.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-13-pro/3.webp"
+    ]
+  },
+  {
+    "sku": "SMA-APP-IPH-124",
+    "name": "iPhone X",
+    "category": "smartphones",
+    "description": "The iPhone X is a flagship smartphone featuring a bezel-less OLED display, facial recognition technology (Face ID), and impressive performance. It represents a milestone in iPhone design and innovation.",
+    "priceMinor": 89999,
+    "quantity": 37,
+    "attributes": {
+      "brand": "Apple",
+      "rating": 2.5,
+      "weight": 1,
+      "dimensions": "21.9 x 24.2 x 14.2",
+      "warranty": "3 months warranty",
+      "shipping": "Ships in 3-5 business days",
+      "returns": "7 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-x/1.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-x/2.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/iphone-x/3.webp"
+    ]
+  },
+  {
+    "sku": "SMA-OPP-OPP-125",
+    "name": "Oppo A57",
+    "category": "smartphones",
+    "description": "The Oppo A57 is a mid-range smartphone known for its sleek design and capable features. It offers a balance of performance and affordability, making it a popular choice.",
+    "priceMinor": 24999,
+    "quantity": 19,
+    "attributes": {
+      "brand": "Oppo",
+      "rating": 3.9,
+      "weight": 5,
+      "dimensions": "7.2 x 10.7 x 23.7",
+      "warranty": "Lifetime warranty",
+      "shipping": "Ships in 3-5 business days",
+      "returns": "90 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/smartphones/oppo-a57/1.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/oppo-a57/2.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/oppo-a57/3.webp"
+    ]
+  },
+  {
+    "sku": "SMA-OPP-OPP-126",
+    "name": "Oppo F19 Pro Plus",
+    "category": "smartphones",
+    "description": "The Oppo F19 Pro Plus is a feature-rich smartphone with a focus on camera capabilities. It boasts advanced photography features and a powerful performance for a premium user experience.",
+    "priceMinor": 39999,
+    "quantity": 78,
+    "attributes": {
+      "brand": "Oppo",
+      "rating": 3.5,
+      "weight": 6,
+      "dimensions": "6.8 x 25.2 x 8.4",
+      "warranty": "3 year warranty",
+      "shipping": "Ships in 1 week",
+      "returns": "90 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/smartphones/oppo-f19-pro-plus/1.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/oppo-f19-pro-plus/2.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/oppo-f19-pro-plus/3.webp"
+    ]
+  },
+  {
+    "sku": "SMA-OPP-OPP-127",
+    "name": "Oppo K1",
+    "category": "smartphones",
+    "description": "The Oppo K1 series offers a range of smartphones with various features and specifications. Known for their stylish design and reliable performance, the Oppo K1 series caters to diverse user preferences.",
+    "priceMinor": 29999,
+    "quantity": 55,
+    "attributes": {
+      "brand": "Oppo",
+      "rating": 4.2,
+      "weight": 5,
+      "dimensions": "13.9 x 10.6 x 16.6",
+      "warranty": "1 month warranty",
+      "shipping": "Ships in 1-2 business days",
+      "returns": "30 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/smartphones/oppo-k1/1.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/oppo-k1/2.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/oppo-k1/3.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/oppo-k1/4.webp"
+    ]
+  },
+  {
+    "sku": "SMA-REA-REA-128",
+    "name": "Realme C35",
+    "category": "smartphones",
+    "description": "The Realme C35 is a budget-friendly smartphone with a focus on providing essential features for everyday use. It offers a reliable performance and user-friendly experience.",
+    "priceMinor": 14999,
+    "quantity": 48,
+    "attributes": {
+      "brand": "Realme",
+      "rating": 4.2,
+      "weight": 2,
+      "dimensions": "25.3 x 8.1 x 29.5",
+      "warranty": "3 year warranty",
+      "shipping": "Ships overnight",
+      "returns": "90 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/smartphones/realme-c35/1.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/realme-c35/2.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/realme-c35/3.webp"
+    ]
+  },
+  {
+    "sku": "SMA-REA-REA-129",
+    "name": "Realme X",
+    "category": "smartphones",
+    "description": "The Realme X is a mid-range smartphone known for its sleek design and impressive display. It offers a good balance of performance and camera capabilities for users seeking a quality device.",
+    "priceMinor": 29999,
+    "quantity": 12,
+    "attributes": {
+      "brand": "Realme",
+      "rating": 3.7,
+      "weight": 4,
+      "dimensions": "25.6 x 21.4 x 12.8",
+      "warranty": "1 month warranty",
+      "shipping": "Ships in 3-5 business days",
+      "returns": "No return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/smartphones/realme-x/1.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/realme-x/2.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/realme-x/3.webp"
+    ]
+  },
+  {
+    "sku": "SMA-REA-REA-130",
+    "name": "Realme XT",
+    "category": "smartphones",
+    "description": "The Realme XT is a feature-rich smartphone with a focus on camera technology. It comes equipped with advanced camera sensors, delivering high-quality photos and videos for photography enthusiasts.",
+    "priceMinor": 34999,
+    "quantity": 80,
+    "attributes": {
+      "brand": "Realme",
+      "rating": 4.6,
+      "weight": 3,
+      "dimensions": "25 x 26.7 x 6.5",
+      "warranty": "3 year warranty",
+      "shipping": "Ships in 1 month",
+      "returns": "60 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/smartphones/realme-xt/1.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/realme-xt/2.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/realme-xt/3.webp"
+    ]
+  },
+  {
+    "sku": "SMA-SAM-SAM-131",
+    "name": "Samsung Galaxy S7",
+    "category": "smartphones",
+    "description": "The Samsung Galaxy S7 is a flagship smartphone known for its sleek design and advanced features. It features a high-resolution display, powerful camera, and robust performance.",
+    "priceMinor": 29999,
+    "quantity": 67,
+    "attributes": {
+      "brand": "Samsung",
+      "rating": 3.3,
+      "weight": 10,
+      "dimensions": "13.6 x 24.2 x 5.6",
+      "warranty": "3 months warranty",
+      "shipping": "Ships in 3-5 business days",
+      "returns": "No return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s7/1.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s7/2.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s7/3.webp"
+    ]
+  },
+  {
+    "sku": "SMA-SAM-SAM-132",
+    "name": "Samsung Galaxy S8",
+    "category": "smartphones",
+    "description": "The Samsung Galaxy S8 is a premium smartphone with an Infinity Display, offering a stunning visual experience. It boasts advanced camera capabilities and cutting-edge technology.",
+    "priceMinor": 49999,
+    "quantity": 0,
+    "attributes": {
+      "brand": "Samsung",
+      "rating": 4.4,
+      "weight": 6,
+      "dimensions": "23.1 x 26.9 x 15.7",
+      "warranty": "2 year warranty",
+      "shipping": "Ships in 1 week",
+      "returns": "No return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s8/1.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s8/2.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s8/3.webp"
+    ]
+  },
+  {
+    "sku": "SMA-SAM-SAM-133",
+    "name": "Samsung Galaxy S10",
+    "category": "smartphones",
+    "description": "The Samsung Galaxy S10 is a flagship device featuring a dynamic AMOLED display, versatile camera system, and powerful performance. It represents innovation and excellence in smartphone technology.",
+    "priceMinor": 69999,
+    "quantity": 19,
+    "attributes": {
+      "brand": "Samsung",
+      "rating": 3.1,
+      "weight": 9,
+      "dimensions": "27.4 x 15.3 x 27",
+      "warranty": "No warranty",
+      "shipping": "Ships in 2 weeks",
+      "returns": "30 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s10/1.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s10/2.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s10/3.webp"
+    ]
+  },
+  {
+    "sku": "SMA-VIV-VIV-134",
+    "name": "Vivo S1",
+    "category": "smartphones",
+    "description": "The Vivo S1 is a stylish and mid-range smartphone offering a blend of design and performance. It features a vibrant display, capable camera system, and reliable functionality.",
+    "priceMinor": 24999,
+    "quantity": 50,
+    "attributes": {
+      "brand": "Vivo",
+      "rating": 3.5,
+      "weight": 4,
+      "dimensions": "14.1 x 11.8 x 6.8",
+      "warranty": "6 months warranty",
+      "shipping": "Ships in 3-5 business days",
+      "returns": "7 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/smartphones/vivo-s1/1.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/vivo-s1/2.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/vivo-s1/3.webp"
+    ]
+  },
+  {
+    "sku": "SMA-VIV-VIV-135",
+    "name": "Vivo V9",
+    "category": "smartphones",
+    "description": "The Vivo V9 is a smartphone known for its sleek design and emphasis on capturing high-quality selfies. It features a notch display, dual-camera setup, and a modern design.",
+    "priceMinor": 29999,
+    "quantity": 82,
+    "attributes": {
+      "brand": "Vivo",
+      "rating": 3.6,
+      "weight": 4,
+      "dimensions": "19.9 x 21.8 x 13",
+      "warranty": "2 year warranty",
+      "shipping": "Ships in 1 month",
+      "returns": "60 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/smartphones/vivo-v9/1.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/vivo-v9/2.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/vivo-v9/3.webp"
+    ]
+  },
+  {
+    "sku": "SMA-VIV-VIV-136",
+    "name": "Vivo X21",
+    "category": "smartphones",
+    "description": "The Vivo X21 is a premium smartphone with a focus on cutting-edge technology. It features an in-display fingerprint sensor, a high-resolution display, and advanced camera capabilities.",
+    "priceMinor": 49999,
+    "quantity": 7,
+    "attributes": {
+      "brand": "Vivo",
+      "rating": 4.3,
+      "weight": 10,
+      "dimensions": "22.5 x 21.6 x 27.9",
+      "warranty": "1 year warranty",
+      "shipping": "Ships in 1-2 business days",
+      "returns": "60 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/smartphones/vivo-x21/1.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/vivo-x21/2.webp",
+      "https://cdn.dummyjson.com/product-images/smartphones/vivo-x21/3.webp"
+    ]
+  },
+  {
+    "sku": "LAP-APP-APP-078",
+    "name": "Apple MacBook Pro 14 Inch Space Grey",
+    "category": "laptops",
+    "description": "The MacBook Pro 14 Inch in Space Grey is a powerful and sleek laptop, featuring Apple's M1 Pro chip for exceptional performance and a stunning Retina display.",
+    "priceMinor": 199999,
+    "quantity": 24,
+    "attributes": {
+      "brand": "Apple",
+      "rating": 3.6,
+      "weight": 9,
+      "dimensions": "20 x 9.5 x 14.8",
+      "warranty": "3 year warranty",
+      "shipping": "Ships in 2 weeks",
+      "returns": "90 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/1.webp",
+      "https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/2.webp",
+      "https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/3.webp"
+    ]
+  },
+  {
+    "sku": "LAP-ASU-ASU-079",
+    "name": "Asus Zenbook Pro Dual Screen Laptop",
+    "category": "laptops",
+    "description": "The Asus Zenbook Pro Dual Screen Laptop is a high-performance device with dual screens, providing productivity and versatility for creative professionals.",
+    "priceMinor": 179999,
+    "quantity": 45,
+    "attributes": {
+      "brand": "Asus",
+      "rating": 4.0,
+      "weight": 9,
+      "dimensions": "16.6 x 11.5 x 10.9",
+      "warranty": "3 year warranty",
+      "shipping": "Ships in 1 month",
+      "returns": "7 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/laptops/asus-zenbook-pro-dual-screen-laptop/1.webp",
+      "https://cdn.dummyjson.com/product-images/laptops/asus-zenbook-pro-dual-screen-laptop/2.webp",
+      "https://cdn.dummyjson.com/product-images/laptops/asus-zenbook-pro-dual-screen-laptop/3.webp"
+    ]
+  },
+  {
+    "sku": "LAP-HUA-HUA-080",
+    "name": "Huawei Matebook X Pro",
+    "category": "laptops",
+    "description": "The Huawei Matebook X Pro is a slim and stylish laptop with a high-resolution touchscreen display, offering a premium experience for users on the go.",
+    "priceMinor": 139999,
+    "quantity": 75,
+    "attributes": {
+      "brand": "Huawei",
+      "rating": 5.0,
+      "weight": 9,
+      "dimensions": "18.2 x 22.8 x 17.3",
+      "warranty": "No warranty",
+      "shipping": "Ships overnight",
+      "returns": "60 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/1.webp",
+      "https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/2.webp",
+      "https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/3.webp"
+    ]
+  },
+  {
+    "sku": "LAP-LEN-LEN-081",
+    "name": "Lenovo Yoga 920",
+    "category": "laptops",
+    "description": "The Lenovo Yoga 920 is a 2-in-1 convertible laptop with a flexible hinge, allowing you to use it as a laptop or tablet, offering versatility and portability.",
+    "priceMinor": 109999,
+    "quantity": 40,
+    "attributes": {
+      "brand": "Lenovo",
+      "rating": 2.9,
+      "weight": 9,
+      "dimensions": "20.8 x 22.7 x 17.4",
+      "warranty": "6 months warranty",
+      "shipping": "Ships in 2 weeks",
+      "returns": "No return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/laptops/lenovo-yoga-920/1.webp",
+      "https://cdn.dummyjson.com/product-images/laptops/lenovo-yoga-920/2.webp",
+      "https://cdn.dummyjson.com/product-images/laptops/lenovo-yoga-920/3.webp"
+    ]
+  },
+  {
+    "sku": "LAP-DEL-DEL-082",
+    "name": "New DELL XPS 13 9300 Laptop",
+    "category": "laptops",
+    "description": "The New DELL XPS 13 9300 Laptop is a compact and powerful device, featuring a virtually borderless InfinityEdge display and high-end performance for various tasks.",
+    "priceMinor": 149999,
+    "quantity": 74,
+    "attributes": {
+      "brand": "Dell",
+      "rating": 2.7,
+      "weight": 2,
+      "dimensions": "13.8 x 29 x 21.4",
+      "warranty": "2 year warranty",
+      "shipping": "Ships in 2 weeks",
+      "returns": "60 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/laptops/new-dell-xps-13-9300-laptop/1.webp",
+      "https://cdn.dummyjson.com/product-images/laptops/new-dell-xps-13-9300-laptop/2.webp",
+      "https://cdn.dummyjson.com/product-images/laptops/new-dell-xps-13-9300-laptop/3.webp"
+    ]
+  },
+  {
+    "sku": "TAB-APP-IPA-159",
+    "name": "iPad Mini 2021 Starlight",
+    "category": "tablets",
+    "description": "The iPad Mini 2021 in Starlight is a compact and powerful tablet from Apple. Featuring a stunning Retina display, powerful A-series chip, and a sleek design, it offers a premium tablet experience.",
+    "priceMinor": 49999,
+    "quantity": 47,
+    "attributes": {
+      "brand": "Apple",
+      "rating": 3.2,
+      "weight": 5,
+      "dimensions": "17 x 5.3 x 29.6",
+      "warranty": "2 year warranty",
+      "shipping": "Ships in 1-2 business days",
+      "returns": "No return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/tablets/ipad-mini-2021-starlight/1.webp",
+      "https://cdn.dummyjson.com/product-images/tablets/ipad-mini-2021-starlight/2.webp",
+      "https://cdn.dummyjson.com/product-images/tablets/ipad-mini-2021-starlight/3.webp",
+      "https://cdn.dummyjson.com/product-images/tablets/ipad-mini-2021-starlight/4.webp"
+    ]
+  },
+  {
+    "sku": "TAB-SAM-SAM-160",
+    "name": "Samsung Galaxy Tab S8 Plus Grey",
+    "category": "tablets",
+    "description": "The Samsung Galaxy Tab S8 Plus in Grey is a high-performance Android tablet by Samsung. With a large AMOLED display, powerful processor, and S Pen support, it's ideal for productivity and entertainment.",
+    "priceMinor": 59999,
+    "quantity": 62,
+    "attributes": {
+      "brand": "Samsung",
+      "rating": 4.7,
+      "weight": 1,
+      "dimensions": "6.1 x 25.9 x 26.9",
+      "warranty": "3 months warranty",
+      "shipping": "Ships in 2 weeks",
+      "returns": "7 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-s8-plus-grey/1.webp",
+      "https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-s8-plus-grey/2.webp",
+      "https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-s8-plus-grey/3.webp",
+      "https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-s8-plus-grey/4.webp"
+    ]
+  },
+  {
+    "sku": "TAB-SAM-SAM-161",
+    "name": "Samsung Galaxy Tab White",
+    "category": "tablets",
+    "description": "The Samsung Galaxy Tab in White is a sleek and versatile Android tablet. With a vibrant display, long-lasting battery, and a range of features, it offers a great user experience for various tasks.",
+    "priceMinor": 34999,
+    "quantity": 92,
+    "attributes": {
+      "brand": "Samsung",
+      "rating": 3.7,
+      "weight": 5,
+      "dimensions": "15.1 x 5.4 x 11.8",
+      "warranty": "3 months warranty",
+      "shipping": "Ships overnight",
+      "returns": "7 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-white/1.webp",
+      "https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-white/2.webp",
+      "https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-white/3.webp",
+      "https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-white/4.webp"
+    ]
+  },
+  {
+    "sku": "MOB-AMA-AMA-099",
+    "name": "Amazon Echo Plus",
+    "category": "mobile-accessories",
+    "description": "The Amazon Echo Plus is a smart speaker with built-in Alexa voice control. It features premium sound quality and serves as a hub for controlling smart home devices.",
+    "priceMinor": 9999,
+    "quantity": 61,
+    "attributes": {
+      "brand": "Amazon",
+      "rating": 5.0,
+      "weight": 5,
+      "dimensions": "12.7 x 15.2 x 27.5",
+      "warranty": "6 months warranty",
+      "shipping": "Ships in 1 week",
+      "returns": "7 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/amazon-echo-plus/1.webp",
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/amazon-echo-plus/2.webp"
+    ]
+  },
+  {
+    "sku": "MOB-APP-APP-100",
+    "name": "Apple Airpods",
+    "category": "mobile-accessories",
+    "description": "The Apple Airpods offer a seamless wireless audio experience. With easy pairing, high-quality sound, and Siri integration, they are perfect for on-the-go listening.",
+    "priceMinor": 12999,
+    "quantity": 67,
+    "attributes": {
+      "brand": "Apple",
+      "rating": 4.2,
+      "weight": 4,
+      "dimensions": "25.8 x 18.4 x 11.5",
+      "warranty": "3 year warranty",
+      "shipping": "Ships in 3-5 business days",
+      "returns": "No return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/1.webp",
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/2.webp",
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/3.webp"
+    ]
+  },
+  {
+    "sku": "MOB-APP-APP-101",
+    "name": "Apple AirPods Max Silver",
+    "category": "mobile-accessories",
+    "description": "The Apple AirPods Max in Silver are premium over-ear headphones with high-fidelity audio, adaptive EQ, and active noise cancellation. Experience immersive sound in style.",
+    "priceMinor": 54999,
+    "quantity": 59,
+    "attributes": {
+      "brand": "Apple",
+      "rating": 3.5,
+      "weight": 2,
+      "dimensions": "24.9 x 14.9 x 27.5",
+      "warranty": "No warranty",
+      "shipping": "Ships in 2 weeks",
+      "returns": "No return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods-max-silver/1.webp"
+    ]
+  },
+  {
+    "sku": "MOB-APP-APP-102",
+    "name": "Apple Airpower Wireless Charger",
+    "category": "mobile-accessories",
+    "description": "The Apple AirPower Wireless Charger provides a convenient way to charge your compatible Apple devices wirelessly. Simply place your devices on the charging mat for effortless charging.",
+    "priceMinor": 7999,
+    "quantity": 1,
+    "attributes": {
+      "brand": "Apple",
+      "rating": 3.7,
+      "weight": 5,
+      "dimensions": "25.2 x 25.4 x 11",
+      "warranty": "2 year warranty",
+      "shipping": "Ships in 1 week",
+      "returns": "90 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpower-wireless-charger/1.webp"
+    ]
+  },
+  {
+    "sku": "MOB-APP-APP-103",
+    "name": "Apple HomePod Mini Cosmic Grey",
+    "category": "mobile-accessories",
+    "description": "The Apple HomePod Mini in Cosmic Grey is a compact smart speaker that delivers impressive audio and integrates seamlessly with the Apple ecosystem for a smart home experience.",
+    "priceMinor": 9999,
+    "quantity": 27,
+    "attributes": {
+      "brand": "Apple",
+      "rating": 4.6,
+      "weight": 10,
+      "dimensions": "16 x 29.2 x 19.8",
+      "warranty": "3 months warranty",
+      "shipping": "Ships in 1 month",
+      "returns": "90 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-homepod-mini-cosmic-grey/1.webp"
+    ]
+  },
+  {
+    "sku": "MOB-APP-APP-104",
+    "name": "Apple iPhone Charger",
+    "category": "mobile-accessories",
+    "description": "The Apple iPhone Charger is a high-quality charger designed for fast and efficient charging of your iPhone. Ensure your device stays powered up and ready to go.",
+    "priceMinor": 1999,
+    "quantity": 31,
+    "attributes": {
+      "brand": "Apple",
+      "rating": 4.2,
+      "weight": 1,
+      "dimensions": "13.6 x 26.2 x 6",
+      "warranty": "1 year warranty",
+      "shipping": "Ships in 2 weeks",
+      "returns": "90 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-iphone-charger/1.webp",
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-iphone-charger/2.webp"
+    ]
+  },
+  {
+    "sku": "MOB-APP-APP-105",
+    "name": "Apple MagSafe Battery Pack",
+    "category": "mobile-accessories",
+    "description": "The Apple MagSafe Battery Pack is a portable and convenient way to add extra battery life to your MagSafe-compatible iPhone. Attach it magnetically for a secure connection.",
+    "priceMinor": 9999,
+    "quantity": 1,
+    "attributes": {
+      "brand": "Apple",
+      "rating": 3.6,
+      "weight": 6,
+      "dimensions": "15.4 x 11.9 x 19.7",
+      "warranty": "2 year warranty",
+      "shipping": "Ships overnight",
+      "returns": "No return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-magsafe-battery-pack/1.webp",
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-magsafe-battery-pack/2.webp"
+    ]
+  },
+  {
+    "sku": "MOB-APP-APP-106",
+    "name": "Apple Watch Series 4 Gold",
+    "category": "mobile-accessories",
+    "description": "The Apple Watch Series 4 in Gold is a stylish and advanced smartwatch with features like heart rate monitoring, fitness tracking, and a beautiful Retina display.",
+    "priceMinor": 34999,
+    "quantity": 33,
+    "attributes": {
+      "brand": "Apple",
+      "rating": 2.7,
+      "weight": 6,
+      "dimensions": "27.7 x 28 x 7.1",
+      "warranty": "6 months warranty",
+      "shipping": "Ships in 1 month",
+      "returns": "No return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-watch-series-4-gold/1.webp",
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-watch-series-4-gold/2.webp",
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-watch-series-4-gold/3.webp"
+    ]
+  },
+  {
+    "sku": "MOB-BEA-BEA-107",
+    "name": "Beats Flex Wireless Earphones",
+    "category": "mobile-accessories",
+    "description": "The Beats Flex Wireless Earphones offer a comfortable and versatile audio experience. With magnetic earbuds and up to 12 hours of battery life, they are ideal for everyday use.",
+    "priceMinor": 4999,
+    "quantity": 50,
+    "attributes": {
+      "brand": "Beats",
+      "rating": 4.2,
+      "weight": 8,
+      "dimensions": "17.9 x 25.7 x 23.1",
+      "warranty": "1 year warranty",
+      "shipping": "Ships in 1-2 business days",
+      "returns": "7 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/beats-flex-wireless-earphones/1.webp"
+    ]
+  },
+  {
+    "sku": "MOB-APP-IPH-108",
+    "name": "iPhone 12 Silicone Case with MagSafe Plum",
+    "category": "mobile-accessories",
+    "description": "The iPhone 12 Silicone Case with MagSafe in Plum is a stylish and protective case designed for the iPhone 12. It features MagSafe technology for easy attachment of accessories.",
+    "priceMinor": 2999,
+    "quantity": 69,
+    "attributes": {
+      "brand": "Apple",
+      "rating": 3.6,
+      "weight": 7,
+      "dimensions": "12.5 x 11.3 x 23.5",
+      "warranty": "3 months warranty",
+      "shipping": "Ships in 3-5 business days",
+      "returns": "90 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/iphone-12-silicone-case-with-magsafe-plum/1.webp",
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/iphone-12-silicone-case-with-magsafe-plum/2.webp",
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/iphone-12-silicone-case-with-magsafe-plum/3.webp",
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/iphone-12-silicone-case-with-magsafe-plum/4.webp"
+    ]
+  },
+  {
+    "sku": "MOB-TEC-MON-109",
+    "name": "Monopod",
+    "category": "mobile-accessories",
+    "description": "The Monopod is a versatile camera accessory for stable and adjustable shooting. Perfect for capturing selfies, group photos, and videos with ease.",
+    "priceMinor": 1999,
+    "quantity": 48,
+    "attributes": {
+      "brand": "TechGear",
+      "rating": 4.4,
+      "weight": 10,
+      "dimensions": "8.8 x 12.9 x 21.1",
+      "warranty": "1 year warranty",
+      "shipping": "Ships in 1-2 business days",
+      "returns": "60 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/monopod/1.webp",
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/monopod/2.webp"
+    ]
+  },
+  {
+    "sku": "MOB-GAD-SEL-110",
+    "name": "Selfie Lamp with iPhone",
+    "category": "mobile-accessories",
+    "description": "The Selfie Lamp with iPhone is a portable and adjustable LED light designed to enhance your selfies and video calls. Attach it to your iPhone for well-lit photos.",
+    "priceMinor": 1499,
+    "quantity": 58,
+    "attributes": {
+      "brand": "GadgetMaster",
+      "rating": 3.5,
+      "weight": 10,
+      "dimensions": "5.3 x 13.8 x 22.8",
+      "warranty": "Lifetime warranty",
+      "shipping": "Ships in 2 weeks",
+      "returns": "60 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/selfie-lamp-with-iphone/1.webp"
+    ]
+  },
+  {
+    "sku": "MOB-SNA-SEL-111",
+    "name": "Selfie Stick Monopod",
+    "category": "mobile-accessories",
+    "description": "The Selfie Stick Monopod is a extendable and foldable device for capturing the perfect selfie or group photo. Compatible with smartphones and cameras.",
+    "priceMinor": 1299,
+    "quantity": 11,
+    "attributes": {
+      "brand": "SnapTech",
+      "rating": 3.9,
+      "weight": 2,
+      "dimensions": "24.8 x 26.4 x 21.4",
+      "warranty": "3 year warranty",
+      "shipping": "Ships in 1-2 business days",
+      "returns": "30 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/selfie-stick-monopod/1.webp"
+    ]
+  },
+  {
+    "sku": "MOB-PRO-STU-112",
+    "name": "TV Studio Camera Pedestal",
+    "category": "mobile-accessories",
+    "description": "The TV Studio Camera Pedestal is a professional-grade camera support system for smooth and precise camera movements in a studio setting. Ideal for broadcast and production.",
+    "priceMinor": 49999,
+    "quantity": 15,
+    "attributes": {
+      "brand": "ProVision",
+      "rating": 2.8,
+      "weight": 4,
+      "dimensions": "29.8 x 11 x 6.8",
+      "warranty": "3 months warranty",
+      "shipping": "Ships in 1-2 business days",
+      "returns": "7 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mobile-accessories/tv-studio-camera-pedestal/1.webp"
+    ]
+  },
+  {
+    "sku": "MEN-FAS-BLU-083",
+    "name": "Blue & Black Check Shirt",
+    "category": "mens-shirts",
+    "description": "The Blue & Black Check Shirt is a stylish and comfortable men's shirt featuring a classic check pattern. Made from high-quality fabric, it's suitable for both casual and semi-formal occasions.",
+    "priceMinor": 2999,
+    "quantity": 38,
+    "attributes": {
+      "brand": "Fashion Trends",
+      "rating": 3.6,
+      "weight": 4,
+      "dimensions": "27.5 x 23.7 x 28.6",
+      "warranty": "3 year warranty",
+      "shipping": "Ships in 3-5 business days",
+      "returns": "30 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt/1.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt/2.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt/3.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt/4.webp"
+    ]
+  },
+  {
+    "sku": "MEN-GIG-GIG-084",
+    "name": "Gigabyte Aorus Men Tshirt",
+    "category": "mens-shirts",
+    "description": "The Gigabyte Aorus Men Tshirt is a cool and casual shirt for gaming enthusiasts. With the Aorus logo and sleek design, it's perfect for expressing your gaming style.",
+    "priceMinor": 2499,
+    "quantity": 90,
+    "attributes": {
+      "brand": "Gigabyte",
+      "rating": 3.2,
+      "weight": 4,
+      "dimensions": "22.3 x 26.5 x 13.3",
+      "warranty": "3 year warranty",
+      "shipping": "Ships overnight",
+      "returns": "30 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/1.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/2.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/3.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/4.webp"
+    ]
+  },
+  {
+    "sku": "MEN-CLA-PLA-085",
+    "name": "Man Plaid Shirt",
+    "category": "mens-shirts",
+    "description": "The Man Plaid Shirt is a timeless and versatile men's shirt with a classic plaid pattern. Its comfortable fit and casual style make it a wardrobe essential for various occasions.",
+    "priceMinor": 3499,
+    "quantity": 82,
+    "attributes": {
+      "brand": "Classic Wear",
+      "rating": 3.5,
+      "weight": 3,
+      "dimensions": "9.3 x 6 x 10.8",
+      "warranty": "1 week warranty",
+      "shipping": "Ships in 1-2 business days",
+      "returns": "7 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mens-shirts/man-plaid-shirt/1.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shirts/man-plaid-shirt/2.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shirts/man-plaid-shirt/3.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shirts/man-plaid-shirt/4.webp"
+    ]
+  },
+  {
+    "sku": "MEN-CAS-SHO-086",
+    "name": "Man Short Sleeve Shirt",
+    "category": "mens-shirts",
+    "description": "The Man Short Sleeve Shirt is a breezy and stylish option for warm days. With a comfortable fit and short sleeves, it's perfect for a laid-back yet polished look.",
+    "priceMinor": 1999,
+    "quantity": 2,
+    "attributes": {
+      "brand": "Casual Comfort",
+      "rating": 2.9,
+      "weight": 2,
+      "dimensions": "5 x 16.6 x 9.6",
+      "warranty": "3 year warranty",
+      "shipping": "Ships in 2 weeks",
+      "returns": "30 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/1.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/2.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/3.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/4.webp"
+    ]
+  },
+  {
+    "sku": "MEN-URB-CHE-087",
+    "name": "Men Check Shirt",
+    "category": "mens-shirts",
+    "description": "The Men Check Shirt is a classic and versatile shirt featuring a stylish check pattern. Suitable for various occasions, it adds a smart and polished touch to your wardrobe.",
+    "priceMinor": 2799,
+    "quantity": 95,
+    "attributes": {
+      "brand": "Urban Chic",
+      "rating": 2.7,
+      "weight": 10,
+      "dimensions": "23.5 x 7 x 27.3",
+      "warranty": "No warranty",
+      "shipping": "Ships in 1-2 business days",
+      "returns": "30 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mens-shirts/men-check-shirt/1.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shirts/men-check-shirt/2.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shirts/men-check-shirt/3.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shirts/men-check-shirt/4.webp"
+    ]
+  },
+  {
+    "sku": "MEN-NIK-NIK-088",
+    "name": "Nike Air Jordan 1 Red And Black",
+    "category": "mens-shoes",
+    "description": "The Nike Air Jordan 1 in Red and Black is an iconic basketball sneaker known for its stylish design and high-performance features, making it a favorite among sneaker enthusiasts and athletes.",
+    "priceMinor": 14999,
+    "quantity": 7,
+    "attributes": {
+      "brand": "Nike",
+      "rating": 4.8,
+      "weight": 3,
+      "dimensions": "17.4 x 9.5 x 27",
+      "warranty": "1 year warranty",
+      "shipping": "Ships in 1 week",
+      "returns": "No return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mens-shoes/nike-air-jordan-1-red-and-black/1.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shoes/nike-air-jordan-1-red-and-black/2.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shoes/nike-air-jordan-1-red-and-black/3.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shoes/nike-air-jordan-1-red-and-black/4.webp"
+    ]
+  },
+  {
+    "sku": "MEN-NIK-NIK-089",
+    "name": "Nike Baseball Cleats",
+    "category": "mens-shoes",
+    "description": "Nike Baseball Cleats are designed for maximum traction and performance on the baseball field. They provide stability and support for players during games and practices.",
+    "priceMinor": 7999,
+    "quantity": 12,
+    "attributes": {
+      "brand": "Nike",
+      "rating": 3.9,
+      "weight": 9,
+      "dimensions": "11.8 x 26.6 x 19.6",
+      "warranty": "6 months warranty",
+      "shipping": "Ships in 2 weeks",
+      "returns": "No return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mens-shoes/nike-baseball-cleats/1.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shoes/nike-baseball-cleats/2.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shoes/nike-baseball-cleats/3.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shoes/nike-baseball-cleats/4.webp"
+    ]
+  },
+  {
+    "sku": "MEN-PUM-PUM-090",
+    "name": "Puma Future Rider Trainers",
+    "category": "mens-shoes",
+    "description": "The Puma Future Rider Trainers offer a blend of retro style and modern comfort. Perfect for casual wear, these trainers provide a fashionable and comfortable option for everyday use.",
+    "priceMinor": 8999,
+    "quantity": 90,
+    "attributes": {
+      "brand": "Puma",
+      "rating": 4.9,
+      "weight": 6,
+      "dimensions": "17.4 x 15.6 x 23.1",
+      "warranty": "5 year warranty",
+      "shipping": "Ships in 1-2 business days",
+      "returns": "90 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mens-shoes/puma-future-rider-trainers/1.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shoes/puma-future-rider-trainers/2.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shoes/puma-future-rider-trainers/3.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shoes/puma-future-rider-trainers/4.webp"
+    ]
+  },
+  {
+    "sku": "MEN-OFF-SPO-091",
+    "name": "Sports Sneakers Off White & Red",
+    "category": "mens-shoes",
+    "description": "The Sports Sneakers in Off White and Red combine style and functionality, making them a fashionable choice for sports enthusiasts. The red and off-white color combination adds a bold and energetic touch.",
+    "priceMinor": 11999,
+    "quantity": 17,
+    "attributes": {
+      "brand": "Off White",
+      "rating": 4.8,
+      "weight": 7,
+      "dimensions": "14.4 x 23.4 x 12.8",
+      "warranty": "1 week warranty",
+      "shipping": "Ships in 3-5 business days",
+      "returns": "30 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mens-shoes/sports-sneakers-off-white-&-red/1.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shoes/sports-sneakers-off-white-&-red/2.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shoes/sports-sneakers-off-white-&-red/3.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shoes/sports-sneakers-off-white-&-red/4.webp"
+    ]
+  },
+  {
+    "sku": "MEN-OFF-SPO-092",
+    "name": "Sports Sneakers Off White Red",
+    "category": "mens-shoes",
+    "description": "Another variant of the Sports Sneakers in Off White Red, featuring a unique design. These sneakers offer style and comfort for casual occasions.",
+    "priceMinor": 10999,
+    "quantity": 62,
+    "attributes": {
+      "brand": "Off White",
+      "rating": 4.7,
+      "weight": 9,
+      "dimensions": "21.4 x 9.9 x 28.5",
+      "warranty": "3 months warranty",
+      "shipping": "Ships overnight",
+      "returns": "60 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mens-shoes/sports-sneakers-off-white-red/1.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shoes/sports-sneakers-off-white-red/2.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shoes/sports-sneakers-off-white-red/3.webp",
+      "https://cdn.dummyjson.com/product-images/mens-shoes/sports-sneakers-off-white-red/4.webp"
+    ]
+  },
+  {
+    "sku": "MEN-FAS-BRO-093",
+    "name": "Brown Leather Belt Watch",
+    "category": "mens-watches",
+    "description": "The Brown Leather Belt Watch is a stylish timepiece with a classic design. Featuring a genuine leather strap and a sleek dial, it adds a touch of sophistication to your look.",
+    "priceMinor": 8999,
+    "quantity": 32,
+    "attributes": {
+      "brand": "Fashion Timepieces",
+      "rating": 4.2,
+      "weight": 10,
+      "dimensions": "16.6 x 6.2 x 20.2",
+      "warranty": "1 year warranty",
+      "shipping": "Ships in 1 month",
+      "returns": "30 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mens-watches/brown-leather-belt-watch/1.webp",
+      "https://cdn.dummyjson.com/product-images/mens-watches/brown-leather-belt-watch/2.webp",
+      "https://cdn.dummyjson.com/product-images/mens-watches/brown-leather-belt-watch/3.webp"
+    ]
+  },
+  {
+    "sku": "MEN-LON-LON-094",
+    "name": "Longines Master Collection",
+    "category": "mens-watches",
+    "description": "The Longines Master Collection is an elegant and refined watch known for its precision and craftsmanship. With a timeless design, it's a symbol of luxury and sophistication.",
+    "priceMinor": 149999,
+    "quantity": 100,
+    "attributes": {
+      "brand": "Longines",
+      "rating": 3.9,
+      "weight": 4,
+      "dimensions": "15.4 x 10.1 x 20.3",
+      "warranty": "1 week warranty",
+      "shipping": "Ships in 1-2 business days",
+      "returns": "7 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mens-watches/longines-master-collection/1.webp",
+      "https://cdn.dummyjson.com/product-images/mens-watches/longines-master-collection/2.webp",
+      "https://cdn.dummyjson.com/product-images/mens-watches/longines-master-collection/3.webp"
+    ]
+  },
+  {
+    "sku": "MEN-ROL-ROL-095",
+    "name": "Rolex Cellini Date Black Dial",
+    "category": "mens-watches",
+    "description": "The Rolex Cellini Date with Black Dial is a classic and prestigious watch. With a black dial and date complication, it exudes sophistication and is a symbol of Rolex's heritage.",
+    "priceMinor": 899999,
+    "quantity": 40,
+    "attributes": {
+      "brand": "Rolex",
+      "rating": 5.0,
+      "weight": 2,
+      "dimensions": "13.5 x 26.1 x 17.9",
+      "warranty": "3 months warranty",
+      "shipping": "Ships in 1 week",
+      "returns": "90 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mens-watches/rolex-cellini-date-black-dial/1.webp",
+      "https://cdn.dummyjson.com/product-images/mens-watches/rolex-cellini-date-black-dial/2.webp",
+      "https://cdn.dummyjson.com/product-images/mens-watches/rolex-cellini-date-black-dial/3.webp"
+    ]
+  },
+  {
+    "sku": "MEN-ROL-ROL-096",
+    "name": "Rolex Cellini Moonphase",
+    "category": "mens-watches",
+    "description": "The Rolex Cellini Moonphase is a masterpiece of horology, featuring a moon phase complication and exquisite design. It reflects Rolex's commitment to precision and elegance.",
+    "priceMinor": 1299999,
+    "quantity": 36,
+    "attributes": {
+      "brand": "Rolex",
+      "rating": 2.6,
+      "weight": 2,
+      "dimensions": "26.1 x 25.2 x 13.2",
+      "warranty": "6 months warranty",
+      "shipping": "Ships overnight",
+      "returns": "7 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mens-watches/rolex-cellini-moonphase/1.webp",
+      "https://cdn.dummyjson.com/product-images/mens-watches/rolex-cellini-moonphase/2.webp",
+      "https://cdn.dummyjson.com/product-images/mens-watches/rolex-cellini-moonphase/3.webp"
+    ]
+  },
+  {
+    "sku": "MEN-ROL-ROL-097",
+    "name": "Rolex Datejust",
+    "category": "mens-watches",
+    "description": "The Rolex Datejust is an iconic and versatile timepiece with a date window. Known for its timeless design and reliability, it's a symbol of Rolex's watchmaking excellence.",
+    "priceMinor": 1099999,
+    "quantity": 86,
+    "attributes": {
+      "brand": "Rolex",
+      "rating": 3.7,
+      "weight": 4,
+      "dimensions": "23.1 x 20 x 27",
+      "warranty": "2 year warranty",
+      "shipping": "Ships in 1 month",
+      "returns": "7 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mens-watches/rolex-datejust/1.webp",
+      "https://cdn.dummyjson.com/product-images/mens-watches/rolex-datejust/2.webp",
+      "https://cdn.dummyjson.com/product-images/mens-watches/rolex-datejust/3.webp"
+    ]
+  },
+  {
+    "sku": "MEN-ROL-ROL-098",
+    "name": "Rolex Submariner Watch",
+    "category": "mens-watches",
+    "description": "The Rolex Submariner is a legendary dive watch with a rich history. Known for its durability and water resistance, it's a symbol of adventure and exploration.",
+    "priceMinor": 1399999,
+    "quantity": 55,
+    "attributes": {
+      "brand": "Rolex",
+      "rating": 2.7,
+      "weight": 4,
+      "dimensions": "17.7 x 12.5 x 8.8",
+      "warranty": "5 year warranty",
+      "shipping": "Ships in 1 month",
+      "returns": "90 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/mens-watches/rolex-submariner-watch/1.webp",
+      "https://cdn.dummyjson.com/product-images/mens-watches/rolex-submariner-watch/2.webp",
+      "https://cdn.dummyjson.com/product-images/mens-watches/rolex-submariner-watch/3.webp"
+    ]
+  },
+  {
+    "sku": "WOM-BRD-BLA-177",
+    "name": "Black Women's Gown",
+    "category": "womens-dresses",
+    "description": "The Black Women's Gown is an elegant and timeless evening gown. With a sleek black design, it's perfect for formal events and special occasions, exuding sophistication and style.",
+    "priceMinor": 12999,
+    "quantity": 25,
+    "attributes": {
+      "rating": 3.6,
+      "weight": 2,
+      "dimensions": "7.9 x 9 x 25.8",
+      "warranty": "Lifetime warranty",
+      "shipping": "Ships in 1 week",
+      "returns": "No return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-dresses/black-women's-gown/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-dresses/black-women's-gown/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-dresses/black-women's-gown/3.webp",
+      "https://cdn.dummyjson.com/product-images/womens-dresses/black-women's-gown/4.webp"
+    ]
+  },
+  {
+    "sku": "WOM-BRD-COR-178",
+    "name": "Corset Leather With Skirt",
+    "category": "womens-dresses",
+    "description": "The Corset Leather With Skirt is a bold and edgy ensemble that combines a stylish corset with a matching skirt. Ideal for fashion-forward individuals, it makes a statement at any event.",
+    "priceMinor": 8999,
+    "quantity": 30,
+    "attributes": {
+      "rating": 3.0,
+      "weight": 1,
+      "dimensions": "6 x 12.6 x 11.6",
+      "warranty": "2 year warranty",
+      "shipping": "Ships overnight",
+      "returns": "30 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-dresses/corset-leather-with-skirt/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-dresses/corset-leather-with-skirt/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-dresses/corset-leather-with-skirt/3.webp",
+      "https://cdn.dummyjson.com/product-images/womens-dresses/corset-leather-with-skirt/4.webp"
+    ]
+  },
+  {
+    "sku": "WOM-BRD-COR-179",
+    "name": "Corset With Black Skirt",
+    "category": "womens-dresses",
+    "description": "The Corset With Black Skirt is a chic and versatile outfit that pairs a fashionable corset with a classic black skirt. It offers a trendy and coordinated look for various occasions.",
+    "priceMinor": 7999,
+    "quantity": 33,
+    "attributes": {
+      "rating": 4.5,
+      "weight": 7,
+      "dimensions": "17.6 x 28.4 x 23.9",
+      "warranty": "1 month warranty",
+      "shipping": "Ships in 1 week",
+      "returns": "No return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-dresses/corset-with-black-skirt/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-dresses/corset-with-black-skirt/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-dresses/corset-with-black-skirt/3.webp",
+      "https://cdn.dummyjson.com/product-images/womens-dresses/corset-with-black-skirt/4.webp"
+    ]
+  },
+  {
+    "sku": "WOM-BRD-DRE-180",
+    "name": "Dress Pea",
+    "category": "womens-dresses",
+    "description": "The Dress Pea is a stylish and comfortable dress with a pea pattern. Perfect for casual outings, it adds a playful and fun element to your wardrobe, making it a great choice for day-to-day wear.",
+    "priceMinor": 4999,
+    "quantity": 6,
+    "attributes": {
+      "rating": 4.9,
+      "weight": 1,
+      "dimensions": "28.5 x 21 x 12.6",
+      "warranty": "2 year warranty",
+      "shipping": "Ships overnight",
+      "returns": "90 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-dresses/dress-pea/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-dresses/dress-pea/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-dresses/dress-pea/3.webp",
+      "https://cdn.dummyjson.com/product-images/womens-dresses/dress-pea/4.webp"
+    ]
+  },
+  {
+    "sku": "WOM-BRD-MAR-181",
+    "name": "Marni Red & Black Suit",
+    "category": "womens-dresses",
+    "description": "The Marni Red & Black Suit is a sophisticated and fashion-forward suit ensemble. With a combination of red and black tones, it showcases a modern design for a bold and confident look.",
+    "priceMinor": 17999,
+    "quantity": 62,
+    "attributes": {
+      "rating": 4.5,
+      "weight": 3,
+      "dimensions": "26 x 9.9 x 25.5",
+      "warranty": "5 year warranty",
+      "shipping": "Ships in 2 weeks",
+      "returns": "90 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-dresses/marni-red-&-black-suit/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-dresses/marni-red-&-black-suit/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-dresses/marni-red-&-black-suit/3.webp",
+      "https://cdn.dummyjson.com/product-images/womens-dresses/marni-red-&-black-suit/4.webp"
+    ]
+  },
+  {
+    "sku": "TOP-BRD-BLU-162",
+    "name": "Blue Frock",
+    "category": "tops",
+    "description": "The Blue Frock is a charming and stylish dress for various occasions. With a vibrant blue color and a comfortable design, it adds a touch of elegance to your wardrobe.",
+    "priceMinor": 2999,
+    "quantity": 52,
+    "attributes": {
+      "rating": 4.2,
+      "weight": 5,
+      "dimensions": "24.2 x 5.9 x 8.8",
+      "warranty": "Lifetime warranty",
+      "shipping": "Ships in 2 weeks",
+      "returns": "60 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/tops/blue-frock/1.webp",
+      "https://cdn.dummyjson.com/product-images/tops/blue-frock/2.webp",
+      "https://cdn.dummyjson.com/product-images/tops/blue-frock/3.webp",
+      "https://cdn.dummyjson.com/product-images/tops/blue-frock/4.webp"
+    ]
+  },
+  {
+    "sku": "TOP-BRD-GIR-163",
+    "name": "Girl Summer Dress",
+    "category": "tops",
+    "description": "The Girl Summer Dress is a cute and breezy dress designed for warm weather. With playful patterns and lightweight fabric, it's perfect for keeping cool and stylish during the summer.",
+    "priceMinor": 1999,
+    "quantity": 43,
+    "attributes": {
+      "rating": 4.8,
+      "weight": 5,
+      "dimensions": "26.2 x 20.6 x 10.1",
+      "warranty": "Lifetime warranty",
+      "shipping": "Ships in 1 month",
+      "returns": "60 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/tops/girl-summer-dress/1.webp",
+      "https://cdn.dummyjson.com/product-images/tops/girl-summer-dress/2.webp",
+      "https://cdn.dummyjson.com/product-images/tops/girl-summer-dress/3.webp",
+      "https://cdn.dummyjson.com/product-images/tops/girl-summer-dress/4.webp"
+    ]
+  },
+  {
+    "sku": "TOP-BRD-GRA-164",
+    "name": "Gray Dress",
+    "category": "tops",
+    "description": "The Gray Dress is a versatile and chic option for various occasions. With a neutral gray color, it can be dressed up or down, making it a wardrobe staple for any fashion-forward individual.",
+    "priceMinor": 3499,
+    "quantity": 55,
+    "attributes": {
+      "rating": 2.7,
+      "weight": 1,
+      "dimensions": "11.9 x 25.7 x 18.6",
+      "warranty": "1 month warranty",
+      "shipping": "Ships in 1 month",
+      "returns": "90 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/tops/gray-dress/1.webp",
+      "https://cdn.dummyjson.com/product-images/tops/gray-dress/2.webp",
+      "https://cdn.dummyjson.com/product-images/tops/gray-dress/3.webp",
+      "https://cdn.dummyjson.com/product-images/tops/gray-dress/4.webp"
+    ]
+  },
+  {
+    "sku": "TOP-BRD-SHO-165",
+    "name": "Short Frock",
+    "category": "tops",
+    "description": "The Short Frock is a playful and trendy dress with a shorter length. Ideal for casual outings or special occasions, it combines style and comfort for a fashionable look.",
+    "priceMinor": 2499,
+    "quantity": 22,
+    "attributes": {
+      "rating": 3.2,
+      "weight": 10,
+      "dimensions": "24.3 x 6.8 x 28.1",
+      "warranty": "1 year warranty",
+      "shipping": "Ships in 1-2 business days",
+      "returns": "30 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/tops/short-frock/1.webp",
+      "https://cdn.dummyjson.com/product-images/tops/short-frock/2.webp",
+      "https://cdn.dummyjson.com/product-images/tops/short-frock/3.webp",
+      "https://cdn.dummyjson.com/product-images/tops/short-frock/4.webp"
+    ]
+  },
+  {
+    "sku": "TOP-BRD-TAR-166",
+    "name": "Tartan Dress",
+    "category": "tops",
+    "description": "The Tartan Dress features a classic tartan pattern, bringing a timeless and sophisticated touch to your wardrobe. Perfect for fall and winter, it adds a hint of traditional charm.",
+    "priceMinor": 3999,
+    "quantity": 73,
+    "attributes": {
+      "rating": 4.0,
+      "weight": 8,
+      "dimensions": "23.1 x 12.4 x 12.7",
+      "warranty": "1 month warranty",
+      "shipping": "Ships overnight",
+      "returns": "No return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/tops/tartan-dress/1.webp",
+      "https://cdn.dummyjson.com/product-images/tops/tartan-dress/2.webp",
+      "https://cdn.dummyjson.com/product-images/tops/tartan-dress/3.webp",
+      "https://cdn.dummyjson.com/product-images/tops/tartan-dress/4.webp"
+    ]
+  },
+  {
+    "sku": "WOM-COM-BLA-185",
+    "name": "Black & Brown Slipper",
+    "category": "womens-shoes",
+    "description": "The Black & Brown Slipper is a comfortable and stylish choice for casual wear. Featuring a blend of black and brown colors, it adds a touch of sophistication to your relaxation.",
+    "priceMinor": 1999,
+    "quantity": 3,
+    "attributes": {
+      "brand": "Comfort Trends",
+      "rating": 2.5,
+      "weight": 5,
+      "dimensions": "21.4 x 26.2 x 17",
+      "warranty": "Lifetime warranty",
+      "shipping": "Ships in 1 month",
+      "returns": "60 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-shoes/black-&-brown-slipper/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-shoes/black-&-brown-slipper/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-shoes/black-&-brown-slipper/3.webp",
+      "https://cdn.dummyjson.com/product-images/womens-shoes/black-&-brown-slipper/4.webp"
+    ]
+  },
+  {
+    "sku": "WOM-CAL-CAL-186",
+    "name": "Calvin Klein Heel Shoes",
+    "category": "womens-shoes",
+    "description": "Calvin Klein Heel Shoes are elegant and sophisticated, designed for formal occasions. With a classic design and high-quality materials, they complement your stylish ensemble.",
+    "priceMinor": 7999,
+    "quantity": 93,
+    "attributes": {
+      "brand": "Calvin Klein",
+      "rating": 4.9,
+      "weight": 6,
+      "dimensions": "29.1 x 20.9 x 20.6",
+      "warranty": "2 year warranty",
+      "shipping": "Ships in 1 week",
+      "returns": "60 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-shoes/calvin-klein-heel-shoes/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-shoes/calvin-klein-heel-shoes/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-shoes/calvin-klein-heel-shoes/3.webp",
+      "https://cdn.dummyjson.com/product-images/womens-shoes/calvin-klein-heel-shoes/4.webp"
+    ]
+  },
+  {
+    "sku": "WOM-FAS-GOL-187",
+    "name": "Golden Shoes Woman",
+    "category": "womens-shoes",
+    "description": "The Golden Shoes for Women are a glamorous choice for special occasions. Featuring a golden hue and stylish design, they add a touch of luxury to your outfit.",
+    "priceMinor": 4999,
+    "quantity": 88,
+    "attributes": {
+      "brand": "Fashion Diva",
+      "rating": 3.3,
+      "weight": 4,
+      "dimensions": "16.4 x 20.1 x 8.8",
+      "warranty": "6 months warranty",
+      "shipping": "Ships in 2 weeks",
+      "returns": "7 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-shoes/golden-shoes-woman/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-shoes/golden-shoes-woman/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-shoes/golden-shoes-woman/3.webp",
+      "https://cdn.dummyjson.com/product-images/womens-shoes/golden-shoes-woman/4.webp"
+    ]
+  },
+  {
+    "sku": "WOM-PAM-PAM-188",
+    "name": "Pampi Shoes",
+    "category": "womens-shoes",
+    "description": "Pampi Shoes offer a blend of comfort and style for everyday use. With a versatile design, they are suitable for various casual occasions, providing a trendy and relaxed look.",
+    "priceMinor": 2999,
+    "quantity": 49,
+    "attributes": {
+      "brand": "Pampi",
+      "rating": 3.0,
+      "weight": 7,
+      "dimensions": "29.4 x 22.6 x 16.1",
+      "warranty": "No warranty",
+      "shipping": "Ships in 1 week",
+      "returns": "60 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-shoes/pampi-shoes/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-shoes/pampi-shoes/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-shoes/pampi-shoes/3.webp",
+      "https://cdn.dummyjson.com/product-images/womens-shoes/pampi-shoes/4.webp"
+    ]
+  },
+  {
+    "sku": "WOM-FAS-SHO-189",
+    "name": "Red Shoes",
+    "category": "womens-shoes",
+    "description": "The Red Shoes make a bold statement with their vibrant red color. Whether for a party or a casual outing, these shoes add a pop of color and style to your wardrobe.",
+    "priceMinor": 3499,
+    "quantity": 7,
+    "attributes": {
+      "brand": "Fashion Express",
+      "rating": 3.2,
+      "weight": 10,
+      "dimensions": "15.2 x 11.6 x 22.6",
+      "warranty": "No warranty",
+      "shipping": "Ships in 1 month",
+      "returns": "60 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-shoes/red-shoes/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-shoes/red-shoes/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-shoes/red-shoes/3.webp",
+      "https://cdn.dummyjson.com/product-images/womens-shoes/red-shoes/4.webp"
+    ]
+  },
+  {
+    "sku": "WOM-FAS-BLU-172",
+    "name": "Blue Women's Handbag",
+    "category": "womens-bags",
+    "description": "The Blue Women's Handbag is a stylish and spacious accessory for everyday use. With a vibrant blue color and multiple compartments, it combines fashion and functionality.",
+    "priceMinor": 4999,
+    "quantity": 76,
+    "attributes": {
+      "brand": "Fashionista",
+      "rating": 2.9,
+      "weight": 7,
+      "dimensions": "14.1 x 11.9 x 25.7",
+      "warranty": "1 year warranty",
+      "shipping": "Ships in 1 week",
+      "returns": "7 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-bags/blue-women's-handbag/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-bags/blue-women's-handbag/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-bags/blue-women's-handbag/3.webp"
+    ]
+  },
+  {
+    "sku": "WOM-HES-HES-173",
+    "name": "Heshe Women's Leather Bag",
+    "category": "womens-bags",
+    "description": "The Heshe Women's Leather Bag is a luxurious and high-quality leather bag for the sophisticated woman. With a timeless design and durable craftsmanship, it's a versatile accessory.",
+    "priceMinor": 12999,
+    "quantity": 99,
+    "attributes": {
+      "brand": "Heshe",
+      "rating": 4.9,
+      "weight": 3,
+      "dimensions": "28.7 x 20.6 x 6.6",
+      "warranty": "5 year warranty",
+      "shipping": "Ships overnight",
+      "returns": "90 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-bags/heshe-women's-leather-bag/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-bags/heshe-women's-leather-bag/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-bags/heshe-women's-leather-bag/3.webp"
+    ]
+  },
+  {
+    "sku": "WOM-PRA-PRA-174",
+    "name": "Prada Women Bag",
+    "category": "womens-bags",
+    "description": "The Prada Women Bag is an iconic designer bag that exudes elegance and luxury. Crafted with precision and featuring the Prada logo, it's a statement piece for fashion enthusiasts.",
+    "priceMinor": 59999,
+    "quantity": 75,
+    "attributes": {
+      "brand": "Prada",
+      "rating": 2.7,
+      "weight": 4,
+      "dimensions": "21.8 x 22.2 x 13.4",
+      "warranty": "3 year warranty",
+      "shipping": "Ships in 1-2 business days",
+      "returns": "60 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-bags/prada-women-bag/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-bags/prada-women-bag/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-bags/prada-women-bag/3.webp"
+    ]
+  },
+  {
+    "sku": "WOM-URB-WHI-175",
+    "name": "White Faux Leather Backpack",
+    "category": "womens-bags",
+    "description": "The White Faux Leather Backpack is a trendy and practical backpack for the modern woman. With a sleek white design and ample storage space, it's perfect for both casual and on-the-go styles.",
+    "priceMinor": 3999,
+    "quantity": 39,
+    "attributes": {
+      "brand": "Urban Chic",
+      "rating": 3.4,
+      "weight": 7,
+      "dimensions": "14.3 x 23.3 x 28.9",
+      "warranty": "2 year warranty",
+      "shipping": "Ships in 1 week",
+      "returns": "90 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-bags/white-faux-leather-backpack/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-bags/white-faux-leather-backpack/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-bags/white-faux-leather-backpack/3.webp"
+    ]
+  },
+  {
+    "sku": "WOM-ELE-WOM-176",
+    "name": "Women Handbag Black",
+    "category": "womens-bags",
+    "description": "The Women Handbag in Black is a classic and versatile accessory that complements various outfits. With a timeless black color and functional design, it's a must-have in every woman's wardrobe.",
+    "priceMinor": 5999,
+    "quantity": 11,
+    "attributes": {
+      "brand": "Elegance Collection",
+      "rating": 2.9,
+      "weight": 6,
+      "dimensions": "29.8 x 12.3 x 15.8",
+      "warranty": "Lifetime warranty",
+      "shipping": "Ships in 1 month",
+      "returns": "60 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-bags/women-handbag-black/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-bags/women-handbag-black/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-bags/women-handbag-black/3.webp"
+    ]
+  },
+  {
+    "sku": "WOM-IWC-ING-190",
+    "name": "IWC Ingenieur Automatic Steel",
+    "category": "womens-watches",
+    "description": "The IWC Ingenieur Automatic Steel watch is a durable and sophisticated timepiece. With a stainless steel case and automatic movement, it combines precision and style for watch enthusiasts.",
+    "priceMinor": 499999,
+    "quantity": 90,
+    "attributes": {
+      "brand": "IWC",
+      "rating": 2.9,
+      "weight": 3,
+      "dimensions": "24.8 x 24.7 x 6.1",
+      "warranty": "1 year warranty",
+      "shipping": "Ships overnight",
+      "returns": "No return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-watches/iwc-ingenieur-automatic-steel/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-watches/iwc-ingenieur-automatic-steel/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-watches/iwc-ingenieur-automatic-steel/3.webp"
+    ]
+  },
+  {
+    "sku": "WOM-ROL-ROL-191",
+    "name": "Rolex Cellini Moonphase",
+    "category": "womens-watches",
+    "description": "The Rolex Cellini Moonphase watch is a masterpiece of horology. Featuring a moon phase complication, it showcases the craftsmanship and elegance that Rolex is renowned for.",
+    "priceMinor": 1599999,
+    "quantity": 52,
+    "attributes": {
+      "brand": "Rolex",
+      "rating": 3.8,
+      "weight": 10,
+      "dimensions": "12.5 x 20.6 x 25",
+      "warranty": "1 month warranty",
+      "shipping": "Ships in 1 week",
+      "returns": "30 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-watches/rolex-cellini-moonphase/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-watches/rolex-cellini-moonphase/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-watches/rolex-cellini-moonphase/3.webp"
+    ]
+  },
+  {
+    "sku": "WOM-ROL-ROL-192",
+    "name": "Rolex Datejust Women",
+    "category": "womens-watches",
+    "description": "The Rolex Datejust Women's watch is an iconic timepiece designed for women. With a timeless design and a date complication, it offers both elegance and functionality.",
+    "priceMinor": 1099999,
+    "quantity": 4,
+    "attributes": {
+      "brand": "Rolex",
+      "rating": 2.9,
+      "weight": 3,
+      "dimensions": "23.2 x 7.2 x 28.9",
+      "warranty": "5 year warranty",
+      "shipping": "Ships in 2 weeks",
+      "returns": "No return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-watches/rolex-datejust-women/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-watches/rolex-datejust-women/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-watches/rolex-datejust-women/3.webp"
+    ]
+  },
+  {
+    "sku": "WOM-FAS-WAT-193",
+    "name": "Watch Gold for Women",
+    "category": "womens-watches",
+    "description": "The Gold Women's Watch is a stunning accessory that combines luxury and style. Featuring a gold-plated case and a chic design, it adds a touch of glamour to any outfit.",
+    "priceMinor": 79999,
+    "quantity": 0,
+    "attributes": {
+      "brand": "Fashion Gold",
+      "rating": 4.2,
+      "weight": 1,
+      "dimensions": "18.9 x 28.6 x 7.2",
+      "warranty": "2 year warranty",
+      "shipping": "Ships in 1-2 business days",
+      "returns": "60 days return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-watches/watch-gold-for-women/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-watches/watch-gold-for-women/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-watches/watch-gold-for-women/3.webp"
+    ]
+  },
+  {
+    "sku": "WOM-FAS-WOM-194",
+    "name": "Women's Wrist Watch",
+    "category": "womens-watches",
+    "description": "The Women's Wrist Watch is a versatile and fashionable timepiece for everyday wear. With a comfortable strap and a simple yet elegant design, it complements various styles.",
+    "priceMinor": 12999,
+    "quantity": 12,
+    "attributes": {
+      "brand": "Fashion Co.",
+      "rating": 3.5,
+      "weight": 1,
+      "dimensions": "26.1 x 22 x 21.6",
+      "warranty": "1 year warranty",
+      "shipping": "Ships in 2 weeks",
+      "returns": "No return policy"
+    },
+    "images": [
+      "https://cdn.dummyjson.com/product-images/womens-watches/women's-wrist-watch/1.webp",
+      "https://cdn.dummyjson.com/product-images/womens-watches/women's-wrist-watch/2.webp",
+      "https://cdn.dummyjson.com/product-images/womens-watches/women's-wrist-watch/3.webp"
+    ]
+  }
+]

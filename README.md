@@ -17,7 +17,8 @@ S3-совместимом хранилище), плюс `client/` (витрин�
 docker compose up -d --build
 docker compose exec php php /var/www/migrate.php
 docker compose exec php php /var/www/seed.php   # первый администратор из ADMIN_EMAIL/ADMIN_PASSWORD
-docker compose exec catalog php artisan migrate
+docker compose exec catalog php /var/www/artisan migrate
+docker compose exec catalog php /var/www/artisan db:seed   # demo-каталог (фото качаются с cdn.dummyjson.com, нужен интернет), повторный запуск безопасен
 ```
 
 Сайт: `http://localhost:8081`. Админка: `http://localhost:8082`.
@@ -68,7 +69,8 @@ rm -rf backend/auth-service/postgres-data backend/notification-service/mongo-dat
 docker compose up -d --build
 docker compose exec php php /var/www/migrate.php
 docker compose exec php php /var/www/seed.php
-docker compose exec catalog php artisan migrate
+docker compose exec catalog php /var/www/artisan migrate
+docker compose exec catalog php /var/www/artisan db:seed   # demo-каталог (фото качаются с cdn.dummyjson.com, нужен интернет), повторный запуск безопасен
 ```
 
 PowerShell (Windows):
@@ -79,7 +81,8 @@ Remove-Item -Recurse -Force backend/auth-service/postgres-data, backend/notifica
 docker compose up -d --build
 docker compose exec php php /var/www/migrate.php
 docker compose exec php php /var/www/seed.php
-docker compose exec catalog php artisan migrate
+docker compose exec catalog php /var/www/artisan migrate
+docker compose exec catalog php /var/www/artisan db:seed   # demo-каталог (фото качаются с cdn.dummyjson.com, нужен интернет), повторный запуск безопасен
 ```
 
 Если нужно сбросить только Postgres (например, перед интеграционными тестами с чистого листа) —
