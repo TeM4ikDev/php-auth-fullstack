@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -14,6 +15,8 @@ use Illuminate\Support\Facades\DB;
  */
 abstract class RealDatabaseTestCase extends TestCase
 {
+    private static bool $isMigrated = false;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -34,6 +37,7 @@ abstract class RealDatabaseTestCase extends TestCase
             'sslmode' => 'prefer',
         ]]);
         DB::purge('pgsql');
+        $this->migrateOnce();
         DB::beginTransaction();
     }
 
@@ -42,6 +46,16 @@ abstract class RealDatabaseTestCase extends TestCase
         DB::rollBack();
 
         parent::tearDown();
+    }
+
+    private function migrateOnce(): void
+    {
+        if (self::$isMigrated) {
+            return;
+        }
+
+        Artisan::call('migrate', ['--force' => true]);
+        self::$isMigrated = true;
     }
 
     protected static function dbHost(): string
@@ -56,7 +70,7 @@ abstract class RealDatabaseTestCase extends TestCase
 
     protected static function dbName(): string
     {
-        return getenv('TEST_DB_NAME') ?: 'catalog';
+        return getenv('TEST_DB_NAME') ?: 'catalog_test';
     }
 
     protected static function dbUser(): string

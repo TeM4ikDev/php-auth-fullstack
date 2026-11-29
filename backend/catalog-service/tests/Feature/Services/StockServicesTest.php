@@ -74,7 +74,10 @@ final class StockServicesTest extends RealDatabaseTestCase
         $failure = OutboxEvent::query()->where('routing_key', 'stock.reservation_failed')->first();
         self::assertNotNull($failure);
         self::assertSame('order-1', $failure->payload['orderId']);
-        self::assertSame([['productId' => $product->id, 'requested' => 5, 'available' => 2]], $failure->payload['shortages']);
+        self::assertCount(1, $failure->payload['shortages']);
+        self::assertSame($product->id, $failure->payload['shortages'][0]['productId']);
+        self::assertSame(5, $failure->payload['shortages'][0]['requested']);
+        self::assertSame(2, $failure->payload['shortages'][0]['available']);
     }
 
     #[Test]

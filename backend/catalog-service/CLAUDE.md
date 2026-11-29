@@ -61,7 +61,12 @@ Formatting is Pint only (`preset: laravel`). Don't add PHP CS Fixer here: the tw
 ## Tests
 
 Run from `backend/catalog-service` in PowerShell, using the `php-auth-fullstack-catalog` image with the local `vendor/`.
-Test DB defaults are `catalog/catalog/catalog`, the same DB as dev, so leftover dev data can break Feature tests.
+Feature and Integration use their own database, `catalog_test`, and migrate it themselves. It is created on a fresh
+Postgres data dir; on an existing one create it once from the repo root:
+
+```powershell
+docker compose exec postgres sh -c 'createdb -U "$POSTGRES_USER" -O catalog catalog_test'
+```
 
 ```powershell
 # Unit: no infrastructure
