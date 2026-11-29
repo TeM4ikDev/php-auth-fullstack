@@ -16,11 +16,13 @@ interface RangeSliderProps {
     formatLabel?: (value: number) => string;
     disabled?: boolean;
     className?: string;
+    hideLabels?: boolean;
 }
 
 type Thumb = "min" | "max";
 
 const THUMB_SIZE = 26;
+const THUMBS: Thumb[] = ["min", "max"];
 
 const clamp = (value: number, from: number, to: number) => Math.min(Math.max(value, from), to);
 
@@ -34,6 +36,7 @@ export const RangeSlider = ({
     formatLabel = (v) => `${v}%`,
     disabled = false,
     className,
+    hideLabels = false,
 }: RangeSliderProps) => {
     const trackRef = useRef<HTMLDivElement>(null);
     const dragging = useRef<Thumb | null>(null);
@@ -67,9 +70,11 @@ export const RangeSlider = ({
         else onChange({ min: value.min, max: Math.max(next, value.min) });
     };
 
-    const startDrag = (thumb: Thumb) => (event: React.PointerEvent<HTMLDivElement>) => {
+    const thumbOf = (element: HTMLElement): Thumb => (element.dataset.thumb === "max" ? "max" : "min");
+
+    const startDrag = (event: React.PointerEvent<HTMLDivElement>) => {
         if (disabled) return;
-        dragging.current = thumb;
+        dragging.current = thumbOf(event.currentTarget);
         event.currentTarget.setPointerCapture(event.pointerId);
     };
 
@@ -89,8 +94,9 @@ export const RangeSlider = ({
         commit(Math.abs(next - value.min) <= Math.abs(next - value.max) ? "min" : "max", next);
     };
 
-    const handleKeyDown = (thumb: Thumb) => (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
         if (disabled) return;
+        const thumb = thumbOf(event.currentTarget);
         const delta = event.key === "ArrowRight" || event.key === "ArrowUp" ? step
             : event.key === "ArrowLeft" || event.key === "ArrowDown" ? -step
                 : 0;
@@ -99,33 +105,20 @@ export const RangeSlider = ({
         commit(thumb, clamp(value[thumb] + delta, lowerBound, upperBound));
     };
 
-    const thumbProps = (thumb: Thumb) => ({
-        role: "slider" as const,
-        tabIndex: disabled ? -1 : 0,
-        "aria-valuemin": lowerBound,
-        "aria-valuemax": upperBound,
-        "aria-valuenow": value[thumb],
-        "aria-valuetext": formatLabel(value[thumb]),
-        "aria-disabled": disabled,
-        onPointerDown: startDrag(thumb),
-        onPointerMove: handleMove,
-        onPointerUp: endDrag,
-        onPointerCancel: endDrag,
-        onKeyDown: handleKeyDown(thumb),
-        style: { left: toOffset(value[thumb]) },
-        className: cn(
-            "absolute top-1/2 h-[26px] w-[26px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-text-primary",
-            "drop-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-            disabled ? "cursor-not-allowed" : "cursor-grab touch-none active:cursor-grabbing"
-        ),
-    });
+    const thumbClassName = cn(
+        "absolute top-1/2 h-[26px] w-[26px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-text-primary",
+        "drop-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+        disabled ? "cursor-not-allowed" : "cursor-grab touch-none active:cursor-grabbing"
+    );
 
     return (
         <div className={cn("flex w-full flex-col gap-2", disabled && "opacity-50", className)}>
-            <div className="flex w-full gap-1 text-xs font-normal leading-4">
-                <span className="flex-1 text-text-secondary">{formatLabel(value.min)}</span>
-                <span className="flex-1 text-right text-primary">{formatLabel(value.max)}</span>
-            </div>
+            {!hideLabels && (
+                <div className="flex w-full gap-1 text-xs leading-4">
+                    <span className="flex-1 text-text-secondary">{formatLabel(value.min)}</span>
+                    <span className="flex-1 text-right text-primary">{formatLabel(value.max)}</span>
+                </div>
+            )}
 
             <div className="relative h-[23px] w-full">
                 <div
@@ -141,8 +134,27 @@ export const RangeSlider = ({
                         width: `calc((100% - ${THUMB_SIZE}px) * ${(toPercent(value.max) - toPercent(value.min)) / 100})`,
                     }}
                 />
-                <div {...thumbProps("min")} />
-                <div {...thumbProps("max")} />
+                {THUMBS.map((thumb) => (
+                    <div
+                        key={thumb}
+                        data-thumb={thumb}
+                        role="slider"
+                        aria-label={thumb === "min" ? "Minimum" : "Maximum"}
+                        tabIndex={disabled ? -1 : 0}
+                        aria-valuemin={lowerBound}
+                        aria-valuemax={upperBound}
+                        aria-valuenow={value[thumb]}
+                        aria-valuetext={formatLabel(value[thumb])}
+                        aria-disabled={disabled}
+                        onPointerDown={startDrag}
+                        onPointerMove={handleMove}
+                        onPointerUp={endDrag}
+                        onPointerCancel={endDrag}
+                        onKeyDown={handleKeyDown}
+                        style={{ left: toOffset(value[thumb]) }}
+                        className={thumbClassName}
+                    />
+                ))}
             </div>
         </div>
     );

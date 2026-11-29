@@ -14,7 +14,7 @@ src/
 ├── hooks/                useX.ts: data loading, effects, UI behaviour
 ├── pages/                XxxPage.tsx: route screens that compose components and hooks
 ├── services/             x.service.ts: one class per API area, uses apiConfig instances, returns typed data
-├── store/                MobX stores (root.store.tsx, user.store.ts)
+├── store/                MobX stores (root.store.ts, user.store.ts) and StoreProvider.tsx
 ├── types/                API and domain types, the only place for response shapes
 └── utils/                pure helpers (handleError, price, localstorage...)
 ```
@@ -24,7 +24,7 @@ src/
 - Naming:
   - components: `PascalCase.tsx` (`googleButton.tsx` → `GoogleButton.tsx`);
   - hooks: `useX.ts`;
-  - services: `x.service.ts` with a `PascalCase` class;
+  - services: `x.service.ts` with a `PascalCase` class and a `camelCase` exported instance;
   - types: `camelCase.ts`.
 - Components never call axios or services directly. Requests go service → hook or store → component.
 - Every endpoint path comes from `types/pagesConfig.ts` (`apiConfig`). No hard-coded URLs in services.

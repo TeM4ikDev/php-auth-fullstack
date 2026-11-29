@@ -58,7 +58,7 @@ export const Button = React.memo(({ text, onClick, routeKey, icon, widthMin = fa
         >
             <span className={cn("flex flex-row items-center justify-center gap-3", loading && "invisible")}>
                 {Array.isArray(icon)
-                    ? icon.map((el, idx) => el && React.cloneElement(el as React.ReactElement, { key: (el as any).key ?? idx }))
+                    ? icon.map((el, idx) => el && React.cloneElement(el as React.ReactElement, { key: (el as React.ReactElement).key ?? idx }))
                     : icon}
                 {text}
             </span>

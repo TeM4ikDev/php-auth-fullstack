@@ -42,15 +42,11 @@ export function Modal({ title, className, description, children, onClose, isOpen
 
   const [lockedHeight, setLockedHeight] = useState(0);
 
-  useEffect(() => {
-    if (isOpen) setIsMounted(true);
-  }, [isOpen]);
+  if (isOpen && !isMounted) setIsMounted(true);
+  if ((!isOpen || !stableHeight) && lockedHeight !== 0) setLockedHeight(0);
 
   useEffect(() => {
-    if (!isOpen || !stableHeight) {
-      setLockedHeight(0);
-      return;
-    }
+    if (!isOpen || !stableHeight) return;
     const panel = panelRef.current;
     if (!panel) return;
 

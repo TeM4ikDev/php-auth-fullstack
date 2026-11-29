@@ -16,19 +16,19 @@ interface SliderProps {
 export function Slider({
     value, onChange, min = 0, max = 100, step = 1, label, disabled = false, className, debounceMs = 400,
 }: SliderProps) {
-    const [localValue, setLocalValue] = useState(value);
+    const [local, setLocal] = useState({ source: value, current: value });
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    useEffect(() => {
-        setLocalValue(value);
-    }, [value]);
+    if (local.source !== value) setLocal({ source: value, current: value });
+
+    const localValue = local.current;
 
     useEffect(() => () => {
         if (timerRef.current) clearTimeout(timerRef.current);
     }, []);
 
     const handleChange = (v: number) => {
-        setLocalValue(v);
+        setLocal({ source: value, current: v });
         if (timerRef.current) clearTimeout(timerRef.current);
         timerRef.current = setTimeout(() => onChange(v), debounceMs);
     };

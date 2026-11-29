@@ -4,7 +4,7 @@ import { Modal } from "@/components/ui/Modal";
 import { cn } from "@/utils/cn";
 import { formatMonth, type MonthValue } from "@/utils/month";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 interface Props {
     isOpen: boolean;
@@ -16,19 +16,22 @@ interface Props {
 }
 
 export const MonthPickerModal = ({ isOpen, setIsOpen, value = null, onSelect, minYear, maxYear }: Props) => {
-    const [year, setYear] = useState(() => value?.year ?? new Date().getFullYear());
+    const [currentYear] = useState(() => new Date().getFullYear());
+    const [browsedYear, setBrowsedYear] = useState<number | null>(null);
+    const year = browsedYear ?? value?.year ?? currentYear;
 
-    useEffect(() => {
-        if (isOpen) setYear(value?.year ?? new Date().getFullYear());
-    }, [isOpen, value?.year]);
+    const changeOpen = (next: boolean) => {
+        if (!next) setBrowsedYear(null);
+        setIsOpen(next);
+    };
 
     const select = (next: MonthValue | null) => {
         onSelect(next);
-        setIsOpen(false);
+        changeOpen(false);
     };
 
     return (
-        <Modal isOpen={isOpen} setIsOpen={setIsOpen}>
+        <Modal isOpen={isOpen} setIsOpen={changeOpen}>
             <Block className="!flex-row items-center justify-between !p-1">
                 <Button
                     color="none"
@@ -36,7 +39,7 @@ export const MonthPickerModal = ({ isOpen, setIsOpen, value = null, onSelect, mi
                     ariaLabel="Previous"
                     icon={<ChevronLeft className="h-5 w-5" />}
                     disabled={minYear !== undefined && year <= minYear}
-                    onClick={() => setYear((current) => current - 1)}
+                    onClick={() => setBrowsedYear(year - 1)}
                 />
                 <p className="text-base font-bold text-text-primary">{year}</p>
                 <Button
@@ -45,7 +48,7 @@ export const MonthPickerModal = ({ isOpen, setIsOpen, value = null, onSelect, mi
                     ariaLabel="Next"
                     icon={<ChevronRight className="h-5 w-5" />}
                     disabled={maxYear !== undefined && year >= maxYear}
-                    onClick={() => setYear((current) => current + 1)}
+                    onClick={() => setBrowsedYear(year + 1)}
                 />
             </Block>
 

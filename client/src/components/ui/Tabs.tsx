@@ -33,7 +33,7 @@ export const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange, className
             const nextScrollLeft = Math.max(0, targetCenter - container.clientWidth / 2);
             container.scrollTo({ left: nextScrollLeft, behavior: "smooth" });
         }
-    }, [activeTab, variant]);
+    }, [activeTab, variant, scrollRef]);
 
     return (
         <div

@@ -11,6 +11,7 @@ export interface PickerOption {
     value: string;
     label: string;
     image?: string | ReactNode;
+    icon?: ReactNode;
     note?: ReactNode;
     badge?: string;
     sortValue?: number | null;
@@ -41,7 +42,6 @@ type SortMode = "name" | "valueDesc" | "valueAsc";
 const SORT_MODES: SortMode[] = ["name", "valueDesc", "valueAsc"];
 const SORT_LABELS: Record<SortMode, string> = { name: "By name", valueDesc: "Higher first", valueAsc: "Lower first" };
 const RENDER_STEP = 20;
-/** с такого числа вариантов окно занимает всю высоту, чтобы список не прыгал при поиске */
 const TALL_FROM = 8;
 
 const OptionImage = ({ image }: { image?: string | ReactNode }) => {
@@ -106,6 +106,7 @@ const OptionRow = ({ option, checked, onClick }: OptionProps) => (
         onClick={onClick}
         className={cn(optionClass(checked), "flex min-h-12 items-center gap-2 px-3 py-2 text-left")}
     >
+        {option.icon && <span className="flex shrink-0 text-text-secondary">{option.icon}</span>}
         <span className="truncate text-sm text-text-primary">{option.label}</span>
         {option.badge && <OptionBadge text={option.badge} />}
         <span className="ml-auto shrink-0 text-xs font-bold text-text-secondary">{option.note}</span>
@@ -131,20 +132,22 @@ export const PickerModal = ({
     const [sortMode, setSortMode] = useState<SortMode>("name");
     const [pinned, setPinned] = useState<string[]>(value);
     const [draft, setDraft] = useState<string[]>(value);
-    const [renderLimit, setRenderLimit] = useState(RENDER_STEP);
+    const [wasOpen, setWasOpen] = useState(isOpen);
     const [sentinel, setSentinel] = useState<HTMLDivElement | null>(null);
 
-    useEffect(() => {
-        if (!isOpen) return;
-        setPinned(value);
-        setDraft(value);
-        setQuery("");
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isOpen]);
+    if (wasOpen !== isOpen) {
+        setWasOpen(isOpen);
 
-    useEffect(() => {
-        setRenderLimit(RENDER_STEP);
-    }, [isOpen, query, activeGroup, sortMode]);
+        if (isOpen) {
+            setPinned(value);
+            setDraft(value);
+            setQuery("");
+        }
+    }
+
+    const limitKey = `${isOpen}|${query}|${activeGroup}|${sortMode}`;
+    const [limit, setLimit] = useState({ key: limitKey, size: RENDER_STEP });
+    const renderLimit = limit.key === limitKey ? limit.size : RENDER_STEP;
 
     const group = groups?.find((item) => item.id === activeGroup);
 
@@ -178,13 +181,13 @@ export const PickerModal = ({
 
         const observer = new IntersectionObserver(
             (entries) => {
-                if (entries[0]?.isIntersecting) setRenderLimit((limit) => limit + RENDER_STEP);
+                if (entries[0]?.isIntersecting) setLimit({ key: limitKey, size: renderLimit + RENDER_STEP });
             },
             { rootMargin: "400px" }
         );
         observer.observe(sentinel);
         return () => observer.disconnect();
-    }, [sentinel, hasMore, renderLimit]);
+    }, [sentinel, hasMore, renderLimit, limitKey]);
 
     const selected = new Set(single ? value : draft);
     const groupValues = group ? group.values.filter((item) => options.some((option) => option.value === item)) : [];

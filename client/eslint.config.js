@@ -20,6 +20,7 @@ export default defineConfig([
     },
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
+      'react-refresh/only-export-components': ['error', { allowConstantExport: true, extraHOCs: ['observer'] }],
     },
   },
 ])
