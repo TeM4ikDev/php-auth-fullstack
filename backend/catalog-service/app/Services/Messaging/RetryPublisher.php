@@ -12,6 +12,7 @@ final class RetryPublisher implements RetryPublisherInterface
         private readonly RabbitMqConnectionFactory $connections,
         private readonly RabbitMqConfig $config,
         private readonly AmqpMessageFactory $messages,
+        private readonly PublisherConfirms $confirms,
     ) {}
 
     public function scheduleRetry(RetryMessageDto $failed): void
@@ -30,11 +31,13 @@ final class RetryPublisher implements RetryPublisherInterface
 
         try {
             $channel = $connection->channel();
+            $this->confirms->enable($channel);
             $message = $this->messages->create(
                 json_encode($retry->envelope->toArray(), JSON_THROW_ON_ERROR),
                 ['x-event' => $retry->event, 'x-event-id' => $retry->envelope->eventId, 'x-attempt' => $retry->attempt],
             );
             $channel->basic_publish($message, $exchange, $routingKey);
+            $this->confirms->await($channel);
             $channel->close();
         } finally {
             $connection->close();

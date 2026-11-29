@@ -15,6 +15,7 @@ use App\Models\Store;
 use App\Services\Messaging\AmqpEventPublisher;
 use App\Services\Messaging\AmqpMessageFactory;
 use App\Services\Messaging\EventPublisherInterface;
+use App\Services\Messaging\PublisherConfirms;
 use App\Services\Messaging\RelayOutboxService;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
@@ -29,7 +30,7 @@ final class OrderSagaTest extends MessagingTestCase
     {
         parent::setUp();
 
-        $this->app->bind(EventPublisherInterface::class, fn () => new AmqpEventPublisher($this->connections, $this->amqpConfig, $this->app->make(AmqpMessageFactory::class)));
+        $this->app->bind(EventPublisherInterface::class, fn () => new AmqpEventPublisher($this->connections, $this->amqpConfig, $this->app->make(AmqpMessageFactory::class), new PublisherConfirms));
 
         $this->channel()->queue_bind($this->amqpConfig->queue, $this->amqpConfig->exchange, 'stock.reserved');
         $this->channel()->queue_bind($this->amqpConfig->queue, $this->amqpConfig->exchange, 'stock.changed');

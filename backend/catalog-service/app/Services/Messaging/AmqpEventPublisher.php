@@ -7,6 +7,7 @@ namespace App\Services\Messaging;
 use App\Dto\Messaging\EventEnvelopeDto;
 use PhpAmqpLib\Channel\AMQPChannel;
 use PhpAmqpLib\Connection\AMQPStreamConnection;
+use Throwable;
 
 final class AmqpEventPublisher implements EventPublisherInterface
 {
@@ -18,6 +19,7 @@ final class AmqpEventPublisher implements EventPublisherInterface
         private readonly RabbitMqConnectionFactory $connections,
         private readonly RabbitMqConfig $config,
         private readonly AmqpMessageFactory $messages,
+        private readonly PublisherConfirms $confirms,
     ) {}
 
     public function publish(EventEnvelopeDto $envelope): void
@@ -30,7 +32,15 @@ final class AmqpEventPublisher implements EventPublisherInterface
             ['x-event' => $envelope->type, 'x-attempt' => 1, 'x-event-id' => $envelope->eventId],
         );
 
-        $channel->basic_publish($message, $this->config->exchange, $envelope->type);
+        try {
+            $channel->basic_publish($message, $this->config->exchange, $envelope->type);
+            $this->confirms->await($channel);
+        } catch (Throwable $e) {
+            $this->channel = null;
+            $this->connection = null;
+
+            throw $e;
+        }
     }
 
     public function close(): void
@@ -46,6 +56,7 @@ final class AmqpEventPublisher implements EventPublisherInterface
         if ($this->connection === null || ! $this->connection->isConnected()) {
             $this->connection = $this->connections->create();
             $this->channel = $this->connection->channel();
+            $this->confirms->enable($this->channel);
         }
 
         return $this->channel;

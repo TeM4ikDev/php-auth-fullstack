@@ -7,6 +7,7 @@ namespace Tests\Integration\Messaging;
 use App\Dto\Messaging\EventEnvelopeDto;
 use App\Dto\Messaging\RetryMessageDto;
 use App\Services\Messaging\AmqpMessageFactory;
+use App\Services\Messaging\PublisherConfirms;
 use App\Services\Messaging\RetryPublisher;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -18,7 +19,7 @@ final class RetryAndDlqTest extends MessagingTestCase
     {
         parent::setUp();
 
-        $this->retryPublisher = new RetryPublisher($this->connections, $this->amqpConfig, $this->app->make(AmqpMessageFactory::class));
+        $this->retryPublisher = new RetryPublisher($this->connections, $this->amqpConfig, $this->app->make(AmqpMessageFactory::class), new PublisherConfirms);
     }
 
     #[Test]

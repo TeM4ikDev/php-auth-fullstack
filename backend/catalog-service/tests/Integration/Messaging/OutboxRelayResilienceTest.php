@@ -10,6 +10,7 @@ use App\Repositories\Interfaces\OutboxRepositoryInterface;
 use App\Services\Messaging\AmqpEventPublisher;
 use App\Services\Messaging\AmqpMessageFactory;
 use App\Services\Messaging\EventPublisherInterface;
+use App\Services\Messaging\PublisherConfirms;
 use App\Services\Messaging\RabbitMqConfig;
 use App\Services\Messaging\RabbitMqConnectionFactory;
 use App\Services\Messaging\RelayOutboxService;
@@ -48,6 +49,7 @@ final class OutboxRelayResilienceTest extends MessagingTestCase
             new RabbitMqConnectionFactory($unreachableConfig),
             $unreachableConfig,
             $this->app->make(AmqpMessageFactory::class),
+            new PublisherConfirms,
         );
 
         self::assertSame(0, $this->relayOutbox($brokenPublisher), 'A failed batch must report no progress so the command sleeps.');
@@ -57,7 +59,7 @@ final class OutboxRelayResilienceTest extends MessagingTestCase
         self::assertSame(1, $row->attempts);
         self::assertNotNull($row->last_error);
 
-        $workingPublisher = new AmqpEventPublisher($this->connections, $this->amqpConfig, $this->app->make(AmqpMessageFactory::class));
+        $workingPublisher = new AmqpEventPublisher($this->connections, $this->amqpConfig, $this->app->make(AmqpMessageFactory::class), new PublisherConfirms);
         self::assertSame(0, $this->relayOutbox($workingPublisher), 'A failed row must wait before the next attempt.');
 
         $this->travel(5)->seconds();
