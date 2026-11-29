@@ -10,18 +10,14 @@ use App\Dto\Category\CategoryResponseDto;
 use App\Models\Category;
 use App\Models\CategoryAttribute;
 use App\Models\CategoryClosure;
+use App\Models\Product;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
 
-/**
- * Кэш дерева (Cache::tags) — забота ТОЛЬКО публичного контроллера (Public\ListCategoriesController):
- * админский список всегда должен быть свежим сразу после правок, поэтому сам репозиторий кэш не трогает.
- */
 final class CategoryRepository implements CategoryRepositoryInterface
 {
     public function getTree(int $storeId): array
     {
         $rows = Category::query()->where('store_id', $storeId)->orderBy('position')->get();
-        // 0 — безопасный сентинел для «нет родителя»: id категорий всегда положительны.
         $byParent = $rows->groupBy(static fn (Category $category): int => $category->parent_id ?? 0);
 
         $attach = function (int $parentKey) use (&$attach, $byParent): array {
@@ -52,6 +48,14 @@ final class CategoryRepository implements CategoryRepositoryInterface
         return $query->exists();
     }
 
+    // Soft-deleted products still reference the category, so the foreign key would block the delete as well.
+    public function hasProducts(int $categoryId): bool
+    {
+        return Product::withTrashed()
+            ->whereIn('category_id', CategoryClosure::query()->select('descendant_id')->where('ancestor_id', $categoryId))
+            ->exists();
+    }
+
     public function create(int $storeId, CategoryDto $data): CategoryResponseDto
     {
         $category = Category::create([
@@ -65,12 +69,12 @@ final class CategoryRepository implements CategoryRepositoryInterface
         return CategoryResponseDto::fromModel($category);
     }
 
-    public function update(int $storeId, int $id, CategoryDto $data): CategoryResponseDto
+    public function update(int $storeId, int $id, CategoryDto $data): ?CategoryResponseDto
     {
         $category = Category::query()->where('store_id', $storeId)->where('id', $id)->first();
 
         if ($category === null) {
-            abort(404, 'Category not found.');
+            return null;
         }
 
         $category->update(['name' => $data->name, 'slug' => $data->slug, 'parent_id' => $data->parentId]);
@@ -82,13 +86,7 @@ final class CategoryRepository implements CategoryRepositoryInterface
     {
         $category = Category::query()->where('store_id', $storeId)->where('id', $id)->first();
 
-        if ($category === null) {
-            abort(404, 'Category not found.');
-        }
-
-        // Удаление каскадом стирает дочерние категории и их closure-строки; FK products.category_id
-        // стоит RESTRICT — если у категории или её потомков есть товары, удаление упадёт на уровне БД.
-        return (bool) $category->delete();
+        return $category !== null && (bool) $category->delete();
     }
 
     public function getAncestry(int $categoryId): array

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\Category;
 
+use App\Exceptions\CategoryCycleException;
+
 final class ClosurePathCalculator
 {
     /**
@@ -36,7 +38,7 @@ final class ClosurePathCalculator
     public static function assertNoCycle(int $categoryId, int $newParentId, array $descendantIds): void
     {
         if ($newParentId === $categoryId || in_array($newParentId, $descendantIds, true)) {
-            abort(422, 'Category cannot be its own ancestor.');
+            throw new CategoryCycleException;
         }
     }
 

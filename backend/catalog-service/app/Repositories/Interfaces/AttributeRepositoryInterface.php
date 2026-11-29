@@ -9,15 +9,16 @@ use App\Dto\Attribute\AttributeResponseDto;
 
 interface AttributeRepositoryInterface
 {
-    /** @return list<AttributeResponseDto> */
     public function getList(int $storeId): array;
 
     public function getById(int $storeId, int $id): ?AttributeResponseDto;
 
+    public function existsCode(int $storeId, string $code): bool;
+
     public function create(int $storeId, AttributeDto $data): AttributeResponseDto;
 
-    // code/type неизменны после создания — иначе существующие product_attribute_values осиротеют.
-    public function update(int $storeId, int $id, AttributeDto $data): AttributeResponseDto;
+    // Only the name changes: a new code or type would orphan existing product_attribute_values.
+    public function update(int $storeId, int $id, AttributeDto $data): ?AttributeResponseDto;
 
     public function delete(int $storeId, int $id): bool;
 }

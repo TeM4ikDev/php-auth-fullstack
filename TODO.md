@@ -9,14 +9,14 @@
    - прямая: `laravel/framework` 1 (low);
    - транзитивные: `symfony/http-foundation` 5, `symfony/routing` 3, `symfony/http-kernel` 2, `symfony/mailer` 2,
      `symfony/filesystem` 1, `symfony/mime` 1 (medium), `phpseclib/phpseclib` 1.
-2. Доменные исключения в `app/Exceptions/` вместо `abort()` (46 вызовов в 24 файлах, включая репозитории и
+2. Доменные исключения в `app/Exceptions/` вместо `abort()` (атрибуты и категории готовы; осталось 33 вызова, включая репозитории и
    middleware). Перевод в HTTP — в `bootstrap/app.php`.
 3. Формат ошибок валидации `{"error", "errors"}`: сейчас `errors` не отдаётся (`bootstrap/app.php`).
 4. Eloquent и `DB::` только в репозиториях:
    - модели в 9 сервисах, `RequireCatalogAdmin`, `OutboxRelayCommand` и обоих обработчиках событий;
    - `DB::` вне репозиториев: 3 команды и 2 обработчика (в них — `TransactionManagerInterface`);
    - `OutboxEvent::record()` вызывается напрямую в 9 местах, нужен `OutboxRepositoryInterface`.
-5. Проверки вроде «код уже занят» перенести из репозиториев в сервисы (`AttributeRepository` и другие).
+5. Проверки вроде «код уже занят» перенести из репозиториев в сервисы (атрибуты и категории готовы; остались товары и сторы).
 6. `ProductRepository`: разбить остальные большие методы (`getList` уже разобран на Pipeline-фильтры).
 7. Контроллеры: `$request->toDto()`, `storeId` валидирует FormRequest (`attributes->get('storeId')` в 17 файлах),
    кэш и логику вынести в сервисы, убрать неиспользуемый `Request` в `ListCategoryAttributesController`.

@@ -1,5 +1,8 @@
 <?php
 
+use App\Exceptions\BusinessRuleException;
+use App\Exceptions\EntityConflictException;
+use App\Exceptions\EntityNotFoundException;
 use App\Http\Middleware\AuthenticateJwt;
 use App\Http\Middleware\RequireCatalogAdmin;
 use App\Http\Middleware\ResolveStoreScope;
@@ -24,14 +27,24 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // Единый контракт ошибки API, как в auth-service/notification-service: {"error": "..."}.
-        // Ловит abort($code, $message) из любого слоя (контроллер, middleware, сервис, репозиторий).
+        $exceptions->dontReport([EntityNotFoundException::class, EntityConflictException::class, BusinessRuleException::class]);
+
+        $exceptions->render(function (EntityNotFoundException $e) {
+            return response()->json(['error' => $e->getMessage()], 404);
+        });
+
+        $exceptions->render(function (EntityConflictException $e) {
+            return response()->json(['error' => $e->getMessage()], 409);
+        });
+
+        $exceptions->render(function (BusinessRuleException $e) {
+            return response()->json(['error' => $e->getMessage()], 422);
+        });
+
         $exceptions->render(function (HttpExceptionInterface $e, Request $request) {
             return response()->json(['error' => $e->getMessage()], $e->getStatusCode(), $e->getHeaders());
         });
 
-        // FormRequest-валидация Laravel по умолчанию отдаёт {"message":..., "errors": {...}} —
-        // приводим к тому же контракту {"error": "..."}, что и везде в проекте.
         $exceptions->render(function (ValidationException $e, Request $request) {
             return response()->json(['error' => $e->getMessage()], 422);
         });

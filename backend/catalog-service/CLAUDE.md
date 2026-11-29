@@ -10,7 +10,7 @@ app/
 │   └── Auth/              TokenPayloadDto (built from a claims DTO, not an array)
 ├── Enums/ Models/
 ├── Events/                one class per consumed event type (OrderCreatedEvent, StockReleaseRequestedEvent)
-├── Exceptions/            domain exceptions, mapped to HTTP in bootstrap/app.php
+├── Exceptions/            base classes: EntityNotFound (404), EntityConflict (409), BusinessRule (422); mapped in bootstrap/app.php
 ├── Http/
 │   ├── Controllers/Api/<Entities>/[Public/]   one invokable controller per action
 │   ├── Middleware/

@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature\Services;
 
 use App\Dto\Category\CategoryDto;
+use App\Exceptions\CategoryCycleException;
+use App\Exceptions\CategorySlugTakenException;
 use App\Models\CategoryClosure;
 use App\Models\Store;
 use App\Services\Category\CreateCategoryService;
 use App\Services\Category\UpdateCategoryService;
 use PHPUnit\Framework\Attributes\Test;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\RealDatabaseTestCase;
 
 final class CategoryServicesTest extends RealDatabaseTestCase
@@ -62,12 +63,9 @@ final class CategoryServicesTest extends RealDatabaseTestCase
     {
         $this->create->execute($this->storeId, new CategoryDto(parentId: null, name: 'Electronics', slug: 'electronics'));
 
-        try {
-            $this->create->execute($this->storeId, new CategoryDto(parentId: null, name: 'Electronics Again', slug: 'electronics'));
-            self::fail('Expected a 409 abort.');
-        } catch (HttpException $e) {
-            self::assertSame(409, $e->getStatusCode());
-        }
+        $this->expectException(CategorySlugTakenException::class);
+
+        $this->create->execute($this->storeId, new CategoryDto(parentId: null, name: 'Electronics Again', slug: 'electronics'));
     }
 
     #[Test]
@@ -93,11 +91,8 @@ final class CategoryServicesTest extends RealDatabaseTestCase
         $root = $this->create->execute($this->storeId, new CategoryDto(parentId: null, name: 'Root', slug: 'root'));
         $child = $this->create->execute($this->storeId, new CategoryDto(parentId: $root->id, name: 'Child', slug: 'child'));
 
-        try {
-            $this->update->execute($this->storeId, $root->id, new CategoryDto(parentId: $child->id, name: 'Root', slug: 'root'));
-            self::fail('Expected a 422 abort.');
-        } catch (HttpException $e) {
-            self::assertSame(422, $e->getStatusCode());
-        }
+        $this->expectException(CategoryCycleException::class);
+
+        $this->update->execute($this->storeId, $root->id, new CategoryDto(parentId: $child->id, name: 'Root', slug: 'root'));
     }
 }

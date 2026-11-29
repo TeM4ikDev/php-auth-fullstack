@@ -30,12 +30,13 @@ final class AttributeRepository implements AttributeRepositoryInterface
         return $attribute !== null ? AttributeResponseDto::fromModel($attribute) : null;
     }
 
+    public function existsCode(int $storeId, string $code): bool
+    {
+        return Attribute::query()->where('store_id', $storeId)->where('code', $code)->exists();
+    }
+
     public function create(int $storeId, AttributeDto $data): AttributeResponseDto
     {
-        if (Attribute::query()->where('store_id', $storeId)->where('code', $data->code)->exists()) {
-            abort(409, sprintf('Attribute code "%s" is already taken in this store.', $data->code));
-        }
-
         return DB::transaction(function () use ($storeId, $data): AttributeResponseDto {
             $attribute = Attribute::create([...$data->toArray(), 'store_id' => $storeId]);
 
@@ -47,12 +48,12 @@ final class AttributeRepository implements AttributeRepositoryInterface
         });
     }
 
-    public function update(int $storeId, int $id, AttributeDto $data): AttributeResponseDto
+    public function update(int $storeId, int $id, AttributeDto $data): ?AttributeResponseDto
     {
         $attribute = Attribute::query()->where('store_id', $storeId)->where('id', $id)->first();
 
         if ($attribute === null) {
-            abort(404, 'Attribute not found.');
+            return null;
         }
 
         $attribute->update(['name' => $data->name]);
@@ -64,11 +65,6 @@ final class AttributeRepository implements AttributeRepositoryInterface
     {
         $attribute = Attribute::query()->where('store_id', $storeId)->where('id', $id)->first();
 
-        if ($attribute === null) {
-            abort(404, 'Attribute not found.');
-        }
-
-        // attribute_options/category_attributes/product_attribute_values удаляются каскадом по FK.
-        return (bool) $attribute->delete();
+        return $attribute !== null && (bool) $attribute->delete();
     }
 }

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
+use App\Exceptions\CategoryCycleException;
 use App\Services\Category\ClosurePathCalculator;
 use PHPUnit\Framework\Attributes\Test;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 final class ClosurePathCalculatorTest extends TestCase
@@ -40,24 +40,18 @@ final class ClosurePathCalculatorTest extends TestCase
     #[Test]
     public function it_rejects_making_a_category_its_own_parent(): void
     {
-        try {
-            ClosurePathCalculator::assertNoCycle(categoryId: 1, newParentId: 1, descendantIds: [1]);
-            self::fail('Expected a 422 abort.');
-        } catch (HttpException $e) {
-            self::assertSame(422, $e->getStatusCode());
-        }
+        $this->expectException(CategoryCycleException::class);
+
+        ClosurePathCalculator::assertNoCycle(categoryId: 1, newParentId: 1, descendantIds: [1]);
     }
 
     #[Test]
     public function it_rejects_making_a_category_a_child_of_its_own_descendant(): void
     {
         // Узел 1 имеет потомков 1,2,3 — попытка сделать его ребёнком узла 3 создала бы цикл.
-        try {
-            ClosurePathCalculator::assertNoCycle(categoryId: 1, newParentId: 3, descendantIds: [1, 2, 3]);
-            self::fail('Expected a 422 abort.');
-        } catch (HttpException $e) {
-            self::assertSame(422, $e->getStatusCode());
-        }
+        $this->expectException(CategoryCycleException::class);
+
+        ClosurePathCalculator::assertNoCycle(categoryId: 1, newParentId: 3, descendantIds: [1, 2, 3]);
     }
 
     #[Test]
