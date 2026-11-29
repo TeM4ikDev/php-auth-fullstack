@@ -4,12 +4,21 @@ import { getErrorMessage } from "@/utils/handleError";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
-const PRODUCTS_ON_HOME = 8;
+const PRODUCTS_ON_HOME = 12;
 
-/** Категории и первые товары первого стора для главной страницы */
+interface HomeCatalog {
+    storeId: number | null;
+    categories: ICategoryNode[];
+    products: IProductSummary[];
+    total: number;
+    inStockTotal: number;
+}
+
+const EMPTY: HomeCatalog = { storeId: null, categories: [], products: [], total: 0, inStockTotal: 0 };
+
+/** Всё, что главная показывает о первом сторе: категории, первые товары и два счётчика */
 export const useHomeCatalog = () => {
-    const [categories, setCategories] = useState<ICategoryNode[]>([]);
-    const [products, setProducts] = useState<IProductSummary[]>([]);
+    const [data, setData] = useState<HomeCatalog>(EMPTY);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -17,13 +26,13 @@ export const useHomeCatalog = () => {
             const [store] = await CatalogService.getStores();
             if (!store) return;
 
-            const [tree, list] = await Promise.all([
+            const [categories, list, inStock] = await Promise.all([
                 CatalogService.getCategories(store.id),
                 CatalogService.getProducts(store.id, { perPage: PRODUCTS_ON_HOME }),
+                CatalogService.getProducts(store.id, { inStock: true, perPage: 1 }),
             ]);
 
-            setCategories(tree);
-            setProducts(list.data);
+            setData({ storeId: store.id, categories, products: list.data, total: list.total, inStockTotal: inStock.total });
         };
 
         load()
@@ -31,5 +40,5 @@ export const useHomeCatalog = () => {
             .finally(() => setIsLoading(false));
     }, []);
 
-    return { categories, products, isLoading };
+    return { ...data, isLoading };
 };
