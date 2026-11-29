@@ -1,15 +1,15 @@
 import type { AuthProvider } from "@refinedev/core";
 import { REFRESH_TOKEN_KEY, TOKEN_KEY } from "./constants";
-import { HttpError, request } from "./http";
+import { forgetCurrentUser, getCurrentUser, isSessionError, rememberCurrentUser } from "./currentUser";
+import { request } from "./http";
 import { UserRoles, type IUser } from "../types";
 
 type LoginResponse = { accessToken: string; refreshToken: string; user: IUser };
 
-const me = () => request<IUser>("users/me");
-
 const clearTokens = () => {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(REFRESH_TOKEN_KEY);
+  forgetCurrentUser();
 };
 
 export const authProvider: AuthProvider = {
@@ -20,7 +20,6 @@ export const authProvider: AuthProvider = {
         body: { email, password },
       });
 
-      // Analyst видит только историю уведомлений, Customer в панель не допускается вовсе
       if (user.role !== UserRoles.Admin && user.role !== UserRoles.Analyst) {
         return {
           success: false,
@@ -30,6 +29,7 @@ export const authProvider: AuthProvider = {
 
       localStorage.setItem(TOKEN_KEY, accessToken);
       localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+      rememberCurrentUser(user);
 
       return { success: true, redirectTo: "/" };
     } catch (error) {
@@ -46,11 +46,7 @@ export const authProvider: AuthProvider = {
   logout: async () => {
     const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
 
-    try {
-      await request("auth/logout", { method: "POST", body: { refreshToken } });
-    } catch {
-      // Токен уже мог истечь — это не должно мешать локальному разлогину
-    }
+    await request("auth/logout", { method: "POST", body: { refreshToken } }).catch(() => undefined);
 
     clearTokens();
 
@@ -63,7 +59,7 @@ export const authProvider: AuthProvider = {
     }
 
     try {
-      const user = await me();
+      const user = await getCurrentUser();
 
       if (user.role !== UserRoles.Admin && user.role !== UserRoles.Analyst) {
         clearTokens();
@@ -72,8 +68,11 @@ export const authProvider: AuthProvider = {
       }
 
       return { authenticated: true };
-    } catch {
-      // Истёкший токен или бан: оба случая означают, что сессии больше нет
+    } catch (error) {
+      if (!isSessionError(error)) {
+        return { authenticated: true };
+      }
+
       clearTokens();
 
       return { authenticated: false, redirectTo: "/login" };
@@ -82,7 +81,7 @@ export const authProvider: AuthProvider = {
 
   getPermissions: async () => {
     try {
-      return (await me()).role;
+      return (await getCurrentUser()).role;
     } catch {
       return null;
     }
@@ -90,7 +89,7 @@ export const authProvider: AuthProvider = {
 
   getIdentity: async () => {
     try {
-      const user = await me();
+      const user = await getCurrentUser();
 
       return { id: user.id, name: user.name, email: user.email };
     } catch {
@@ -99,7 +98,7 @@ export const authProvider: AuthProvider = {
   },
 
   onError: async (error) => {
-    if (error instanceof HttpError && (error.statusCode === 401 || error.statusCode === 403)) {
+    if (isSessionError(error)) {
       clearTokens();
 
       return { logout: true, redirectTo: "/login", error };
