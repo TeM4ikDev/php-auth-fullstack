@@ -47,6 +47,22 @@ final class ProductImagesListTest extends RealDatabaseTestCase
     }
 
     #[Test]
+    public function a_new_image_goes_after_the_last_one_even_when_an_earlier_one_was_deleted(): void
+    {
+        $productId = $this->createProduct($this->storeId);
+        $first = $this->upload($productId);
+        $this->upload($productId);
+
+        $this->deleteJson($this->url($productId, "/{$first}"))->assertStatus(204);
+        $this->upload($productId);
+
+        $this->getJson($this->url($productId))
+            ->assertOk()
+            ->assertJsonPath('data.0.position', 1)
+            ->assertJsonPath('data.1.position', 2);
+    }
+
+    #[Test]
     public function images_of_a_missing_or_foreign_product_are_not_visible(): void
     {
         $foreign = $this->createProduct($this->createStore());

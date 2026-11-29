@@ -4,33 +4,29 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Services\Auth\GrantSuperadminService;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 
 final class GrantSuperadminCommand extends Command
 {
-    protected $signature = 'catalog:grant-superadmin {userId : sub из JWT auth-service}';
+    protected $signature = 'catalog:grant-superadmin {userId : The sub claim of the auth-service JWT}';
 
-    protected $description = 'Выдать userId роль SUPERADMIN (доступ ко всем сторам catalog-service)';
+    protected $description = 'Grant the SUPERADMIN role to a user (access to every catalog store)';
+
+    public function __construct(private readonly GrantSuperadminService $service)
+    {
+        parent::__construct();
+    }
 
     public function handle(): int
     {
         $userId = (int) $this->argument('userId');
 
-        $exists = DB::table('store_users')->where('user_id', $userId)->whereNull('store_id')->exists();
-
-        if ($exists) {
+        if (! $this->service->execute($userId)) {
             $this->info("User {$userId} is already a superadmin.");
 
             return self::SUCCESS;
         }
-
-        DB::table('store_users')->insert([
-            'user_id' => $userId,
-            'store_id' => null,
-            'role' => 'SUPERADMIN',
-            'created_at' => now(),
-        ]);
 
         $this->info("User {$userId} granted SUPERADMIN.");
 

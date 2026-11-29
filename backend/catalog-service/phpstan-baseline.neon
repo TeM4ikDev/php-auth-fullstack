@@ -66,12 +66,6 @@ parameters:
 			path: app/Http/Controllers/Api/Products/UploadProductImageController.php
 
 		-
-			message: '#^Casting to int something that''s already int\<0, max\>\.$#'
-			identifier: cast.useless
-			count: 1
-			path: app/Http/Middleware/RequireCatalogAdmin.php
-
-		-
 			message: '#^Casting to string something that''s already string\.$#'
 			identifier: cast.useless
 			count: 1

@@ -11,16 +11,24 @@ use App\Messaging\RabbitMqConfig;
 use App\Messaging\RetryConfig;
 use App\Repositories\Eloquent\AttributeRepository;
 use App\Repositories\Eloquent\CategoryRepository;
+use App\Repositories\Eloquent\OutboxRepository;
+use App\Repositories\Eloquent\ProcessedEventRepository;
 use App\Repositories\Eloquent\ProductFacetRepository;
+use App\Repositories\Eloquent\ProductImageRepository;
 use App\Repositories\Eloquent\ProductRepository;
 use App\Repositories\Eloquent\StockRepository;
 use App\Repositories\Eloquent\StoreRepository;
+use App\Repositories\Eloquent\StoreUserRepository;
 use App\Repositories\Interfaces\AttributeRepositoryInterface;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
+use App\Repositories\Interfaces\OutboxRepositoryInterface;
+use App\Repositories\Interfaces\ProcessedEventRepositoryInterface;
 use App\Repositories\Interfaces\ProductFacetRepositoryInterface;
+use App\Repositories\Interfaces\ProductImageRepositoryInterface;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
 use App\Repositories\Interfaces\StockRepositoryInterface;
 use App\Repositories\Interfaces\StoreRepositoryInterface;
+use App\Repositories\Interfaces\StoreUserRepositoryInterface;
 use App\Repositories\Interfaces\TokenBlacklistRepositoryInterface;
 use App\Repositories\Redis\TokenBlacklistRepository;
 use Illuminate\Support\ServiceProvider;
@@ -43,6 +51,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ProductRepositoryInterface::class, ProductRepository::class);
         $this->app->bind(ProductFacetRepositoryInterface::class, ProductFacetRepository::class);
         $this->app->bind(StockRepositoryInterface::class, StockRepository::class);
+        $this->app->bind(OutboxRepositoryInterface::class, OutboxRepository::class);
+        $this->app->bind(ProcessedEventRepositoryInterface::class, ProcessedEventRepository::class);
+        $this->app->bind(ProductImageRepositoryInterface::class, ProductImageRepository::class);
+        $this->app->bind(StoreUserRepositoryInterface::class, StoreUserRepository::class);
 
         $this->app->singleton(
             RabbitMqConfig::class,

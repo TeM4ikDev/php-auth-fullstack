@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace App\Services\Product;
 
 use App\Exceptions\ProductNotFoundException;
+use App\Repositories\Interfaces\ProductImageRepositoryInterface;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
 
 final class ListProductImagesService
 {
-    public function __construct(private readonly ProductRepositoryInterface $products) {}
+    public function __construct(
+        private readonly ProductRepositoryInterface $products,
+        private readonly ProductImageRepositoryInterface $images,
+    ) {}
 
     public function execute(int $storeId, int $productId): array
     {
@@ -17,6 +21,6 @@ final class ListProductImagesService
             throw new ProductNotFoundException;
         }
 
-        return $this->products->getImages($productId);
+        return $this->images->getByProductId($productId);
     }
 }

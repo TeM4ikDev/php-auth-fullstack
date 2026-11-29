@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Messaging;
 
-use App\Console\Commands\OutboxRelayCommand;
+use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Messaging\AmqpEventPublisher;
 use App\Messaging\EventPublisherInterface;
 use App\Messaging\RabbitMqConfig;
 use App\Messaging\RabbitMqConnectionFactory;
 use App\Models\OutboxEvent;
+use App\Repositories\Interfaces\OutboxRepositoryInterface;
+use App\Services\Messaging\RelayOutboxService;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
-use ReflectionMethod;
 
 final class OutboxRelayResilienceTest extends MessagingTestCase
 {
@@ -44,7 +45,7 @@ final class OutboxRelayResilienceTest extends MessagingTestCase
         );
         $brokenPublisher = new AmqpEventPublisher(new RabbitMqConnectionFactory($unreachableConfig), $unreachableConfig);
 
-        $this->relayOutbox($brokenPublisher);
+        self::assertSame(0, $this->relayOutbox($brokenPublisher), 'A failed batch must report no progress so the command sleeps.');
 
         $row->refresh();
         self::assertNull($row->published_at, 'Row must stay unpublished while the broker is unreachable.');
@@ -62,11 +63,14 @@ final class OutboxRelayResilienceTest extends MessagingTestCase
         self::assertSame($eventId, json_decode($message->getBody(), true)['eventId']);
     }
 
-    private function relayOutbox(EventPublisherInterface $publisher): void
+    private function relayOutbox(EventPublisherInterface $publisher): int
     {
-        $command = new OutboxRelayCommand($publisher);
-        $relay = new ReflectionMethod($command, 'relayBatch');
-        $relay->setAccessible(true);
-        $relay->invoke($command);
+        $relay = new RelayOutboxService(
+            $this->app->make(OutboxRepositoryInterface::class),
+            $publisher,
+            $this->app->make(TransactionManagerInterface::class),
+        );
+
+        return $relay->execute();
     }
 }

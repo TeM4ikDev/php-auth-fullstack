@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Messaging;
 
+use App\Dto\Outbox\OutboxMessageResponseDto;
 use App\Messaging\EventEnvelope;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -11,14 +12,9 @@ use PHPUnit\Framework\TestCase;
 final class EventEnvelopeTest extends TestCase
 {
     #[Test]
-    public function it_builds_an_envelope_from_an_outbox_row(): void
+    public function it_builds_an_envelope_from_an_outbox_message(): void
     {
-        $envelope = EventEnvelope::fromOutboxRow([
-            'event_id' => 'abc-123',
-            'routing_key' => 'stock.changed',
-            'occurred_at' => '2026-01-01 00:00:00',
-            'payload' => '{"productId":1,"storeId":2}',
-        ]);
+        $envelope = EventEnvelope::fromOutboxMessage(new OutboxMessageResponseDto(1, 'abc-123', 'stock.changed', '2026-01-01 00:00:00', ['productId' => 1, 'storeId' => 2]));
 
         self::assertSame('abc-123', $envelope->eventId);
         self::assertSame('stock.changed', $envelope->type);
@@ -48,12 +44,7 @@ final class EventEnvelopeTest extends TestCase
     #[Test]
     public function round_tripping_through_to_array_and_back_preserves_data(): void
     {
-        $original = EventEnvelope::fromOutboxRow([
-            'event_id' => 'id-1',
-            'routing_key' => 'product.created',
-            'occurred_at' => '2026-01-01 00:00:00',
-            'payload' => '{"id":5}',
-        ]);
+        $original = EventEnvelope::fromOutboxMessage(new OutboxMessageResponseDto(1, 'id-1', 'product.created', '2026-01-01 00:00:00', ['id' => 5]));
 
         $rebuilt = EventEnvelope::fromWireBody((string) json_encode($original->toArray()));
 

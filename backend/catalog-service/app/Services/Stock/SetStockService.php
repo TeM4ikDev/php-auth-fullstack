@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services\Stock;
 
+use App\Dto\Outbox\OutboxEventDto;
 use App\Dto\Stock\StockResponseDto;
 use App\Exceptions\ProductNotFoundException;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
-use App\Models\OutboxEvent;
+use App\Repositories\Interfaces\OutboxRepositoryInterface;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
 use App\Repositories\Interfaces\StockRepositoryInterface;
 use Illuminate\Support\Facades\Cache;
@@ -18,6 +19,7 @@ final class SetStockService
         private readonly StockRepositoryInterface $stock,
         private readonly ProductRepositoryInterface $products,
         private readonly TransactionManagerInterface $transactionManager,
+        private readonly OutboxRepositoryInterface $outbox,
     ) {
     }
 
@@ -30,13 +32,7 @@ final class SetStockService
         $stock = $this->transactionManager->transaction(function () use ($storeId, $productId, $quantity): StockResponseDto {
             $stock = $this->stock->setQuantity($storeId, $productId, $quantity);
 
-            OutboxEvent::record('stock.changed', [
-                'productId' => $stock->productId,
-                'storeId' => $stock->storeId,
-                'quantity' => $stock->quantity,
-                'reserved' => $stock->reserved,
-                'available' => $stock->available(),
-            ]);
+            $this->outbox->record(OutboxEventDto::stockChanged($stock));
 
             return $stock;
         });

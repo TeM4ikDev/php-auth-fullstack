@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services\Stock;
 
+use App\Dto\Outbox\OutboxEventDto;
+use App\Dto\Stock\StockResponseDto;
+use App\Enums\EventType;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
-use App\Models\OutboxEvent;
+use App\Repositories\Interfaces\OutboxRepositoryInterface;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
 use App\Repositories\Interfaces\StockRepositoryInterface;
 use DateTimeImmutable;
@@ -19,6 +22,7 @@ final class ReserveStockService
         private readonly StockRepositoryInterface $stock,
         private readonly ProductRepositoryInterface $products,
         private readonly TransactionManagerInterface $transactionManager,
+        private readonly OutboxRepositoryInterface $outbox,
     ) {
     }
 
@@ -58,7 +62,7 @@ final class ReserveStockService
             $shortages = StockMath::findShortages($availableByProductId, $requestedByProductId);
 
             if ($shortages !== []) {
-                OutboxEvent::record('stock.reservation_failed', [
+                $this->outbox->record(new OutboxEventDto(EventType::StockReservationFailed, [
                     'orderId' => $orderId,
                     'storeId' => $storeId,
                     'reason' => 'insufficient_stock',
@@ -67,7 +71,7 @@ final class ReserveStockService
                         array_keys($shortages),
                         array_values($shortages),
                     ),
-                ]);
+                ]));
 
                 return;
             }
@@ -94,23 +98,22 @@ final class ReserveStockService
                     'updated_at' => $now,
                 ];
 
-                OutboxEvent::record('stock.changed', [
-                    'productId' => $productId,
-                    'storeId' => $storeId,
-                    'quantity' => $stockRow->quantity,
-                    'reserved' => $stockRow->reserved + $quantity,
-                    'available' => StockMath::available($stockRow->quantity, $stockRow->reserved + $quantity),
-                ]);
+                $this->outbox->record(OutboxEventDto::stockChanged(new StockResponseDto(
+                    $productId,
+                    $storeId,
+                    $stockRow->quantity,
+                    $stockRow->reserved + $quantity,
+                )));
             }
 
             $this->stock->createReservations($reservationRows);
 
-            OutboxEvent::record('stock.reserved', [
+            $this->outbox->record(new OutboxEventDto(EventType::StockReserved, [
                 'orderId' => $orderId,
                 'storeId' => $storeId,
                 'items' => $items,
                 'expiresAt' => $expiresAt,
-            ]);
+            ]));
         });
     }
 }

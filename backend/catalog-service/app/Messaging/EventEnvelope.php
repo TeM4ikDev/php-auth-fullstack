@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Messaging;
 
+use App\Dto\Outbox\OutboxMessageResponseDto;
+
 final class EventEnvelope
 {
     public function __construct(
@@ -15,14 +17,14 @@ final class EventEnvelope
     ) {
     }
 
-    public static function fromOutboxRow(array $row): self
+    public static function fromOutboxMessage(OutboxMessageResponseDto $message): self
     {
         return new self(
-            (string) $row['event_id'],
-            (string) $row['routing_key'],
-            (string) $row['occurred_at'],
+            $message->eventId,
+            $message->routingKey,
+            $message->occurredAt,
             1,
-            (array) json_decode((string) $row['payload'], true, flags: JSON_THROW_ON_ERROR),
+            $message->payload,
         );
     }
 

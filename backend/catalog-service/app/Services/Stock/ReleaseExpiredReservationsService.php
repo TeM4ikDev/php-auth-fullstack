@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services\Stock;
 
+use App\Dto\Outbox\OutboxEventDto;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
-use App\Models\OutboxEvent;
+use App\Repositories\Interfaces\OutboxRepositoryInterface;
 use App\Repositories\Interfaces\StockRepositoryInterface;
 
 final class ReleaseExpiredReservationsService
@@ -13,6 +14,7 @@ final class ReleaseExpiredReservationsService
     public function __construct(
         private readonly StockRepositoryInterface $stock,
         private readonly TransactionManagerInterface $transactionManager,
+        private readonly OutboxRepositoryInterface $outbox,
     ) {
     }
 
@@ -39,12 +41,6 @@ final class ReleaseExpiredReservationsService
 
         $this->stock->markReservationStatus($reservation['id'], 'expired');
 
-        OutboxEvent::record('stock.changed', [
-            'productId' => $reservation['product_id'],
-            'storeId' => $reservation['store_id'],
-            'quantity' => $stock->quantity,
-            'reserved' => $stock->reserved,
-            'available' => $stock->available(),
-        ]);
+        $this->outbox->record(OutboxEventDto::stockChanged($stock));
     }
 }

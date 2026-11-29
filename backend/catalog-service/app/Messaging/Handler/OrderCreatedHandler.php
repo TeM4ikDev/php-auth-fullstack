@@ -4,20 +4,23 @@ declare(strict_types=1);
 
 namespace App\Messaging\Handler;
 
-use App\Models\ProcessedEvent;
+use App\Enums\EventType;
+use App\Infrastructure\Interfaces\TransactionManagerInterface;
+use App\Repositories\Interfaces\ProcessedEventRepositoryInterface;
 use App\Services\Stock\ReserveStockService;
-use Illuminate\Support\Facades\DB;
 
 final class OrderCreatedHandler
 {
-    public function __construct(private readonly ReserveStockService $reserveStock)
-    {
-    }
+    public function __construct(
+        private readonly ReserveStockService $reserveStock,
+        private readonly ProcessedEventRepositoryInterface $processedEvents,
+        private readonly TransactionManagerInterface $transactionManager,
+    ) {}
 
     public function handle(string $eventId, array $payload): void
     {
-        DB::transaction(function () use ($eventId, $payload): void {
-            if (!ProcessedEvent::markProcessedIfNew($eventId, 'order.created')) {
+        $this->transactionManager->transaction(function () use ($eventId, $payload): void {
+            if (!$this->processedEvents->markProcessedIfNew($eventId, EventType::OrderCreated)) {
                 return;
             }
 

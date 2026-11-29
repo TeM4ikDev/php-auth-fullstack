@@ -13,7 +13,7 @@ use App\Models\OutboxEvent;
 use App\Models\Product;
 use App\Models\Stock;
 use App\Models\Store;
-use App\Console\Commands\OutboxRelayCommand;
+use App\Services\Messaging\RelayOutboxService;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -141,9 +141,6 @@ final class OrderSagaTest extends MessagingTestCase
 
     private function relayOutbox(): void
     {
-        $command = $this->app->make(OutboxRelayCommand::class);
-        $relay = new \ReflectionMethod($command, 'relayBatch');
-        $relay->setAccessible(true);
-        $relay->invoke($command);
+        $this->app->make(RelayOutboxService::class)->execute();
     }
 }
