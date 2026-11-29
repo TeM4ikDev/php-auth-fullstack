@@ -18,7 +18,7 @@ docker compose up -d --build
 docker compose exec php php /var/www/migrate.php
 docker compose exec php php /var/www/seed.php   # первый администратор из ADMIN_EMAIL/ADMIN_PASSWORD
 docker compose exec catalog php /var/www/artisan migrate
-docker compose exec catalog php /var/www/artisan db:seed   # demo-каталог (фото качаются с cdn.dummyjson.com, нужен интернет), повторный запуск безопасен
+docker compose exec catalog php /var/www/artisan db:seed   # demo-каталог на 1164 товара; фото с cdn.dummyjson.com (нужен интернет), первый запуск несколько минут, повторный безопасен
 ```
 
 Сайт: `http://localhost:8081`. Админка: `http://localhost:8082`.
@@ -70,7 +70,7 @@ docker compose up -d --build
 docker compose exec php php /var/www/migrate.php
 docker compose exec php php /var/www/seed.php
 docker compose exec catalog php /var/www/artisan migrate
-docker compose exec catalog php /var/www/artisan db:seed   # demo-каталог (фото качаются с cdn.dummyjson.com, нужен интернет), повторный запуск безопасен
+docker compose exec catalog php /var/www/artisan db:seed   # demo-каталог на 1164 товара; фото с cdn.dummyjson.com (нужен интернет), первый запуск несколько минут, повторный безопасен
 ```
 
 PowerShell (Windows):
@@ -82,7 +82,7 @@ docker compose up -d --build
 docker compose exec php php /var/www/migrate.php
 docker compose exec php php /var/www/seed.php
 docker compose exec catalog php /var/www/artisan migrate
-docker compose exec catalog php /var/www/artisan db:seed   # demo-каталог (фото качаются с cdn.dummyjson.com, нужен интернет), повторный запуск безопасен
+docker compose exec catalog php /var/www/artisan db:seed   # demo-каталог на 1164 товара; фото с cdn.dummyjson.com (нужен интернет), первый запуск несколько минут, повторный безопасен
 ```
 
 Если нужно сбросить только Postgres (например, перед интеграционными тестами с чистого листа) —

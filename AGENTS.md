@@ -119,7 +119,7 @@ docker compose up -d --build
 docker compose exec php php /var/www/migrate.php        # auth-service migrations
 docker compose exec php php /var/www/seed.php           # first admin from ADMIN_EMAIL/ADMIN_PASSWORD
 docker compose exec catalog php /var/www/artisan migrate         # catalog-service migrations
-docker compose exec catalog php /var/www/artisan db:seed         # demo catalog; downloads photos from cdn.dummyjson.com; safe to rerun
+docker compose exec catalog php /var/www/artisan db:seed         # 1164 demo products; photos from cdn.dummyjson.com; first run takes minutes; safe to rerun
 docker compose restart <service>                        # workers/relays read code only at start
 ```
 

@@ -9,6 +9,7 @@ use App\Services\Product\UploadProductImageService;
 use Database\Seeders\Demo\DemoProduct;
 use Database\Seeders\Demo\DemoProductSource;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Http;
 
@@ -24,6 +25,10 @@ final class DemoProductImageSeeder extends Seeder
 
     private const RETRY_DELAY_MS = 500;
 
+    private const CHUNK_SIZE = 100;
+
+    private array $downloads = [];
+
     public function run(UploadProductImageService $upload, DemoProductSource $source): void
     {
         $demoProducts = $source->products()->keyBy('sku');
@@ -31,12 +36,19 @@ final class DemoProductImageSeeder extends Seeder
         $products = Product::query()
             ->whereHas('store', static fn (Builder $store) => $store->where('slug', DemoCatalogSeeder::STORE_SLUG))
             ->whereIn('sku', $demoProducts->keys())
-            ->with('images')
-            ->get();
+            ->with('images');
 
-        foreach ($products as $product) {
-            $this->uploadMissing($product, $demoProducts->get($product->sku), $upload);
-        }
+        $progress = $this->command?->getOutput();
+        $progress?->progressStart($products->count());
+
+        $products->chunkById(self::CHUNK_SIZE, function (Collection $chunk) use ($demoProducts, $upload, $progress): void {
+            foreach ($chunk as $product) {
+                $this->uploadMissing($product, $demoProducts->get($product->sku), $upload);
+                $progress?->progressAdvance();
+            }
+        });
+
+        $progress?->progressFinish();
     }
 
     private function uploadMissing(Product $product, DemoProduct $demo, UploadProductImageService $upload): void
@@ -50,13 +62,9 @@ final class DemoProductImageSeeder extends Seeder
                 continue;
             }
 
-            $response = Http::timeout(self::TIMEOUT_SECONDS)
-                ->retry(self::ATTEMPTS, self::RETRY_DELAY_MS, throw: false)
-                ->get($url);
+            $contents = $this->download($url);
 
-            if (! $response->successful() || $response->header('Content-Type') !== self::MIME) {
-                $this->command?->warn("Skipped {$url}: HTTP {$response->status()}");
-
+            if ($contents === null) {
                 continue;
             }
 
@@ -66,8 +74,28 @@ final class DemoProductImageSeeder extends Seeder
                 $fileName,
                 self::EXTENSION,
                 self::MIME,
-                $response->body(),
+                $contents,
             );
         }
+    }
+
+    // Variants of one product share their photos, so each URL is fetched once per run.
+    private function download(string $url): ?string
+    {
+        if (array_key_exists($url, $this->downloads)) {
+            return $this->downloads[$url];
+        }
+
+        $response = Http::timeout(self::TIMEOUT_SECONDS)
+            ->retry(self::ATTEMPTS, self::RETRY_DELAY_MS, throw: false)
+            ->get($url);
+
+        if (! $response->successful() || $response->header('Content-Type') !== self::MIME) {
+            $this->command?->warn("Skipped {$url}: HTTP {$response->status()}");
+
+            return $this->downloads[$url] = null;
+        }
+
+        return $this->downloads[$url] = $response->body();
     }
 }

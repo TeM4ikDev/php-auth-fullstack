@@ -14,6 +14,8 @@ use Database\Factories\ProductFactory;
 use Database\Factories\StoreFactory;
 use Database\Seeders\Demo\DemoProduct;
 use Database\Seeders\Demo\DemoProductSource;
+use Database\Seeders\Demo\DemoVariants;
+use Database\Seeders\Demo\DemoVariantSet;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -45,6 +47,28 @@ final class DemoCatalogSeeder extends Seeder
             'womens-shoes' => 'Shoes',
             'womens-bags' => 'Bags',
             'womens-watches' => 'Watches',
+            'womens-jewellery' => 'Jewellery',
+        ]],
+        'beauty-care' => ['name' => 'Beauty', 'children' => [
+            'beauty' => 'Makeup',
+            'skin-care' => 'Skin care',
+            'fragrances' => 'Fragrances',
+        ]],
+        'home-living' => ['name' => 'Home', 'children' => [
+            'furniture' => 'Furniture',
+            'home-decoration' => 'Decoration',
+            'kitchen-accessories' => 'Kitchen',
+        ]],
+        'food' => ['name' => 'Food', 'children' => [
+            'groceries' => 'Groceries',
+        ]],
+        'sports' => ['name' => 'Sports', 'children' => [
+            'sports-accessories' => 'Equipment',
+            'sunglasses' => 'Sunglasses',
+        ]],
+        'vehicles' => ['name' => 'Vehicles', 'children' => [
+            'vehicle' => 'Cars',
+            'motorcycle' => 'Motorcycles',
         ]],
     ];
 
@@ -58,13 +82,13 @@ final class DemoCatalogSeeder extends Seeder
         'returns' => ['name' => 'Returns', 'type' => self::TYPE_STRING],
     ];
 
-    public function run(CreateCategoryService $createCategory, DemoProductSource $source): void
+    public function run(CreateCategoryService $createCategory, DemoProductSource $source, DemoVariants $variants): void
     {
-        DB::transaction(function () use ($createCategory, $source): void {
+        DB::transaction(function () use ($createCategory, $source, $variants): void {
             $store = $this->resolveStore();
             $categories = $this->resolveCategories($store, $createCategory);
-            $attributes = $this->resolveAttributes($store);
-            $this->linkAttributes($categories, $attributes);
+            $attributes = $this->resolveAttributes($store, $variants);
+            $this->linkAttributes($categories, $attributes, $variants);
             $this->createMissingProducts($categories, $attributes, $source->products());
         });
     }
@@ -100,17 +124,23 @@ final class DemoCatalogSeeder extends Seeder
             ?? Category::query()->findOrFail($createCategory->execute($store->id, $dto)->id);
     }
 
-    private function resolveAttributes(Store $store): Collection
+    private function resolveAttributes(Store $store, DemoVariants $variants): Collection
     {
-        return collect(self::ATTRIBUTES)->map(
+        $variantAttributes = $variants->sets()->mapWithKeys(
+            static fn (DemoVariantSet $set) => [$set->code => ['name' => $set->name, 'type' => self::TYPE_STRING]],
+        );
+
+        return collect(self::ATTRIBUTES)->merge($variantAttributes)->map(
             static fn (array $definition, string $code) => $store->attributes()->firstOrCreate(['code' => $code], $definition),
         );
     }
 
-    private function linkAttributes(Collection $categories, Collection $attributes): void
+    private function linkAttributes(Collection $categories, Collection $attributes, DemoVariants $variants): void
     {
-        foreach ($categories as $category) {
-            foreach ($attributes->values() as $position => $attribute) {
+        foreach ($categories as $slug => $category) {
+            $codes = [...array_keys(self::ATTRIBUTES), $variants->setFor($slug)->code];
+
+            foreach ($attributes->only($codes)->values() as $position => $attribute) {
                 CategoryAttribute::query()->firstOrCreate(
                     ['category_id' => $category->id, 'attribute_id' => $attribute->id],
                     ['is_required' => false, 'position' => $position],
