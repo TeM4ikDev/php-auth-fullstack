@@ -1,7 +1,7 @@
-import {GoogleLogin} from '@react-oauth/google';
+import {GoogleLogin, type CredentialResponse} from '@react-oauth/google';
 
 interface Props {
-    authHandler: (userData: any) => void
+    authHandler: (userData: CredentialResponse) => void
 }
 
 export const RegistrationGoogleButton = ({authHandler}: Props) => {
