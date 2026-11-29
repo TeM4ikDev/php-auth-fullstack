@@ -5,21 +5,30 @@
 
 ## catalog-service
 
-1. PHPStan baseline: 58 записей, нужны только 15, остальные относятся к уже переписанному коду.
-2. Pint по старым файлам: переписывает много файлов, запускать отдельным коммитом.
+1. `stock.release_requested` может обогнать `order.created` (тот ушёл на повтор): заказ всё равно зарезервирует товар до истечения срока.
+2. `CATALOG_RESERVATION_TTL_MINUTES` передаётся в контейнер, но в `ReserveStockService` стоит константа 30.
+3. Категорию с одними мягко удалёнными товарами нельзя удалить: админ не видит товаров и получает `409`.
+4. Ошибки consumer печатаются только в консоль и без `eventId`; ошибки relay пишутся лишь в `outbox_events.last_error`.
+5. У диска `media` (S3) не задан таймаут.
+6. `DeleteProductImageService` удаляет файл раньше записи в базе.
+7. Просроченные резервы берутся без лимита в одной транзакции; неисправимые заказы трижды повторяются перед DLQ.
+8. Один DTO на создание и изменение, почти все поля nullable, статусы и типы строками.
+9. Чёрный список токенов читается из Redis, куда пишет auth-service: неявный контракт между сервисами.
+10. deptrac из фасадов контролирует только `DB`.
+11. PHPStan: уровень 6, на уровне 8 около 17 ошибок; в baseline 58 записей, нужны только 15.
+12. Pint по старым файлам: переписывает много файлов, запускать отдельным коммитом.
 
 ## auth-service
 
-1. Доменные исключения не должны наследовать `HttpException` (8 классов); статусы назначает `ExceptionHandler`.
-2. `composer audit`: 1 advisory, `phpseclib/phpseclib` (транзитивная, prod). Только в dev — ни одной.
-3. Сервисы и `UserRepositoryInterface` принимают `Request\*` объекты — передавать DTO.
-4. Разгрести проверки: PHPStan 9 (в baseline), deptrac 26, PHP CS Fixer 10 файлов.
+1. Relay публикует в RabbitMQ без publisher confirms: событие можно пометить отправленным и потерять.
+2. PHP CS Fixer: 17 файлов (`composer cs`, переписывает файлы).
+3. Сверх прежнего списка: `TokenPayloadDto::fromClaims(array)` принимает массив, `RefreshTokenRepositoryInterface::store()` — 4 параметра.
 
 ## notification-service
 
-1. `EventHandlerInterface::handle()`: 4 параметра и payload массивом → DTO.
-2. `composer audit`: 1 advisory, `phpseclib/phpseclib` (транзитивная, prod). Только в dev — ни одной.
-3. Разгрести проверки: PHPStan 5 (в baseline), deptrac 5, PHP CS Fixer 10 файлов.
+1. Повторы и DLQ публикуются без publisher confirms: сообщение можно подтвердить и потерять.
+2. PHP CS Fixer: 24 файла (`composer cs`, переписывает файлы).
+3. Сверх прежнего списка: `TokenPayloadDto::fromClaims(array)` и фильтры `NotificationQueryService::list()` передаются массивами.
 
 ## client
 
