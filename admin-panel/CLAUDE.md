@@ -35,4 +35,4 @@ src/
   - `/api/notifications` → notification-service (8083);
   - `/api/catalog` and `/media` → catalog-service (8084);
   - `/api` → auth nginx (8081).
-- `npm run build` (`tsc && refine build`) must pass. There is no lint script yet.
+- `npm run lint` and `npm run build` (`tsc && refine build`) must pass.

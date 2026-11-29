@@ -135,5 +135,16 @@ docker run --rm -v "${PWD}:/app" -w /app --network php-auth-fullstack_network2 -
 # catalog-service: see backend/catalog-service/CLAUDE.md
 ```
 
-Frontend: `npm run dev` / `npm run build` in `client/` and `admin-panel/`; `npm run lint` in `client/`.
+Static checks, per PHP service, from the service directory in its image (as above; slow on Windows, minutes):
+
+```bash
+docker run --rm -v "${PWD}:/app" -w /app <service image> composer stan      # PHPStan level 6 + baseline
+docker run --rm -v "${PWD}:/app" -w /app <service image> composer cs:check  # PHP CS Fixer, dry run
+docker run --rm -v "${PWD}:/app" -w /app <service image> composer deptrac   # layer rules
+```
+
+New code must pass `stan` without adding to `phpstan-baseline.neon`. `cs` and `lint` rewrite files; run them
+only when asked.
+
+Frontend: `npm run dev` / `npm run build` in `client/` and `admin-panel/`; `npm run lint` in both (`no-explicit-any` is an error).
 Whole dev stack: `npm run work` in the root.

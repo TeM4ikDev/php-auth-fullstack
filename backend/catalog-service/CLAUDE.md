@@ -48,6 +48,17 @@ app/
 - No static helper classes (`StockMath`, `ClosurePathCalculator`, `AttributeValueValidator`).
   Use focused injected classes, one validator per rule.
 
+## Checks
+
+`composer stan | cs:check | lint:check | deptrac` in the same image as the tests:
+
+```powershell
+docker run --rm -v "${PWD}:/app" -w /app php-auth-fullstack-catalog composer stan
+```
+
+`lint:check` is Pint (`preset: laravel`), `cs:check` is PHP CS Fixer with the reference repo's rules. The two
+undo each other (`!$x` / `! $x`, `new Foo()` / `new Foo`, empty bodies), so don't run both fixers over the same code.
+
 ## Tests
 
 Run from `backend/catalog-service` in PowerShell, using the `php-auth-fullstack-catalog` image with the local `vendor/`.

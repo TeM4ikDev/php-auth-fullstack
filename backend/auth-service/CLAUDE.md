@@ -23,7 +23,8 @@ No framework. The service owns its HTTP stack. Namespace `App\` → `src/`.
 
 - `src/Request/`: per-endpoint input objects, `fromArray(array $data): self`. They validate and throw
   `Request\Exception\ValidationException` with field `errors`.
-- `src/Controller/`: thin. Request object → service → `Resource` → `ResponseFactory`.
+- `src/Controller/`: thin. Request object → DTO → service → `Resource` → `ResponseFactory`.
+  Target: services and repositories take DTOs. Today some take `Request\*` objects; don't add more.
 - `src/Service/`: business logic. `src/Repository/`: `*RepositoryInterface` + `Pdo*` / `Redis*` implementations.
 - `src/Dto/`: data between layers. `src/Resource/`: DTO → response array (never exposes `passwordHash`).
 - `src/Config/`: one value object per concern (`JwtConfig`, `DatabaseConfig`, ...) + `EnvLoader` / `Config`.
