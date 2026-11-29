@@ -17,7 +17,6 @@
     "require-dev": {
         "deptrac/deptrac": "^4.7",
         "fakerphp/faker": "^1.23",
-        "friendsofphp/php-cs-fixer": "^3.95",
         "larastan/larastan": "^3.15",
         "laravel/pint": "^1.24",
         "mockery/mockery": "^1.6",
@@ -59,14 +58,6 @@
         ],
         "lint": "pint --parallel",
         "lint:check": "pint --parallel --test",
-        "cs": [
-            "Composer\\Config::disableProcessTimeout",
-            "php-cs-fixer fix --diff"
-        ],
-        "cs:check": [
-            "Composer\\Config::disableProcessTimeout",
-            "php-cs-fixer fix --diff --dry-run"
-        ],
         "stan": [
             "Composer\\Config::disableProcessTimeout",
             "phpstan analyse --memory-limit=-1"

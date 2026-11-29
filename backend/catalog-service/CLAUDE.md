@@ -50,14 +50,13 @@ app/
 
 ## Checks
 
-`composer stan | cs:check | lint:check | deptrac` in the same image as the tests:
+`composer stan | lint:check | deptrac` in the same image as the tests:
 
 ```powershell
 docker run --rm -v "${PWD}:/app" -w /app php-auth-fullstack-catalog composer stan
 ```
 
-`lint:check` is Pint (`preset: laravel`), `cs:check` is PHP CS Fixer with the reference repo's rules. The two
-undo each other (`!$x` / `! $x`, `new Foo()` / `new Foo`, empty bodies), so don't run both fixers over the same code.
+Formatting is Pint only (`preset: laravel`). Don't add PHP CS Fixer here: the two undo each other's changes.
 
 ## Tests
 

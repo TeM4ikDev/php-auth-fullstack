@@ -23,4 +23,5 @@ return (new Config())
         'declare_strict_types' => true,
         'final_class' => true,
         'no_unused_imports' => true,
+        'single_line_empty_body' => false,
     ]);

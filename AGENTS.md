@@ -22,7 +22,8 @@ Frontend code may be written by agents.
   Static named constructors on DTOs and value objects (`fromModel`, `fromArray`) are fine.
 - No global state: config, connections and clients come from the container.
 - All text in code is English: identifiers, messages, exception texts, command descriptions, comments.
-- Comments explain *why*, never *what*. Delete comments that restate the code.
+- No comments in PHP by default, docblocks included. The only exception is a one-line *why* for a
+  non-obvious decision (a workaround, a library limitation).
 - No magic literals: use enums, class constants or config (`'USER'` → `UserRole::User`).
 - Always use braces; prefer guard clauses to nested `if/else`.
 - PSR-12 formatting, PSR-4 autoloading.
@@ -139,8 +140,9 @@ Static checks, per PHP service, from the service directory in its image (as abov
 
 ```bash
 docker run --rm -v "${PWD}:/app" -w /app <service image> composer stan      # PHPStan level 6 + baseline
-docker run --rm -v "${PWD}:/app" -w /app <service image> composer cs:check  # PHP CS Fixer, dry run
+docker run --rm -v "${PWD}:/app" -w /app <service image> composer cs:check  # auth, notification: PHP CS Fixer, dry run
 docker run --rm -v "${PWD}:/app" -w /app <service image> composer deptrac   # layer rules
+docker run --rm -v "${PWD}:/app" -w /app php-auth-fullstack-catalog composer lint:check  # catalog: Pint, dry run
 ```
 
 New code must pass `stan` without adding to `phpstan-baseline.neon`. `cs` and `lint` rewrite files; run them
