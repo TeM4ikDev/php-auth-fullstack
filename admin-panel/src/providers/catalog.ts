@@ -155,6 +155,9 @@ export const setProductStock = (storeId: number, productId: number | string, qua
     query: { storeId },
   });
 
+export const getProductImages = (storeId: number, productId: number | string) =>
+  request<ListResponse<IProductImage>>(`catalog/admin/products/${productId}/images`, { query: { storeId } });
+
 export const uploadProductImage = (storeId: number, productId: number | string, file: File) => {
   const formData = new FormData();
   formData.append("image", file);

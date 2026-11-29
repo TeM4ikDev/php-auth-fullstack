@@ -1,17 +1,10 @@
-import { DeleteOutlined, UploadOutlined } from "@ant-design/icons";
 import { Edit, useForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
-import { Button, Form, Image, Input, InputNumber, Select, Space, Switch, Typography, Upload, message } from "antd";
-import type { UploadProps } from "antd";
+import { Button, Form, Input, InputNumber, Select, Space, Switch, Typography, message } from "antd";
 import { useContext, useEffect, useState } from "react";
 import { StoreScopeContext } from "../../contexts/store-scope/context";
-import {
-  deleteProductImage,
-  getCategoryAttributes,
-  getProductStock,
-  setProductStock,
-  uploadProductImage,
-} from "../../providers/catalog";
+import { ProductImages } from "../../components/product-images";
+import { getCategoryAttributes, getProductStock, setProductStock } from "../../providers/catalog";
 import { request } from "../../providers/http";
 import {
   AttributeTypes,
@@ -19,7 +12,6 @@ import {
   type ICategory,
   type ICategoryAttribute,
   type IProduct,
-  type IProductImage,
   type IStock,
 } from "../../types/catalog";
 
@@ -37,7 +29,6 @@ export const ProductEdit = () => {
   const [stock, setStock] = useState<IStock | null>(null);
   const [stockInput, setStockInput] = useState(0);
   const [savingStock, setSavingStock] = useState(false);
-  const [uploadedImages, setUploadedImages] = useState<IProductImage[]>([]);
 
   useEffect(() => {
     if (!record || storeId == null) return;
@@ -84,32 +75,6 @@ export const ProductEdit = () => {
     } finally {
       setSavingStock(false);
     }
-  };
-
-  const handleUpload: NonNullable<UploadProps["customRequest"]> = async (options) => {
-    if (storeId == null || id == null) {
-      options.onError?.(new Error("Store is not selected"));
-
-      return;
-    }
-
-    try {
-      const { data } = await uploadProductImage(storeId, id, options.file as File);
-      setUploadedImages((current) => [...current, data]);
-      options.onSuccess?.(data);
-      message.success("Image uploaded");
-    } catch (error) {
-      options.onError?.(error instanceof Error ? error : new Error("Upload failed"));
-      message.error(error instanceof Error ? error.message : "Failed to upload image");
-    }
-  };
-
-  const removeUploadedImage = async (image: IProductImage) => {
-    if (storeId == null || id == null) return;
-
-    await deleteProductImage(storeId, id, image.id);
-    setUploadedImages((current) => current.filter((item) => item.id !== image.id));
-    message.success("Image removed");
   };
 
   return (
@@ -176,30 +141,7 @@ export const ProductEdit = () => {
         )}
       </Space>
 
-      <Space direction="vertical" style={{ marginTop: 32, width: "100%" }}>
-        <Text strong>Images</Text>
-        <Space wrap>
-          {record?.images.map((url) => (
-            <Image key={url} src={url} width={96} height={96} style={{ objectFit: "cover" }} />
-          ))}
-          {uploadedImages.map((image) => (
-            <div key={image.id} style={{ position: "relative" }}>
-              <Image src={image.url} width={96} height={96} style={{ objectFit: "cover" }} />
-              <Button
-                danger
-                size="small"
-                icon={<DeleteOutlined />}
-                style={{ position: "absolute", top: 0, right: 0 }}
-                onClick={() => removeUploadedImage(image)}
-              />
-            </div>
-          ))}
-        </Space>
-        <Upload customRequest={handleUpload} showUploadList={false} accept="image/jpeg,image/png,image/webp">
-          <Button icon={<UploadOutlined />}>Upload image</Button>
-        </Upload>
-        <Text type="secondary">Images uploaded in this session can be removed here; existing ones are managed on next load.</Text>
-      </Space>
+      {storeId != null && id != null && <ProductImages storeId={storeId} productId={id} />}
     </Edit>
   );
 };
