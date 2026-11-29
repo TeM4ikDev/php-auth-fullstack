@@ -6,6 +6,7 @@ namespace App\Repositories\Eloquent;
 
 use App\Dto\Store\StoreDto;
 use App\Dto\Store\StoreResponseDto;
+use App\Models\Product;
 use App\Models\Store;
 use App\Repositories\Interfaces\StoreRepositoryInterface;
 
@@ -40,6 +41,11 @@ final class StoreRepository implements StoreRepositoryInterface
     public function existsSlug(string $slug): bool
     {
         return Store::query()->where('slug', $slug)->exists();
+    }
+
+    public function hasProducts(int $id): bool
+    {
+        return Product::query()->where('store_id', $id)->exists();
     }
 
     public function create(StoreDto $data): StoreResponseDto

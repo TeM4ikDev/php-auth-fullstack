@@ -73,7 +73,7 @@ final class StoreErrorsTest extends RealDatabaseTestCase
     }
 
     #[Test]
-    public function deleting_a_store_also_removes_its_products(): void
+    public function a_store_with_products_cannot_be_deleted(): void
     {
         $this->actAsSuperadmin();
         $store = $this->createStore();
@@ -81,8 +81,14 @@ final class StoreErrorsTest extends RealDatabaseTestCase
         CategoryClosure::query()->insert(['ancestor_id' => $category, 'descendant_id' => $category, 'depth' => 0]);
         Product::create(['store_id' => $store, 'category_id' => $category, 'sku' => 'S-1', 'slug' => 's-1', 'name' => 'P', 'price_minor' => 1, 'currency' => 'USD', 'status' => 'active']);
 
-        $this->deleteJson("/api/catalog/admin/stores/{$store}")->assertStatus(204);
+        $this->deleteJson("/api/catalog/admin/stores/{$store}")
+            ->assertStatus(409)
+            ->assertExactJson(['error' => 'Store still has products and cannot be deleted.']);
 
-        self::assertSame(0, Product::query()->where('store_id', $store)->count());
+        self::assertSame(1, Product::query()->where('store_id', $store)->count());
+
+        Product::query()->where('store_id', $store)->firstOrFail()->delete();
+
+        $this->deleteJson("/api/catalog/admin/stores/{$store}")->assertStatus(204);
     }
 }
