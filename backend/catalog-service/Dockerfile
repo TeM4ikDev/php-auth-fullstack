@@ -9,6 +9,8 @@ RUN docker-php-ext-install pdo pdo_pgsql sockets mbstring bcmath zip pcntl
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
+RUN printf 'upload_max_filesize=6M\npost_max_size=10M\n' > /usr/local/etc/php/conf.d/uploads.ini
+
 WORKDIR /var/www
 
 COPY composer.json composer.lock ./

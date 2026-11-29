@@ -236,9 +236,9 @@ services:
     volumes:
       - ./backend/catalog-service/minio-data:/data
     environment:
-      initialBuckets: ${MINIO_BUCKET:-catalog-media}
-      retainFilesOnExit: "true"
-      root: /data
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: ${MINIO_BUCKET:-catalog-media}
+      COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT: "true"
+      COM_ADOBE_TESTING_S3MOCK_STORE_ROOT: /data
     networks:
       - network2
 
