@@ -67,6 +67,27 @@ final class StockRepository implements StockRepositoryInterface
         return StockResponseDto::fromModel($stock);
     }
 
+    public function consumeReserved(int $storeId, int $productId, int $quantity): ?StockResponseDto
+    {
+        $stock = Stock::query()->where('store_id', $storeId)->where('product_id', $productId)->lockForUpdate()->first();
+
+        if ($stock === null) {
+            return null;
+        }
+
+        $stock->update(['quantity' => $stock->quantity - $quantity, 'reserved' => $stock->reserved - $quantity]);
+
+        return StockResponseDto::fromModel($stock);
+    }
+
+    public function hasCommittedReservations(string $orderId): bool
+    {
+        return StockReservation::query()
+            ->where('order_id', $orderId)
+            ->where('status', ReservationStatus::Committed->value)
+            ->exists();
+    }
+
     public function createReservations(array $reservations): void
     {
         if ($reservations === []) {

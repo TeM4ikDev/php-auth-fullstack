@@ -23,21 +23,15 @@ final class ReleaseExpiredReservationsService
 
     public function execute(): int
     {
-        $expired = $this->transactionManager->transaction(function (): array {
-            $reservations = $this->stock->lockExpiredReservations();
+        return $this->transactionManager->transaction(function (): int {
+            $expired = $this->stock->lockExpiredReservations();
 
-            foreach ($reservations as $reservation) {
+            foreach ($expired as $reservation) {
                 $this->release($reservation);
             }
 
-            return $reservations;
+            return count($expired);
         });
-
-        foreach ($expired as $reservation) {
-            $this->cache->products($reservation->storeId)->flush();
-        }
-
-        return count($expired);
     }
 
     private function release(StockReservationResponseDto $reservation): void
@@ -50,5 +44,6 @@ final class ReleaseExpiredReservationsService
 
         $this->stock->markReservationStatus($reservation->id, ReservationStatus::Expired);
         $this->outbox->record(OutboxEventDto::stockChanged($stock));
+        $this->transactionManager->afterCommit(fn () => $this->cache->products($reservation->storeId)->flush());
     }
 }

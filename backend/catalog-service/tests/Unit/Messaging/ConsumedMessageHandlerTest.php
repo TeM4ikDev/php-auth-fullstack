@@ -6,6 +6,7 @@ namespace Tests\Unit\Messaging;
 
 use App\Dto\Messaging\RetryMessageDto;
 use App\Events\OrderCreatedEvent;
+use App\Events\OrderPaidEvent;
 use App\Events\StockReleaseRequestedEvent;
 use App\Services\Messaging\ConsumedMessageHandler;
 use App\Services\Messaging\RetryConfig;
@@ -29,7 +30,7 @@ final class ConsumedMessageHandlerTest extends TestCase
 
         $this->events = new Dispatcher;
 
-        foreach ([OrderCreatedEvent::class, StockReleaseRequestedEvent::class] as $event) {
+        foreach ([OrderCreatedEvent::class, OrderPaidEvent::class, StockReleaseRequestedEvent::class] as $event) {
             $this->events->listen($event, function (object $received): void {
                 $this->dispatched[] = $received;
             });
@@ -45,6 +46,15 @@ final class ConsumedMessageHandlerTest extends TestCase
         self::assertInstanceOf(OrderCreatedEvent::class, $this->dispatched[0]);
         self::assertSame('e-1', $this->dispatched[0]->eventId);
         self::assertSame(4, $this->dispatched[0]->items[0]->quantity);
+    }
+
+    #[Test]
+    public function a_payment_is_turned_into_an_event(): void
+    {
+        $this->handler($this->silentPublisher())->handle($this->body('order.paid', ['orderId' => 'o-1']), []);
+
+        self::assertInstanceOf(OrderPaidEvent::class, $this->dispatched[0]);
+        self::assertSame('o-1', $this->dispatched[0]->orderId);
     }
 
     #[Test]

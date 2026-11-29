@@ -8,7 +8,7 @@ app/
 ├── Dto/<Entity>/          XxxDto (input, toArray() → snake_case), XxxFiltersDto, XxxResponseDto::fromModel()
 │   └── Auth/              JwtClaimsDto → TokenPayloadDto, CatalogActorDto
 ├── Enums/ Models/
-├── Events/                one class per consumed event type (OrderCreatedEvent, StockReleaseRequestedEvent)
+├── Events/                one class per consumed event type (OrderCreatedEvent, OrderPaidEvent, StockReleaseRequestedEvent)
 ├── Exceptions/            base classes by status: 401 AuthenticationFailed, 403 AccessDenied, 404 EntityNotFound, 409 EntityConflict, 422 BusinessRule
 ├── Http/
 │   ├── Controllers/Api/<Entities>/[Public/]   one invokable controller per action
@@ -41,6 +41,8 @@ The scheduler, worker and relay load code at start: restart them after changes.
   `Services/Cache/CatalogCache`; every write that changes public data flushes it.
   A missing entity throws a domain exception (`ProductNotFoundException`), not `abort(404)`.
 - Public endpoints that take `storeId` call `PublicStoreGuard::assertVisible()` first.
+- Reservations go `reserved` → `committed` (`order.paid`) | `released` | `expired`. Inside a listener's transaction,
+  flush caches with `TransactionManagerInterface::afterCommit()`.
 - `PATCH` keeps a field that was not sent; an explicit `null` clears it. The DTO records which one happened.
 - `S3Client`, `AMQPMessage` defaults and other SDK clients are built in `AppServiceProvider` from `config/*`
   and injected. Product images go through `Services/Media/ProductImageStorage` (the `media` disk).

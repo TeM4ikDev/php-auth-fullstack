@@ -13,5 +13,6 @@ enum EventType: string
     case StockReserved = 'stock.reserved';
     case StockReservationFailed = 'stock.reservation_failed';
     case OrderCreated = 'order.created';
+    case OrderPaid = 'order.paid';
     case StockReleaseRequested = 'stock.release_requested';
 }

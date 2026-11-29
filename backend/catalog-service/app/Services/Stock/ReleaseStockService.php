@@ -23,19 +23,11 @@ final class ReleaseStockService
 
     public function execute(string $orderId): void
     {
-        $released = $this->transactionManager->transaction(function () use ($orderId): array {
-            $reservations = $this->stock->lockReservationsByOrderId($orderId);
-
-            foreach ($reservations as $reservation) {
+        $this->transactionManager->transaction(function () use ($orderId): void {
+            foreach ($this->stock->lockReservationsByOrderId($orderId) as $reservation) {
                 $this->release($reservation);
             }
-
-            return $reservations;
         });
-
-        foreach ($released as $reservation) {
-            $this->cache->products($reservation->storeId)->flush();
-        }
     }
 
     private function release(StockReservationResponseDto $reservation): void
@@ -48,5 +40,6 @@ final class ReleaseStockService
 
         $this->stock->markReservationStatus($reservation->id, ReservationStatus::Released);
         $this->outbox->record(OutboxEventDto::stockChanged($stock));
+        $this->transactionManager->afterCommit(fn () => $this->cache->products($reservation->storeId)->flush());
     }
 }

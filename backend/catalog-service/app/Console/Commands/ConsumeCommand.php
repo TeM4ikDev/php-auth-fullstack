@@ -15,7 +15,7 @@ final class ConsumeCommand extends Command
 {
     protected $signature = 'catalog:consume';
 
-    protected $description = 'Consume order.created / stock.release_requested from RabbitMQ';
+    protected $description = 'Consume order.created / order.paid / stock.release_requested from RabbitMQ';
 
     public function __construct(
         private readonly RabbitMqConnectionFactory $connections,

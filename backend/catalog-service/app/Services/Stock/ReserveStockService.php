@@ -58,9 +58,8 @@ final class ReserveStockService
             }
 
             $this->reserve($orderId, $storeId, $items, $stockByProductId);
+            $this->transactionManager->afterCommit(fn () => $this->cache->products($storeId)->flush());
         });
-
-        $this->cache->products($storeId)->flush();
     }
 
     private function mergeByProduct(array $items): array

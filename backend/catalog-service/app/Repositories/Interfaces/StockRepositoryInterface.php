@@ -18,6 +18,10 @@ interface StockRepositoryInterface
 
     public function adjustReserved(int $storeId, int $productId, int $delta): ?StockResponseDto;
 
+    public function consumeReserved(int $storeId, int $productId, int $quantity): ?StockResponseDto;
+
+    public function hasCommittedReservations(string $orderId): bool;
+
     public function createReservations(array $reservations): void;
 
     public function lockReservationsByOrderId(string $orderId): array;

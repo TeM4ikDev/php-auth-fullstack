@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use Illuminate\Foundation\Testing\DatabaseTransactionsManager;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 
@@ -32,6 +33,7 @@ abstract class RealDatabaseTestCase extends TestCase
         ]]);
         DB::purge('pgsql');
         $this->migrateOnce();
+        $this->deferAfterCommitUntilTheTestTransaction();
         DB::beginTransaction();
     }
 
@@ -40,6 +42,14 @@ abstract class RealDatabaseTestCase extends TestCase
         DB::rollBack();
 
         parent::tearDown();
+    }
+
+    private function deferAfterCommitUntilTheTestTransaction(): void
+    {
+        $transactions = new DatabaseTransactionsManager(['pgsql']);
+
+        $this->app->instance('db.transactions', $transactions);
+        DB::connection('pgsql')->setTransactionManager($transactions);
     }
 
     private function migrateOnce(): void

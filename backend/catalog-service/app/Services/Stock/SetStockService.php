@@ -8,6 +8,7 @@ use App\Dto\Outbox\OutboxEventDto;
 use App\Dto\Stock\SetStockDto;
 use App\Dto\Stock\StockResponseDto;
 use App\Exceptions\ProductNotFoundException;
+use App\Exceptions\StockBelowReservedException;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Repositories\Interfaces\OutboxRepositoryInterface;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
@@ -31,6 +32,7 @@ final class SetStockService
         }
 
         $stock = $this->transactionManager->transaction(function () use ($dto): StockResponseDto {
+            $this->assertCoversReserved($dto);
             $stock = $this->stock->setQuantity($dto);
             $this->outbox->record(OutboxEventDto::stockChanged($stock));
 
@@ -40,5 +42,14 @@ final class SetStockService
         $this->cache->products($dto->storeId)->flush();
 
         return $stock;
+    }
+
+    private function assertCoversReserved(SetStockDto $dto): void
+    {
+        foreach ($this->stock->lockForUpdateByProductIds($dto->storeId, [$dto->productId]) as $current) {
+            if ($dto->quantity < $current->reserved) {
+                throw new StockBelowReservedException($current->reserved);
+            }
+        }
     }
 }

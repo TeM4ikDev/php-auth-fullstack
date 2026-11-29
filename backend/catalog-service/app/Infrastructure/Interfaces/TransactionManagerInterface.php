@@ -13,4 +13,6 @@ interface TransactionManagerInterface
     public function rollBack(): void;
 
     public function transaction(callable $callback): mixed;
+
+    public function afterCommit(callable $callback): void;
 }

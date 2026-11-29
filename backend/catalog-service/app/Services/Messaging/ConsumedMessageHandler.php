@@ -8,13 +8,14 @@ use App\Dto\Messaging\EventEnvelopeDto;
 use App\Dto\Messaging\RetryMessageDto;
 use App\Enums\EventType;
 use App\Events\OrderCreatedEvent;
+use App\Events\OrderPaidEvent;
 use App\Events\StockReleaseRequestedEvent;
 use Illuminate\Contracts\Events\Dispatcher;
 use Throwable;
 
 final class ConsumedMessageHandler
 {
-    public const CONSUMED_EVENTS = [EventType::OrderCreated, EventType::StockReleaseRequested];
+    public const CONSUMED_EVENTS = [EventType::OrderCreated, EventType::OrderPaid, EventType::StockReleaseRequested];
 
     public function __construct(
         private readonly RetryPublisherInterface $retryPublisher,
@@ -54,11 +55,13 @@ final class ConsumedMessageHandler
         return null;
     }
 
-    private function toEvent(EventType $type, EventEnvelopeDto $envelope): OrderCreatedEvent|StockReleaseRequestedEvent
+    private function toEvent(EventType $type, EventEnvelopeDto $envelope): OrderCreatedEvent|OrderPaidEvent|StockReleaseRequestedEvent
     {
-        return $type === EventType::OrderCreated
-            ? OrderCreatedEvent::fromEnvelope($envelope)
-            : StockReleaseRequestedEvent::fromEnvelope($envelope);
+        return match ($type) {
+            EventType::OrderCreated => OrderCreatedEvent::fromEnvelope($envelope),
+            EventType::OrderPaid => OrderPaidEvent::fromEnvelope($envelope),
+            default => StockReleaseRequestedEvent::fromEnvelope($envelope),
+        };
     }
 
     private function retryOrBury(RetryMessageDto $failed): void

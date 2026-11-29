@@ -28,4 +28,9 @@ final readonly class EloquentTransactionManager implements TransactionManagerInt
     {
         return DB::transaction($callback(...));
     }
+
+    public function afterCommit(callable $callback): void
+    {
+        DB::afterCommit($callback(...));
+    }
 }
