@@ -94,12 +94,12 @@ final class ProductRepositoryTest extends RealDatabaseTestCase
         $inSubtree = $this->seedProduct(priceMinor: 500, categoryId: $child->id);
         $this->seedProduct(priceMinor: 500); // не в поддереве $this->categoryId... на самом деле тоже в нём
 
-        $result = $this->repository->getList(new ProductFiltersDto(storeId: $this->storeId, categoryId: $this->categoryId));
+        $result = $this->repository->getList(new ProductFiltersDto(storeId: $this->storeId, categoryIds: [$this->categoryId]));
 
         // Оба товара лежат внутри поддерева корневой категории (сама категория — её предок с depth=0).
         self::assertSame(2, $result->total);
 
-        $onlyChild = $this->repository->getList(new ProductFiltersDto(storeId: $this->storeId, categoryId: $child->id));
+        $onlyChild = $this->repository->getList(new ProductFiltersDto(storeId: $this->storeId, categoryIds: [$child->id]));
         self::assertSame(1, $onlyChild->total);
         self::assertSame($inSubtree->id, $onlyChild->items[0]->id);
     }
@@ -132,6 +132,30 @@ final class ProductRepositoryTest extends RealDatabaseTestCase
         self::assertSame(3, $page1->total);
         self::assertCount(2, $page1->items);
         self::assertCount(1, $page2->items);
+    }
+
+    #[Test]
+    public function it_returns_products_of_any_selected_category(): void
+    {
+        $first = $this->createRootCategory();
+        $second = $this->createRootCategory();
+        $other = $this->createRootCategory();
+
+        $this->seedProduct(priceMinor: 500, categoryId: $first);
+        $this->seedProduct(priceMinor: 500, categoryId: $second);
+        $this->seedProduct(priceMinor: 500, categoryId: $other);
+
+        $result = $this->repository->getList(new ProductFiltersDto(storeId: $this->storeId, categoryIds: [$first, $second]));
+
+        self::assertSame(2, $result->total);
+    }
+
+    private function createRootCategory(): int
+    {
+        $id = Category::create(['store_id' => $this->storeId, 'parent_id' => null, 'name' => 'Cat', 'slug' => 'cat-' . bin2hex(random_bytes(4)), 'position' => 0])->id;
+        CategoryClosure::query()->insert(['ancestor_id' => $id, 'descendant_id' => $id, 'depth' => 0]);
+
+        return $id;
     }
 
     private function seedProduct(int $priceMinor, ?int $storeId = null, ?int $categoryId = null, string $status = 'active'): Product

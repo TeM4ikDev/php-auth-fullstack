@@ -13,6 +13,8 @@ final class PublicListProductsRequest extends FormRequest
 
     private const MAX_PER_PAGE = 100;
 
+    private const MAX_CATEGORIES = 50;
+
     public function authorize(): bool
     {
         return true;
@@ -23,6 +25,8 @@ final class PublicListProductsRequest extends FormRequest
         return [
             'storeId' => ['required', 'integer', 'min:1'],
             'categoryId' => ['sometimes', 'integer', 'min:1'],
+            'categoryIds' => ['sometimes', 'array', 'max:' . self::MAX_CATEGORIES],
+            'categoryIds.*' => ['integer', 'min:1'],
             'minPrice' => ['sometimes', 'integer', 'min:0'],
             'maxPrice' => ['sometimes', 'integer', 'min:0'],
             'inStock' => ['sometimes', 'boolean'],
@@ -38,7 +42,7 @@ final class PublicListProductsRequest extends FormRequest
 
         return new ProductFiltersDto(
             storeId: (int) $this->validated('storeId'),
-            categoryId: $this->filled('categoryId') ? (int) $this->input('categoryId') : null,
+            categoryIds: $this->categoryIds(),
             minPriceMinor: $this->filled('minPrice') ? (int) $this->input('minPrice') : null,
             maxPriceMinor: $this->filled('maxPrice') ? (int) $this->input('maxPrice') : null,
             inStock: $this->has('inStock') ? $this->boolean('inStock') : null,
@@ -47,5 +51,24 @@ final class PublicListProductsRequest extends FormRequest
             page: (int) ($this->input('page') ?? 1),
             perPage: max(1, $perPage),
         );
+    }
+
+    /**
+     * Sorted and unique, so that the same selection always produces the same cache key.
+     *
+     * @return list<int>
+     */
+    private function categoryIds(): array
+    {
+        $ids = array_map(intval(...), (array) $this->input('categoryIds', []));
+
+        if ($this->filled('categoryId')) {
+            $ids[] = (int) $this->input('categoryId');
+        }
+
+        $ids = array_values(array_unique($ids));
+        sort($ids);
+
+        return $ids;
     }
 }

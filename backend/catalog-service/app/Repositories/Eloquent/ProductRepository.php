@@ -39,8 +39,8 @@ final class ProductRepository implements ProductRepositoryInterface
             $query->where('price_minor', '<=', $filters->maxPriceMinor);
         }
 
-        if ($filters->categoryId !== null) {
-            $categoryIds = CategoryClosure::query()->where('ancestor_id', $filters->categoryId)->pluck('descendant_id');
+        if ($filters->categoryIds !== []) {
+            $categoryIds = CategoryClosure::query()->whereIn('ancestor_id', $filters->categoryIds)->pluck('descendant_id')->unique();
 
             if ($categoryIds->isEmpty()) {
                 return PaginatedResponseDto::empty();

@@ -6,10 +6,13 @@ namespace App\Dto\Product;
 
 final readonly class ProductFiltersDto
 {
-    /** @param array<string, string> $attributes code => значение */
+    /**
+     * @param list<int> $categoryIds products of any of these categories, subcategories included
+     * @param array<string, string> $attributes code => значение
+     */
     public function __construct(
         public int $storeId,
-        public ?int $categoryId = null,
+        public array $categoryIds = [],
         public ?int $minPriceMinor = null,
         public ?int $maxPriceMinor = null,
         public ?bool $inStock = null,

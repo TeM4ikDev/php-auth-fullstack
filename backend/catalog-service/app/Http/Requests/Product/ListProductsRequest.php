@@ -35,7 +35,7 @@ final class ListProductsRequest extends FormRequest
 
         return new ProductFiltersDto(
             storeId: $storeId,
-            categoryId: $this->filled('categoryId') ? (int) $this->input('categoryId') : null,
+            categoryIds: $this->filled('categoryId') ? [(int) $this->input('categoryId')] : [],
             status: $this->input('status'),
             page: (int) ($this->input('page') ?? 1),
             perPage: max(1, $perPage),
