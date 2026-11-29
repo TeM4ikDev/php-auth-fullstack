@@ -1,9 +1,11 @@
+import type { IApiError } from "../types";
 import { API_URL, REFRESH_TOKEN_KEY, TOKEN_KEY } from "./constants";
 
 export class HttpError extends Error {
   constructor(
     message: string,
     public readonly statusCode: number,
+    public readonly errors?: Record<string, string[]>,
   ) {
     super(message);
     this.name = "HttpError";
@@ -17,6 +19,12 @@ type RequestOptions = {
 };
 
 type RefreshResponse = { accessToken: string; refreshToken: string };
+
+const toHttpError = (payload: unknown, status: number): HttpError => {
+  const body = (payload && typeof payload === "object" ? payload : {}) as IApiError;
+
+  return new HttpError(body.error ?? `Request failed with status ${status}`, status, body.errors);
+};
 
 const isAuthPath = (path: string) => /^auth\/(login|register|refresh)$/.test(path);
 
@@ -86,12 +94,7 @@ const performRequest = async <T>(path: string, options: RequestOptions, token: s
   const payload = await response.json().catch(() => null);
 
   if (!response.ok) {
-    const message =
-      payload && typeof payload === "object" && "error" in payload
-        ? String(payload.error)
-        : `Request failed with status ${response.status}`;
-
-    throw new HttpError(message, response.status);
+    throw toHttpError(payload, response.status);
   }
 
   return payload as T;
@@ -127,12 +130,7 @@ const performUpload = async <T>(
   const payload = await response.json().catch(() => null);
 
   if (!response.ok) {
-    const message =
-      payload && typeof payload === "object" && "error" in payload
-        ? String(payload.error)
-        : `Request failed with status ${response.status}`;
-
-    throw new HttpError(message, response.status);
+    throw toHttpError(payload, response.status);
   }
 
   return payload as T;

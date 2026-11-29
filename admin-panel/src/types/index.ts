@@ -50,3 +50,8 @@ export interface INotification {
   updatedAt: string;
   sentAt: string | null;
 }
+
+export interface IApiError {
+  error?: string;
+  errors?: Record<string, string[]>;
+}
