@@ -1,55 +1,100 @@
-import { EditButton, List, ShowButton, useTable } from "@refinedev/antd";
+import { List, useTable } from "@refinedev/antd";
 import type { HttpError } from "@refinedev/core";
-import { Form, Input, Space, Table, Tag } from "antd";
-import { RoleOptions, type IUser } from "../../types";
+import { Form, Input, List as AntdList, Space, Table, Typography } from "antd";
+import { useState } from "react";
+import { useIsMobile } from "../../hooks/useIsMobile";
+import type { IUser } from "../../types";
+import { formatDate } from "../../utils";
+import { BanButton } from "./BanButton";
+import { RoleTag, StatusTag, UserTags } from "./tags";
+import { UserDrawer } from "./UserDrawer";
 
-const roleLabel = (role: string) =>
-  RoleOptions.find((option) => option.value === role)?.label ?? role;
+const { Text } = Typography;
 
 export const UserList = () => {
-  const { tableProps, searchFormProps } = useTable<IUser, HttpError, { search: string }>({
+  const isMobile = useIsMobile();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const { tableProps, searchFormProps, result, currentPage, setCurrentPage, pageSize } = useTable<
+    IUser,
+    HttpError,
+    { search: string }
+  >({
     onSearch: (values) => [{ field: "search", operator: "contains", value: values.search }],
   });
 
+  // the confirmation popup is rendered in a portal, but its clicks still bubble to the row through React
+  const actions = (user: IUser) => (
+    <span onClick={(event) => event.stopPropagation()}>
+      <BanButton user={user} size="small" />
+    </span>
+  );
+
   return (
     <List>
-      <Form {...searchFormProps} layout="inline" style={{ marginBottom: 16 }}>
-        <Form.Item name="search">
+      <Form {...searchFormProps} style={{ marginBottom: 16 }}>
+        <Form.Item name="search" noStyle>
           <Input.Search
             placeholder="Search by name, email or phone"
             allowClear
             onSearch={() => searchFormProps.form?.submit()}
-            style={{ width: 320 }}
+            style={{ maxWidth: 360 }}
           />
         </Form.Item>
       </Form>
 
-      <Table {...tableProps} rowKey="id">
-        <Table.Column dataIndex="name" title="Name" />
-        <Table.Column dataIndex="phone" title="Phone" render={(value) => value ?? "—"} />
-        <Table.Column dataIndex="email" title="Email" />
-        <Table.Column
-          dataIndex="role"
-          title="Role"
-          render={(value: string) => <Tag color={value === "ADMIN" ? "gold" : value === "ANALYST" ? "blue" : "default"}>{roleLabel(value)}</Tag>}
-        />
-        <Table.Column
-          dataIndex="banned"
-          title="Status"
-          render={(value: boolean) => <Tag color={value ? "red" : "green"}>{value ? "Banned" : "Active"}</Tag>}
-        />
-        <Table.Column dataIndex="createdAt" title="Registered" render={(value) => new Date(value).toLocaleDateString()} />
-        <Table.Column
-          title="Actions"
-          dataIndex="actions"
-          render={(_, record: IUser) => (
-            <Space>
-              <ShowButton hideText size="small" recordItemId={record.id} />
-              <EditButton hideText size="small" recordItemId={record.id} />
-            </Space>
+      {isMobile ? (
+        <AntdList<IUser>
+          loading={tableProps.loading}
+          dataSource={[...(tableProps.dataSource ?? [])]}
+          pagination={{
+            current: currentPage,
+            pageSize,
+            total: result.total,
+            showSizeChanger: false,
+            simple: true,
+            onChange: setCurrentPage,
+          }}
+          renderItem={(user) => (
+            <AntdList.Item key={user.id} onClick={() => setSelectedId(user.id)} style={{ cursor: "pointer" }}>
+              <Space direction="vertical" size={4} style={{ width: "100%" }}>
+                <strong>{user.name}</strong>
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  {user.email} · {formatDate(user.createdAt)}
+                </Text>
+                <UserTags user={user} />
+                {actions(user)}
+              </Space>
+            </AntdList.Item>
           )}
         />
-      </Table>
+      ) : (
+        <Table<IUser>
+          {...tableProps}
+          rowKey="id"
+          scroll={{ x: true }}
+          onRow={(user) => ({ onClick: () => setSelectedId(user.id), style: { cursor: "pointer" } })}
+        >
+          <Table.Column<IUser>
+            title="User"
+            render={(_, user) => (
+              <Space direction="vertical" size={0}>
+                <span>{user.name}</span>
+                <Text type="secondary" style={{ fontSize: 12 }}>
+                  {user.email}
+                </Text>
+              </Space>
+            )}
+          />
+          <Table.Column dataIndex="phone" title="Phone" render={(value) => value ?? "—"} />
+          <Table.Column<IUser> title="Role" render={(_, user) => <RoleTag role={user.role} />} />
+          <Table.Column<IUser> title="Status" render={(_, user) => <StatusTag user={user} />} />
+          <Table.Column dataIndex="createdAt" title="Registered" render={formatDate} />
+          <Table.Column<IUser> title="" render={(_, user) => actions(user)} />
+        </Table>
+      )}
+
+      <UserDrawer userId={selectedId} onClose={() => setSelectedId(null)} />
     </List>
   );
 };

@@ -62,7 +62,7 @@ export const ProductList = () => {
           onChange={(value) => setFilters([{ field: "status", operator: "eq", value }], "replace")}
         />
       </Space>
-      <Table {...tableProps} rowKey="id">
+      <Table {...tableProps} rowKey="id" scroll={{ x: true }}>
         <Table.Column dataIndex="sku" title="SKU" />
         <Table.Column dataIndex="name" title="Name" />
         <Table.Column dataIndex="categoryId" title="Category" render={(value: number) => categoryName(value)} />

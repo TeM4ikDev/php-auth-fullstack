@@ -3,6 +3,9 @@ import { useGetIdentity } from "@refinedev/core";
 import { Layout as AntdLayout, Space, Switch, theme, Typography } from "antd";
 import React, { useContext } from "react";
 import { ColorModeContext } from "../../contexts/color-mode";
+import { useIsMobile } from "../../hooks/useIsMobile";
+
+export const PROJECT_NAME = "Admin panel";
 
 const { Text } = Typography;
 const { useToken } = theme;
@@ -19,13 +22,14 @@ export const Header: React.FC<RefineThemedLayoutHeaderProps> = ({
   const { token } = useToken();
   const { data: user } = useGetIdentity<IUser>();
   const { mode, setMode } = useContext(ColorModeContext);
+  const isMobile = useIsMobile();
 
   const headerStyles: React.CSSProperties = {
     backgroundColor: token.colorBgElevated,
     display: "flex",
-    justifyContent: "flex-end",
+    justifyContent: "space-between",
     alignItems: "center",
-    padding: "0px 24px",
+    padding: isMobile ? "0px 12px" : "0px 24px",
     height: "64px",
   };
 
@@ -37,6 +41,9 @@ export const Header: React.FC<RefineThemedLayoutHeaderProps> = ({
 
   return (
     <AntdLayout.Header style={headerStyles}>
+      <Text strong style={{ fontSize: 18 }}>
+        {PROJECT_NAME}
+      </Text>
       <Space>
         <Switch
           checkedChildren="🌛"
@@ -44,10 +51,12 @@ export const Header: React.FC<RefineThemedLayoutHeaderProps> = ({
           onChange={() => setMode(mode === "light" ? "dark" : "light")}
           defaultChecked={mode === "dark"}
         />
-        <Space style={{ marginLeft: "8px" }} size="middle">
-          {user?.name && <Text strong>{user.name}</Text>}
-          {user?.email && <Text type="secondary">{user.email}</Text>}
-        </Space>
+        {!isMobile && (
+          <Space style={{ marginLeft: "8px" }} size="middle">
+            {user?.name && <Text strong>{user.name}</Text>}
+            {user?.email && <Text type="secondary">{user.email}</Text>}
+          </Space>
+        )}
       </Space>
     </AntdLayout.Header>
   );

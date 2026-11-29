@@ -67,7 +67,7 @@ export const AttributeList = () => {
   return (
     <List>
       <StoreSwitcher />
-      <Table {...tableProps} rowKey="id">
+      <Table {...tableProps} rowKey="id" scroll={{ x: true }}>
         <Table.Column dataIndex="code" title="Code" />
         <Table.Column dataIndex="name" title="Name" />
         <Table.Column dataIndex="type" title="Type" render={(value: string) => <Tag>{typeLabel(value)}</Tag>} />

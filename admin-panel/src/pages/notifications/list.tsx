@@ -14,7 +14,7 @@ export const NotificationList = () => {
 
   return (
     <List>
-      <Table {...tableProps} rowKey="id">
+      <Table {...tableProps} rowKey="id" scroll={{ x: true }}>
         <Table.Column dataIndex="event" title="Event" />
         <Table.Column dataIndex="channel" title="Channel" />
         <Table.Column dataIndex="recipient" title="Recipient" />

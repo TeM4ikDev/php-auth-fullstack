@@ -2,7 +2,15 @@ import { Authenticated, CanAccess, Refine, useCan } from "@refinedev/core";
 import { DevtoolsPanel, DevtoolsProvider } from "@refinedev/devtools";
 import { RefineKbar, RefineKbarProvider } from "@refinedev/kbar";
 
-import { ErrorComponent, ThemedLayout, ThemedSider, useNotificationProvider } from "@refinedev/antd";
+import {
+  AppstoreOutlined,
+  BellOutlined,
+  ShopOutlined,
+  ShoppingOutlined,
+  TagsOutlined,
+  TeamOutlined,
+} from "@ant-design/icons";
+import { ErrorComponent, ThemedLayout, ThemedSider, ThemedTitle, useNotificationProvider } from "@refinedev/antd";
 import "@refinedev/antd/dist/reset.css";
 
 import routerProvider, {
@@ -13,7 +21,7 @@ import routerProvider, {
 } from "@refinedev/react-router";
 import { App as AntdApp } from "antd";
 import { BrowserRouter, Outlet, Route, Routes } from "react-router";
-import { Header } from "./components/header";
+import { Header, PROJECT_NAME } from "./components/header";
 import { ColorModeContextProvider } from "./contexts/color-mode";
 import { StoreScopeProvider } from "./contexts/store-scope";
 import { AttributeCreate, AttributeEdit, AttributeList } from "./pages/attributes";
@@ -22,7 +30,7 @@ import { Login } from "./pages/login";
 import { NotificationList } from "./pages/notifications";
 import { ProductCreate, ProductEdit, ProductList } from "./pages/products";
 import { StoreCreate, StoreEdit, StoreList } from "./pages/stores";
-import { UserEdit, UserList, UserShow } from "./pages/users";
+import { UserEdit, UserList } from "./pages/users";
 import { accessControlProvider } from "./providers/accessControl";
 import { authProvider } from "./providers/auth";
 import { catalogDataProvider } from "./providers/catalog";
@@ -56,10 +64,10 @@ function App() {
                   {
                     name: "users",
                     list: "/users",
-                    show: "/users/show/:id",
                     edit: "/users/edit/:id",
                     meta: {
                       canDelete: false,
+                      icon: <TeamOutlined />,
                     },
                   },
                   {
@@ -67,6 +75,7 @@ function App() {
                     list: "/notifications",
                     meta: {
                       dataProviderName: "notifications",
+                      icon: <BellOutlined />,
                     },
                   },
                   {
@@ -76,6 +85,7 @@ function App() {
                     edit: "/stores/edit/:id",
                     meta: {
                       dataProviderName: "catalog",
+                      icon: <ShopOutlined />,
                     },
                   },
                   {
@@ -83,6 +93,7 @@ function App() {
                     list: "/categories",
                     meta: {
                       dataProviderName: "catalog",
+                      icon: <AppstoreOutlined />,
                     },
                   },
                   {
@@ -92,6 +103,7 @@ function App() {
                     edit: "/attributes/edit/:id",
                     meta: {
                       dataProviderName: "catalog",
+                      icon: <TagsOutlined />,
                     },
                   },
                   {
@@ -101,6 +113,7 @@ function App() {
                     edit: "/products/edit/:id",
                     meta: {
                       dataProviderName: "catalog",
+                      icon: <ShoppingOutlined />,
                     },
                   },
                 ]}
@@ -123,7 +136,13 @@ function App() {
                     element={
                       <Authenticated key="authenticated-inner" fallback={<CatchAllNavigate to="/login" />}>
                         <StoreScopeProvider>
-                          <ThemedLayout Header={Header} Sider={(props) => <ThemedSider {...props} fixed />}>
+                          <ThemedLayout
+                            Header={Header}
+                            Title={({ collapsed }) => (
+                              <ThemedTitle collapsed={collapsed} text={PROJECT_NAME} icon={<AppstoreOutlined />} />
+                            )}
+                            Sider={(props) => <ThemedSider {...props} fixed />}
+                          >
                             <Outlet />
                           </ThemedLayout>
                         </StoreScopeProvider>
@@ -140,7 +159,6 @@ function App() {
                       }
                     >
                       <Route index element={<UserList />} />
-                      <Route path="show/:id" element={<UserShow />} />
                       <Route path="edit/:id" element={<UserEdit />} />
                     </Route>
                     <Route path="/notifications">
