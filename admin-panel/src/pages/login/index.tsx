@@ -1,4 +1,5 @@
-import { AuthPage } from "@refinedev/antd";
+import { AuthPage, ThemedTitle } from "@refinedev/antd";
+import { Logo, PROJECT_NAME } from "../../components/logo";
 
 export const Login = () => {
   return (
@@ -6,7 +7,7 @@ export const Login = () => {
       type="login"
       registerLink={false}
       forgotPasswordLink={false}
-      title="Admin panel"
+      title={<ThemedTitle collapsed={false} text={PROJECT_NAME} icon={<Logo />} />}
     />
   );
 };
