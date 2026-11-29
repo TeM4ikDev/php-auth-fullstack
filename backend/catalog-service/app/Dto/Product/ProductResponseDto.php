@@ -10,10 +10,6 @@ use App\Models\ProductImage;
 
 final class ProductResponseDto
 {
-    /**
-     * @param array<string, mixed> $attributes code => значение
-     * @param list<string> $images публичные URL (/media/{objectKey})
-     */
     public function __construct(
         public readonly int $id,
         public readonly int $storeId,
@@ -30,7 +26,6 @@ final class ProductResponseDto
     ) {
     }
 
-    /** Ожидает $product с загруженными attributeValues.attribute, attributeValues.option, images. */
     public static function fromModel(Product $product): self
     {
         return new self(
@@ -49,13 +44,13 @@ final class ProductResponseDto
         );
     }
 
-    /** @return array<string, mixed> */
     private static function resolveAttributes(Product $product): array
     {
         $result = [];
 
         foreach ($product->attributeValues as $value) {
-            /** @var ProductAttributeValue $value */
+            assert($value instanceof ProductAttributeValue);
+
             $code = $value->attribute->code;
 
             $result[$code] = match (true) {

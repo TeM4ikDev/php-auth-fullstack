@@ -13,14 +13,12 @@ import { toast } from "react-toastify";
 export const LoginPage = observer(() => {
     const { userStore } = useStore();
     const location = useLocation();
-    // ProtectedRoute передаёт сюда страницу, с которой гостя отправили входить
     const returnTo = (location.state as { from?: string } | null)?.from ?? RoutesConfig.PROFILE.path;
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
 
-    // срабатывает и после входа, и если уже вошедший открыл /login
     if (userStore.isAuth) {
         return <Navigate to={returnTo} replace />;
     }

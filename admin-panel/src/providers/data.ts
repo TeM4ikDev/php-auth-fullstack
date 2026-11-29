@@ -9,10 +9,6 @@ const unsupported = (operation: string) => () => {
   throw new Error(`[dataProvider] ${operation} is not supported by this API.`);
 };
 
-/**
- * Ресурс один — users, он лежит под /api/admin/users.
- * Бэкенд уже отдаёт список в форме {data, total}, которую ждёт Refine.
- */
 export const dataProvider: DataProvider = {
   getApiUrl: () => API_URL,
 
@@ -48,18 +44,12 @@ export const dataProvider: DataProvider = {
   deleteOne: unsupported("deleteOne"),
 };
 
-/** Бан и смена роли — отдельные операции: они защищены собственными проверками на бэкенде. */
 export const setUserBanned = (id: string, banned: boolean) =>
   request<IUser>(`admin/users/${id}/ban`, { method: "POST", body: { banned } });
 
 export const setUserRole = (id: string, role: string) =>
   request<IUser>(`admin/users/${id}/role`, { method: "POST", body: { role } });
 
-/**
- * Ресурс notifications лежит под /api/notifications — на nginx-уровне (и в dev-проксировании
- * Vite) этот префикс уезжает в notification-service, а не в auth-service. Read-only: история
- * уведомлений не редактируется из панели.
- */
 export const notificationsDataProvider: DataProvider = {
   getApiUrl: () => API_URL,
 

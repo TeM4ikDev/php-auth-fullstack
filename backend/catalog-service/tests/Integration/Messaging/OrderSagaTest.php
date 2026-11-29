@@ -36,7 +36,6 @@ final class OrderSagaTest extends MessagingTestCase
         $this->orderCreated = $this->app->make(OrderCreatedHandler::class);
         $this->releaseRequested = $this->app->make(StockReleaseRequestedHandler::class);
 
-        // Биндим ДО публикации — topic exchange не доставит сообщение в очередь без привязки.
         $this->channel()->queue_bind($this->amqpConfig->queue, $this->amqpConfig->exchange, 'stock.reserved');
         $this->channel()->queue_bind($this->amqpConfig->queue, $this->amqpConfig->exchange, 'stock.changed');
 
@@ -68,8 +67,6 @@ final class OrderSagaTest extends MessagingTestCase
 
         $this->relayOutbox();
 
-        // Релей шлёт stock.changed (на каждую позицию) и stock.reserved (один раз, с orderId) —
-        // порядок публикации не гарантирован клиентским кодом теста, поэтому разбираем оба.
         $bodies = [];
 
         for ($i = 0; $i < 2; $i++) {
@@ -135,7 +132,6 @@ final class OrderSagaTest extends MessagingTestCase
 
         self::assertSame(0, Stock::query()->where('product_id', $this->productId)->first()->reserved);
 
-        // повторная доставка — no-op, без второго stock.changed сверх тех, что уже были записаны
         $before = OutboxEvent::query()->where('routing_key', 'stock.changed')->count();
         $this->releaseRequested->handle($releaseEventId, ['orderId' => $orderId, 'reason' => 'payment_failed']);
         $after = OutboxEvent::query()->where('routing_key', 'stock.changed')->count();

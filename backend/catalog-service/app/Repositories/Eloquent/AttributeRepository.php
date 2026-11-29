@@ -38,7 +38,12 @@ final class AttributeRepository implements AttributeRepositoryInterface
     public function create(int $storeId, AttributeDto $data): AttributeResponseDto
     {
         return DB::transaction(function () use ($storeId, $data): AttributeResponseDto {
-            $attribute = Attribute::create([...$data->toArray(), 'store_id' => $storeId]);
+            $attribute = Attribute::create([
+                'store_id' => $storeId,
+                'code' => $data->code,
+                'name' => $data->name,
+                'type' => $data->type,
+            ]);
 
             foreach ($data->options as $position => $value) {
                 $attribute->options()->create(['value' => $value, 'position' => $position]);

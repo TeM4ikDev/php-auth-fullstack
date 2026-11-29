@@ -6,7 +6,6 @@ import { toast } from "react-toastify";
 
 const EMPTY: ICatalogFacet[] = [];
 
-/** Значения атрибутов, которые есть у товаров выбранных категорий */
 export const useCatalogFacets = (storeId: number | null, categoryIds: number[]): ICatalogFacet[] => {
     const [facets, setFacets] = useState<ICatalogFacet[]>(EMPTY);
     const key = categoryIds.join(",");

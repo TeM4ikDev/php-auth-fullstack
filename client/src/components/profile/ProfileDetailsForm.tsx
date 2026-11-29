@@ -7,7 +7,6 @@ import { getErrorMessage } from "@/utils/handleError";
 import { useState, type FormEvent } from "react";
 import { toast } from "react-toastify";
 
-/** Черновик берётся из user один раз; при смене пользователя родитель пересоздаёт форму через key */
 export const ProfileDetailsForm = ({ user }: { user: IUser }) => {
     const { userStore } = useStore();
     const [name, setName] = useState(user.name);

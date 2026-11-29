@@ -12,7 +12,6 @@ final class CategoryResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        /** @var CategoryResponseDto $resource */
         $resource = $this->resource;
 
         return [

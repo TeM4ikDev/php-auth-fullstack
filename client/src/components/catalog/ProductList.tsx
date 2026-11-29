@@ -7,7 +7,6 @@ import { cn } from "@/utils/cn";
 interface Props {
     items: IProductSummary[];
     isLoading: boolean;
-    /** a filter changed and a new page is loading, but the previous items are still shown — dim the grid, don't swap it for a skeleton */
     isRefreshing?: boolean;
     emptyText?: string;
 }

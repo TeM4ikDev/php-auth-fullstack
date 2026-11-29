@@ -10,12 +10,6 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * storeId приходит явно (query для GET, тело для POST/PATCH) — суперадмину разрешено любое
- * значение, store-админу только из своего списка. Повторная проверка store_id происходит и в
- * самих сервисах/репозиториях (критерии выборки/записи) — изоляция тенанта не должна зависеть от
- * того, повесили ли этот middleware на роут.
- */
 final class ResolveStoreScope
 {
     public function handle(Request $request, Closure $next): Response

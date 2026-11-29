@@ -20,7 +20,6 @@ final class ProcessedEvent extends Model
 
     protected $fillable = ['event_id', 'routing_key', 'processed_at'];
 
-    /** Вставляет отметку «обработано», если eventId ещё не встречался. */
     public static function markProcessedIfNew(string $eventId, string $routingKey): bool
     {
         $inserted = self::query()->insertOrIgnore([

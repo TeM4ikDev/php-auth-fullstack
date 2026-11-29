@@ -20,7 +20,6 @@ final class PhpMailerFactory
         $mailer->isSMTP();
         $mailer->Host = $this->config->host;
         $mailer->Port = $this->config->port;
-        // Mailhog не требует ни авторизации, ни шифрования — это dev-приёмник писем
         $mailer->SMTPAuth = false;
         $mailer->SMTPAutoTLS = false;
 

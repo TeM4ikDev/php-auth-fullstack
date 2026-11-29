@@ -16,7 +16,6 @@ return new class extends Migration
             $table->string('routing_key');
             $table->jsonb('payload');
             $table->timestampTz('occurred_at')->useCurrent();
-            // NULL = ещё не отправлено — catalog:outbox-relay выбирает именно такие строки.
             $table->timestampTz('published_at')->nullable();
             $table->integer('attempts')->default(0);
             $table->text('last_error')->nullable();

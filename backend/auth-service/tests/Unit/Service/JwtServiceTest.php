@@ -15,7 +15,6 @@ use PHPUnit\Framework\TestCase;
 
 final class JwtServiceTest extends TestCase
 {
-    // firebase/php-jwt требует ключ не короче 32 байт для HS256
     private const SECRET = 'unit-test-secret-0123456789abcdef0123456789';
 
     private const SESSION_ID = 'session-abc';

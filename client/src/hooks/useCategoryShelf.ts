@@ -6,7 +6,6 @@ import { toast } from "react-toastify";
 
 const SHELF_SIZE = 4;
 
-/** Несколько товаров выбранной категории. Пока грузится новая, остаются товары прежней */
 export const useCategoryShelf = (storeId: number, categoryId: number) => {
     const [shelf, setShelf] = useState<{ categoryId: number; products: IProductSummary[] } | null>(null);
 
@@ -15,7 +14,6 @@ export const useCategoryShelf = (storeId: number, categoryId: number) => {
 
         CatalogService.getProducts(storeId, { categoryIds: [categoryId], perPage: SHELF_SIZE })
             .then(({ data }) => {
-                // быстрые клики: ответ по уже снятой категории не должен перетереть новую
                 if (!cancelled) setShelf({ categoryId, products: data });
             })
             .catch((error) => {

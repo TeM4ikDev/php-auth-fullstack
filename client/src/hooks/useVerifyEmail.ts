@@ -7,7 +7,6 @@ export type VerifyState =
     | { status: "success" }
     | { status: "error"; error: string };
 
-/** Подтверждает почту по токену из письма. Токен одноразовый, поэтому запрос уходит ровно один раз */
 export const useVerifyEmail = (token: string | null): VerifyState => {
     const [state, setState] = useState<VerifyState>(() =>
         token ? { status: "loading" } : { status: "error", error: "The link has no token. Open it from the email again." }

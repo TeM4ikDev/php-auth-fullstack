@@ -12,7 +12,6 @@ final class NotificationService implements NotificationSenderInterface
     {
     }
 
-    /** Не глотает исключения — вызывающий (NotificationProcessor) должен отличать успех от сбоя. */
     public function send(CreateNotificationDto $dto): void
     {
         [$subject, $body] = $this->renderEmail($dto);

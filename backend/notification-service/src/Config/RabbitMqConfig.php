@@ -20,7 +20,6 @@ final class RabbitMqConfig
     ) {
     }
 
-    /** exchange/имя совпадают с publisher-конфигом в auth-service — это один и тот же топик. */
     public static function fromConfig(Config $config): self
     {
         return new self(

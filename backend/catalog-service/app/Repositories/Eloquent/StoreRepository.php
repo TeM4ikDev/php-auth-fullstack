@@ -43,7 +43,12 @@ final class StoreRepository implements StoreRepositoryInterface
             abort(409, sprintf('Store slug "%s" is already taken.', $data->slug));
         }
 
-        $store = Store::create([...$data->toArray(), 'status' => 'active']);
+        $store = Store::create([
+            'name' => $data->name,
+            'slug' => $data->slug,
+            'currency' => $data->currency,
+            'status' => 'active',
+        ]);
 
         return StoreResponseDto::fromModel($store);
     }
@@ -69,7 +74,6 @@ final class StoreRepository implements StoreRepositoryInterface
             abort(404, 'Store not found.');
         }
 
-        // categories/products/attributes/stock и т.д. удаляются каскадом по FK на store_id.
         return (bool) $store->delete();
     }
 }

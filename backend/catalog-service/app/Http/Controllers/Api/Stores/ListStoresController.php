@@ -18,7 +18,6 @@ final class ListStoresController
 
     public function __invoke(Request $request): JsonResponse
     {
-        /** @var CatalogActor $actor */
         $actor = $request->attributes->get('catalogActor');
 
         $stores = $this->stores->getList(ids: $actor->isSuperadmin ? null : $actor->storeIds);

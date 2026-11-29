@@ -7,7 +7,6 @@ namespace App\Service;
 use App\Repository\RefreshTokenRepositoryInterface;
 use App\Repository\SessionRepositoryInterface;
 
-/** Массовый отзыв всех сессий пользователя — бан, смена роли, смена пароля, удаление аккаунта. */
 final class SessionRevocationService
 {
     public function __construct(

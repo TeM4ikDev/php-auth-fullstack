@@ -1,5 +1,3 @@
-// Открывает в браузере служебные панели из compose.yaml, дождавшись, пока каждая ответит.
-// Клиент и админку открывают их dev-серверы (--open).
 import { spawn } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 

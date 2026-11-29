@@ -4,7 +4,6 @@ import { StoreScopeContext } from "../../contexts/store-scope";
 
 const { Text } = Typography;
 
-/** Переключатель стора — показывается над страницами categories/attributes/products/stock. */
 export const StoreSwitcher = () => {
   const { storeId, setStoreId, stores, isLoading } = useContext(StoreScopeContext);
 

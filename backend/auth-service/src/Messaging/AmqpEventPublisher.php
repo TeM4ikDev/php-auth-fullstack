@@ -10,12 +10,6 @@ use PhpAmqpLib\Connection\AMQPStreamConnection;
 use PhpAmqpLib\Message\AMQPMessage;
 use PhpAmqpLib\Wire\AMQPTable;
 
-/**
- * Низкоуровневый публикатор конвертов в AMQP — используется только долгоживущим relay-процессом
- * (OutboxRelay), поэтому соединение переиспользуется между вызовами, а не открывается на каждое
- * сообщение. Основной код приложения публикует через EventPublisherInterface (OutboxEventPublisher),
- * этот класс с ним не связан.
- */
 final class AmqpEventPublisher
 {
     private ?AMQPStreamConnection $connection = null;
@@ -28,7 +22,6 @@ final class AmqpEventPublisher
     ) {
     }
 
-    /** $payload — уже собранный конверт {eventId,type,occurredAt,version,payload}. */
     public function publish(string $routingKey, array $payload): void
     {
         $channel = $this->channel();

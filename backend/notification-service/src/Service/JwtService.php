@@ -11,7 +11,6 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Throwable;
 
-/** Сервис только проверяет токены auth-service — сам он их не выпускает. */
 final class JwtService
 {
     public function __construct(private readonly JwtConfig $config)

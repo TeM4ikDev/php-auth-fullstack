@@ -1,6 +1,4 @@
 #!/bin/sh
-# Создаёт отдельную роль и базу для catalog-service в уже существующем контейнере postgres.
-# Выполняется образом postgres только на пустом data-dir (при первом старте с чистым volume).
 set -e
 
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-EOSQL

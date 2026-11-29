@@ -26,7 +26,7 @@
 11. `S3Client` и `AMQPMessage` создавать через сервис-провайдер.
 12. Удалить `StorageInitCommand` (бакет создаётся на уровне хранилища). Демо-данные уже в сидерах.
 13. Перенести `app/Auth/` и `app/Messaging/` в целевую структуру.
-14. Мелочи: лишний `$table` в `OutboxEvent` и `ProcessedEvent`; русский текст в 54 файлах; лишние комментарии.
+14. Мелочи: лишний `$table` в `OutboxEvent` и `ProcessedEvent`; русские строки в коде (3 файла catalog-service, 1 notification-service).
 15. Фильтр по нескольким категориям: добавить HTTP-тест на `categoryIds` в списке товаров.
 16. Разгрести проверки: PHPStan 68 (в baseline), deptrac 27, Pint 90 файлов.
 

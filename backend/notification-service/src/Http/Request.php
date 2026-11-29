@@ -26,7 +26,6 @@ final class Request
         return new self($method, $path, self::resolveHeaders(), $rawBody, self::resolveQuery($uri));
     }
 
-    /** Фабрика для тестов: позволяет собрать запрос без суперглобалов. */
     public static function create(
         string $method,
         string $path,

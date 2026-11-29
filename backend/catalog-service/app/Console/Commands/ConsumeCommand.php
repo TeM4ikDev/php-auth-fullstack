@@ -91,7 +91,6 @@ final class ConsumeCommand extends Command
                 $this->retryPublisher->scheduleRetry($envelope->eventId, $event, $envelope->toArray(), $attempt);
             }
 
-            // Статус уже учтён через retry/DLQ-топологию — не nack, чтобы не плодить второй путь ретрая.
             $message->ack();
         }
     }

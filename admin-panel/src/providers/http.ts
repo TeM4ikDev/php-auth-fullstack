@@ -20,8 +20,6 @@ type RefreshResponse = { accessToken: string; refreshToken: string };
 
 const isAuthPath = (path: string) => /^auth\/(login|register|refresh)$/.test(path);
 
-// Конкурентные 401 не должны запускать несколько параллельных refresh — только один запрос,
-// остальные ждут его результата и повторяют исходный запрос с новым access-токеном
 let refreshPromise: Promise<string> | null = null;
 
 const buildUrl = (path: string, query?: RequestOptions["query"]): string => {
@@ -109,7 +107,6 @@ export const request = async <T>(path: string, options: RequestOptions = {}): Pr
       throw error;
     }
 
-    // Протухший access-токен — один раз пробуем обновить пару и повторить исходный запрос
     const newToken = await refreshAccessToken();
     return performRequest<T>(path, options, newToken);
   }
@@ -124,7 +121,6 @@ const performUpload = async <T>(
   const response = await fetch(buildUrl(path, query), {
     method: "POST",
     headers: token ? { Authorization: `Bearer ${token}` } : {},
-    // Content-Type с boundary выставляет сам браузер — нельзя задавать вручную для FormData.
     body: formData,
   });
 
@@ -142,7 +138,6 @@ const performUpload = async <T>(
   return payload as T;
 };
 
-/** Multipart-загрузка (изображения товара) — отдельный путь от request(), т.к. тело не JSON. */
 export const uploadFile = async <T>(path: string, formData: FormData, query?: RequestOptions["query"]): Promise<T> => {
   const token = localStorage.getItem(TOKEN_KEY);
 

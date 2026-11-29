@@ -16,8 +16,6 @@ final class DatabaseConfigFactory
     {
         $url = $this->config->get('DATABASE_URL');
 
-            //->config->get(''
-
         if ($url !== null) {
             return $this->fromUrl($url);
         }

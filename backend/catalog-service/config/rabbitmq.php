@@ -8,7 +8,6 @@ return [
     'user' => env('RABBITMQ_USER', 'guest'),
     'password' => env('RABBITMQ_PASSWORD', 'guest'),
 
-    // exchange общий со всеми сервисами (topic) — очереди и DLQ свои, с префиксом catalog_
     'exchange' => 'app_events',
     'queue' => 'catalog_service_events',
     'retry_exchange' => 'catalog_retry',

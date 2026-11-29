@@ -18,8 +18,6 @@ RUN composer install --no-dev --no-interaction --no-autoloader
 
 COPY . .
 
-# .dockerignore исключает storage/logs и кэш-папки (не тащим локальные файлы в образ) —
-# поэтому сами директории нужно создать здесь, иначе Laravel не сможет писать логи/кэш.
 RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache

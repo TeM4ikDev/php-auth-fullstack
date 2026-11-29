@@ -6,11 +6,9 @@ interface Props {
     title: string;
     lead: ReactNode;
     children?: ReactNode;
-    /** второстепенное действие на ценнике под формой */
     ticket?: ReactNode;
 }
 
-/** Общий вид входа, регистрации и подтверждения почты: заголовок слева, форма на полке справа */
 export const AuthLayout = ({ title, lead, children, ticket }: Props) => (
     <PageContainer className="py-8 md:py-16">
         <div className="mx-auto grid max-w-4xl items-center gap-8 md:grid-cols-2 md:gap-16">

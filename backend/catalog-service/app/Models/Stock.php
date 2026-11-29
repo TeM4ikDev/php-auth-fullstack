@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 final class Stock extends Model
 {
-    // Колонка updated_at есть, created_at — нет (см. миграцию) — Eloquent должен трогать только updated_at.
     const CREATED_AT = null;
 
     protected $table = 'stock';

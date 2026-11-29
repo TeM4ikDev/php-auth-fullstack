@@ -12,7 +12,6 @@ final class StockResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        /** @var StockResponseDto $resource */
         $resource = $this->resource;
 
         return [

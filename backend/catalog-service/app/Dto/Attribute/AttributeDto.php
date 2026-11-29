@@ -6,7 +6,6 @@ namespace App\Dto\Attribute;
 
 final readonly class AttributeDto
 {
-    /** @param list<string> $options только для type=enum, только при создании */
     public function __construct(
         public ?string $code = null,
         public ?string $name = null,
@@ -15,7 +14,6 @@ final readonly class AttributeDto
     ) {
     }
 
-    /** @return array<string, mixed> */
     public function toArray(): array
     {
         return array_filter(

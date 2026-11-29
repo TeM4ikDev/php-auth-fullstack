@@ -4,7 +4,6 @@ import { useState } from "react";
 import { setUserBanned } from "../../providers/data";
 import type { IUser } from "../../types";
 
-/** Ban/unban with confirmation. Refreshes both the list and the open user card. */
 export const BanButton = ({ user, size }: { user: IUser; size?: ButtonProps["size"] }) => {
   const { message } = AntdApp.useApp();
   const { data: identity } = useGetIdentity<IUser>();

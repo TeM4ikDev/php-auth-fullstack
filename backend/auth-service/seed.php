@@ -49,7 +49,6 @@ try {
         UserRole::Admin,
     ));
 
-    // Сидовый админ создаётся доверенно — письмо ему не отправлялось, гейт по email не нужен
     $users->markEmailVerified($admin->id);
 
     echo "Admin [{$admin->email}] created with id {$admin->id}\n";

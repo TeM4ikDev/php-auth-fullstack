@@ -27,11 +27,6 @@ const filterValue = (filters: CrudFilters | undefined, field: string) => {
   return match && "value" in match ? (match.value as string | number) : undefined;
 };
 
-/**
- * Третий data provider — поверх того же request() (JWT + refresh бесплатно). Ресурсы categories/
- * attributes/products обязательно требуют storeId (из meta.storeId, см. StoreScopeContext);
- * stores — видимость определяется CatalogActor на бэкенде, без параметра storeId.
- */
 export const catalogDataProvider: DataProvider = {
   getApiUrl: () => API_URL,
 
@@ -87,7 +82,6 @@ export const catalogDataProvider: DataProvider = {
       return { data: record as TData };
     }
 
-    // products — читаем через публичный эндпоинт: он не фильтрует по статусу, админке нужны и draft/inactive
     const result = await request<{ data: TData }>(`catalog/products/${id}`, { query: storeQuery(resource, meta) });
 
     return { data: result.data };
@@ -133,7 +127,6 @@ export const catalogDataProvider: DataProvider = {
   },
 };
 
-/** Атрибуты, привязанные к категории — источник динамических полей формы товара. */
 export const getCategoryAttributes = (storeId: number, categoryId: number) =>
   request<ListResponse<ICategoryAttribute>>(`catalog/admin/categories/${categoryId}/attributes`, {
     query: { storeId },

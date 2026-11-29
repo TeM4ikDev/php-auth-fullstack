@@ -81,7 +81,7 @@ final class CategoryServicesTest extends RealDatabaseTestCase
 
         self::assertContains($b->id, $ancestorIds);
         self::assertNotContains($a->id, $ancestorIds);
-        self::assertContains($child->id, $ancestorIds); // self-строка не трогается переносом
+        self::assertContains($child->id, $ancestorIds);
         self::assertSame($b->id, $updated->parentId);
     }
 

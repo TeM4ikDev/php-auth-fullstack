@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace App\Messaging;
 
-/**
- * Конверт на проводе: {eventId, type, occurredAt, version, payload}. outbox_events хранит
- * event_id/routing_key/occurred_at как обычные колонки — конверт собирается здесь, непосредственно
- * перед отправкой в AMQP, и разбирается здесь же при получении.
- */
 final class EventEnvelope
 {
     public function __construct(

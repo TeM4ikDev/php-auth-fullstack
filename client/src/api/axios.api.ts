@@ -9,13 +9,10 @@ import {
 
 const prefix = import.meta.env.VITE_API_URL ?? ''
 
-/** Login/register/refresh must not trigger the refresh-and-retry dance — the form shows the error itself. */
 const isAuthEndpoint = (url?: string) => !!url && /\/api\/auth\/(login|register|refresh)$/.test(url);
 
 type RefreshResponse = { accessToken: string; refreshToken: string };
 
-// Общее для всех axios-инстансов состояние: конкурентные 401 не должны запускать несколько
-// параллельных refresh — только один запрос, остальные ждут его результата
 let refreshPromise: Promise<string> | null = null;
 const retriedRequests = new WeakSet<object>();
 
@@ -79,7 +76,6 @@ export const createAxiosInstance = (basePath: string) => {
                 return Promise.reject(error);
             }
 
-            // Протухший access-токен: один раз пробуем обновить пару и повторить исходный запрос
             if (status === 401 && originalRequest && !retriedRequests.has(originalRequest)) {
                 retriedRequests.add(originalRequest);
 
@@ -93,7 +89,6 @@ export const createAxiosInstance = (basePath: string) => {
                 }
             }
 
-            // Бан (403) или повторный 401 после неудачного refresh — сессии больше нет
             if (status === 401 || status === 403) {
                 forceLogout();
             }

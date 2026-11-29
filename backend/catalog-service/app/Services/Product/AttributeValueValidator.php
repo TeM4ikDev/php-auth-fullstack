@@ -6,11 +6,6 @@ namespace App\Services\Product;
 
 final class AttributeValueValidator
 {
-    /**
-     * @param array{id: int, code: string, type: string} $attribute
-     * @param list<array{id: int, value: string}> $options только для type=enum
-     * @return array{value_string: ?string, value_number: ?float, value_bool: ?bool, option_id: ?int}
-     */
     public static function validate(array $attribute, mixed $value, array $options = []): array
     {
         return match ($attribute['type']) {
@@ -22,10 +17,6 @@ final class AttributeValueValidator
         };
     }
 
-    /**
-     * @param list<array{code: string, is_required: bool}> $categoryAttributes
-     * @param list<string> $providedCodes
-     */
     public static function assertRequiredProvided(array $categoryAttributes, array $providedCodes): void
     {
         foreach ($categoryAttributes as $categoryAttribute) {

@@ -22,7 +22,6 @@ final class RedisRefreshTokenRepository implements RefreshTokenRepositoryInterfa
         $ttl = max($ttlSeconds, 1);
         $hash = $this->hash($refreshToken);
 
-        // В Redis попадает только хэш токена — сам токен нигде не хранится в открытом виде
         $this->redis->setex($this->tokenKey($hash), $ttl, json_encode([
             'userId' => $userId,
             'sessionId' => $sessionId,

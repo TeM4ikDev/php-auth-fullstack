@@ -6,7 +6,6 @@ namespace App\Dto\Product;
 
 final readonly class ProductDto
 {
-    /** @param array<string, mixed> $attributeValues code => значение */
     public function __construct(
         public ?int $categoryId = null,
         public ?string $sku = null,

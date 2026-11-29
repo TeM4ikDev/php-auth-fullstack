@@ -8,7 +8,6 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Throwable;
 
-/** Только проверяет токены auth-service — catalog-service их не выпускает. */
 final class JwtDecoder
 {
     public function __construct(

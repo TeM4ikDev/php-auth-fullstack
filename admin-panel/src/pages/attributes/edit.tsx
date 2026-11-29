@@ -3,7 +3,6 @@ import { Form, Input } from "antd";
 import { useContext } from "react";
 import { StoreScopeContext } from "../../contexts/store-scope";
 
-// code и type неизменяемы после создания — бэкенд (UpdateAttributeRequest) принимает только name.
 export const AttributeEdit = () => {
   const { storeId } = useContext(StoreScopeContext);
   const { formProps, saveButtonProps, query } = useForm({ meta: { storeId, dataProviderName: "catalog" } });

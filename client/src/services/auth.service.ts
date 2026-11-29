@@ -15,7 +15,6 @@ class authService {
         return data;
     }
 
-    // Регистрация больше не логинит — нужно сперва подтвердить email
     async register(payload: IRegisterPayload): Promise<IUser> {
         const { data } = await this.instance.post<IUser>(this.baseUrl.register, payload);
         return data;

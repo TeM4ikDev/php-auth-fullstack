@@ -8,7 +8,6 @@ use App\Models\Category;
 
 final class CategoryResponseDto
 {
-    /** @param list<CategoryResponseDto> $children */
     public function __construct(
         public readonly int $id,
         public readonly int $storeId,
@@ -20,7 +19,6 @@ final class CategoryResponseDto
     ) {
     }
 
-    /** @param list<CategoryResponseDto> $children */
     public static function fromModel(Category $category, array $children = []): self
     {
         return new self(

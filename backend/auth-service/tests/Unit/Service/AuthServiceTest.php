@@ -178,8 +178,6 @@ final class AuthServiceTest extends TestCase
         );
     }
 
-    // register() wraps user creation in a PDO transaction; a real in-memory SQLite
-    // connection makes beginTransaction()/commit() work without mocking each call.
     private function pdo(): PDO
     {
         return new PDO('sqlite::memory:');
@@ -204,7 +202,6 @@ final class AuthServiceTest extends TestCase
 
     private function jwt(): JwtService
     {
-        // firebase/php-jwt требует ключ не короче 32 байт для HS256
         return new JwtService(new JwtConfig('unit-test-secret-0123456789abcdef0123456789', 3600, 2_592_000));
     }
 

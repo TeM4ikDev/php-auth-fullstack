@@ -94,8 +94,6 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-      # После нештатной остановки восстановление на bind-mount под Windows идёт больше минуты:
-      # в течение start_period неудачные проверки не засчитываются в retries
       start_period: 3m
     networks:
       - network2
@@ -227,9 +225,6 @@ services:
       - network2
 
   minio:
-    # MinIO убрал бесплатную раздачу образа minio/minio с Docker Hub (2025) — используем
-    # adobe/s3mock как S3-совместимую замену для локальной разработки. Имя сервиса/env-переменные
-    # оставлены "minio"/"MINIO_*" ради минимальных правок в остальном стеке.
     image: adobe/s3mock:latest
     ports:
       - "9000:9090"
@@ -269,8 +264,6 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_CACHE_DB: 1
-      # Laravel по умолчанию префиксует ВСЕ ключи Redis именем приложения (catalog-database-...) —
-      # отключаем, чтобы blacklist:<jti> совпадал байт-в-байт с тем, что пишут auth/notification-service
       REDIS_PREFIX: ""
       CACHE_PREFIX: catalog
       QUEUE_CONNECTION: sync
@@ -280,8 +273,6 @@ services:
       RABBITMQ_USER: ${RABBITMQ_USER:-guest}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
       FILESYSTEM_DISK: media
-      # s3mock слушает 9090 внутри своего контейнера — "9000:9090" в сервисе minio ниже
-      # транслирует порт только для подключений с хоста, между контейнерами это не действует.
       MINIO_ENDPOINT: http://minio:9090
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}

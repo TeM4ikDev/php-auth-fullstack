@@ -35,7 +35,6 @@ interface Props {
     categories: number;
 }
 
-/** Состояние каталога одной фразой, цифры досчитываются, когда до них долистали */
 export const CatalogNumbers = ({ total, inStock, categories }: Props) => (
     <section className="py-4">
         <p className="max-w-3xl text-3xl leading-tight font-black text-balance md:text-5xl">

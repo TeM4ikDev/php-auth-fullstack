@@ -23,7 +23,6 @@ export const UserList = () => {
     onSearch: (values) => [{ field: "search", operator: "contains", value: values.search }],
   });
 
-  // the confirmation popup is rendered in a portal, but its clicks still bubble to the row through React
   const actions = (user: IUser) => (
     <span onClick={(event) => event.stopPropagation()}>
       <BanButton user={user} size="small" />

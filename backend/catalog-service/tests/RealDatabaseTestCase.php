@@ -7,12 +7,6 @@ namespace Tests;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Для Feature/Integration-тестов, которым нужны настоящие Eloquent-репозитории поверх реального
- * Postgres (миграции используют Postgres-специфичный SQL — частичные индексы и т.п., поэтому
- * sqlite из phpunit.xml для них не подходит). Коннекшн "pgsql" переопределяется на TEST_DB_*,
- * каждый тест оборачивается в транзакцию, которая откатывается в tearDown.
- */
 abstract class RealDatabaseTestCase extends TestCase
 {
     private static bool $isMigrated = false;
@@ -129,7 +123,6 @@ abstract class RealDatabaseTestCase extends TestCase
         fclose($connection);
     }
 
-    /** @return array{0: string, 1: int} */
     protected static function parseHostPort(string $uri, int $defaultPort): array
     {
         $parts = parse_url($uri);

@@ -22,7 +22,6 @@ final class ReserveStockService
     ) {
     }
 
-    /** @param list<array{productId: int, quantity: int}> $items */
     public function execute(string $orderId, int $storeId, array $items): void
     {
         if ($items === []) {
@@ -37,8 +36,6 @@ final class ReserveStockService
 
             foreach ($productIds as $productId) {
                 if (!isset($storeIdsByProductId[$productId]) || $storeIdsByProductId[$productId] !== $storeId) {
-                    // Не HTTP-контекст (вызывается из RabbitMQ-консьюмера) — abort() здесь неуместен,
-                    // исключение ловит retry/DLQ-логика catalog:consume как любой Throwable.
                     throw new RuntimeException('Order contains products from a different store.');
                 }
             }

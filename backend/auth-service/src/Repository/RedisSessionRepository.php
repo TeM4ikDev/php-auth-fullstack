@@ -61,7 +61,6 @@ final class RedisSessionRepository implements SessionRepositoryInterface
             $raw = $this->redis->get($this->sessionKey($userId, $sessionId));
 
             if ($raw === null) {
-                // Сессия истекла по TTL, но осталась в индексе — подчищаем на лету
                 $this->redis->srem($this->indexKey($userId), [$sessionId]);
 
                 continue;

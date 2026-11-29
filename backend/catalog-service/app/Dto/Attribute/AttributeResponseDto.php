@@ -8,7 +8,6 @@ use App\Models\Attribute;
 
 final class AttributeResponseDto
 {
-    /** @param list<array{id: int, value: string}> $options только для type=enum */
     public function __construct(
         public readonly int $id,
         public readonly int $storeId,

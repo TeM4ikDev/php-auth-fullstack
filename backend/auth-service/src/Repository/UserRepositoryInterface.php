@@ -13,7 +13,6 @@ interface UserRepositoryInterface
 {
     public function findById(int $id): ?UserDto;
 
-    /** В отличие от findById(), возвращает и мягко удалённых — нужно админке. */
     public function findByIdIncludingDeleted(int $id): ?UserDto;
 
     public function findByEmail(string $email): ?UserDto;
@@ -34,7 +33,6 @@ interface UserRepositoryInterface
 
     public function setRole(int $id, UserRole $role): UserDto;
 
-    /** @return list<UserDto> */
     public function findAll(int $limit, int $offset, ?string $search = null): array;
 
     public function countAll(?string $search = null): int;

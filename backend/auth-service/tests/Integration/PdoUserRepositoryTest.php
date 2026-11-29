@@ -81,7 +81,6 @@ final class PdoUserRepositoryTest extends DatabaseTestCase
         self::assertSame('new-hash', $this->repository->findById($user->id)?->passwordHash);
     }
 
-    /** Мягко удалённый пользователь не должен проходить логин. */
     #[Test]
     public function a_soft_deleted_user_disappears_from_lookups(): void
     {
@@ -93,7 +92,6 @@ final class PdoUserRepositoryTest extends DatabaseTestCase
         self::assertNull($this->repository->findByEmail($user->email));
     }
 
-    /** Но админка обязана показывать его карточку. */
     #[Test]
     public function an_admin_lookup_still_sees_a_soft_deleted_user(): void
     {

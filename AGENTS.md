@@ -4,6 +4,12 @@ Rules for every part of this repo. Each part has its own `CLAUDE.md` with local 
 The PHP code is written by the owner; agents explain and review it rather than generate it.
 Frontend code may be written by agents.
 
+## No comments
+
+Write no comments in code, in any language (PHP, TypeScript, CSS, compose/Docker/nginx/shell), docblocks
+included. Only tool directives stay: shebang, `eslint-disable`, `/// <reference>`. If PHPStan needs a type,
+narrow it in code (`assert($x instanceof Foo)`), not with a docblock.
+
 ## Project map
 
 - `backend/auth-service`: plain PHP 8.5, own Kernel/Container/Router, PDO Postgres, Redis sessions/tokens, JWT issuer, outbox → RabbitMQ.
@@ -21,9 +27,7 @@ Frontend code may be written by agents.
 - No static state or static helper classes (`StockMath::available()` → an injected class or a DTO method).
   Static named constructors on DTOs and value objects (`fromModel`, `fromArray`) are fine.
 - No global state: config, connections and clients come from the container.
-- All text in code is English: identifiers, messages, exception texts, command descriptions, comments.
-- No comments in PHP by default, docblocks included. The only exception is a one-line *why* for a
-  non-obvious decision (a workaround, a library limitation).
+- All text in code is English: identifiers, messages, exception texts, command descriptions.
 - No magic literals: use enums, class constants or config (`'USER'` → `UserRole::User`).
 - Always use braces; prefer guard clauses to nested `if/else`.
 - PSR-12 formatting, PSR-4 autoloading.

@@ -24,7 +24,6 @@ final class ProfileService
         return $this->users->update($user->id, $dto);
     }
 
-    /** Смена пароля отзывает все сессии — иначе украденный старый пароль всё ещё держал бы активный вход. */
     public function changePassword(UserDto $user, ChangePasswordRequest $dto): void
     {
         if (!$this->password->verify($dto->currentPassword, $user->passwordHash)) {

@@ -17,7 +17,6 @@ final class OutboxEvent extends Model
 
     protected $casts = ['payload' => 'array'];
 
-    /** @param array<string, mixed> $payload */
     public static function record(string $routingKey, array $payload): void
     {
         self::create([

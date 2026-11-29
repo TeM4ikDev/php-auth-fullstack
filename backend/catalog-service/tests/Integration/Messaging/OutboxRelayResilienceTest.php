@@ -51,7 +51,6 @@ final class OutboxRelayResilienceTest extends MessagingTestCase
         self::assertSame(1, $row->attempts);
         self::assertNotNull($row->last_error);
 
-        // "Брокер снова доступен" — тот же relay, но с рабочим publisher'ом.
         $workingPublisher = new AmqpEventPublisher($this->connections, $this->amqpConfig);
         $this->relayOutbox($workingPublisher);
 

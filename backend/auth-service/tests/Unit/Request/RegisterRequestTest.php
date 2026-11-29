@@ -39,7 +39,6 @@ final class RegisterRequestTest extends TestCase
         self::assertNull($dto->phone);
     }
 
-    /** @param array<string, mixed> $payload */
     #[Test]
     #[DataProvider('invalidPayloads')]
     public function it_rejects_invalid_payloads(array $payload): void

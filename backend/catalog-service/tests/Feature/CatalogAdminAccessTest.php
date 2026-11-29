@@ -12,11 +12,6 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\Doubles\InMemoryTokenBlacklist;
 use Tests\RealDatabaseTestCase;
 
-/**
- * HTTP-уровень (middleware + роутинг + контроллеры) проверяется через реальные Eloquent-репозитории
- * поверх настоящего Postgres (RealDatabaseTestCase) — только TokenBlacklistRepositoryInterface
- * подменён in-memory дублёром, т.к. ревокация токенов — забота auth-service/Redis, не catalog.
- */
 final class CatalogAdminAccessTest extends RealDatabaseTestCase
 {
     private const SECRET = 'test-secret-not-used-in-production';

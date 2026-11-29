@@ -8,7 +8,6 @@ use App\Repository\OutboxRepositoryInterface;
 
 final class InMemoryOutboxRepository implements OutboxRepositoryInterface
 {
-    /** @var list<array<string, mixed>> */
     public array $rows = [];
 
     private int $nextId = 1;

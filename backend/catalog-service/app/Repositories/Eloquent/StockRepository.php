@@ -96,7 +96,6 @@ final class StockRepository implements StockRepositoryInterface
         StockReservation::query()->where('id', $reservationId)->update(['status' => $status]);
     }
 
-    /** @return array{id: int, order_id: string, product_id: int, store_id: int, quantity: int} */
     private function toReservationRow(StockReservation $reservation): array
     {
         return [

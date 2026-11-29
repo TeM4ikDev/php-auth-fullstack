@@ -3,7 +3,6 @@ import { isRouteActive } from "@/types/pagesConfig";
 import { cn } from "@/utils/cn";
 import { NavLink } from "react-router-dom";
 
-/** Нижняя навигация только для телефонов — на широких экранах ссылки находятся в шапке */
 export const NavFooter = () => {
     const { headerRoutes, pathname } = useRoutes();
 

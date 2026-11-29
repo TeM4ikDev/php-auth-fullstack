@@ -11,7 +11,6 @@ use App\Repositories\Interfaces\ProductRepositoryInterface;
 use App\Repositories\Interfaces\StockRepositoryInterface;
 use Illuminate\Support\Facades\Cache;
 
-/** Прямая установка количества администратором — не резерв, не связана с сагой заказа. */
 final class SetStockService
 {
     public function __construct(

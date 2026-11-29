@@ -182,7 +182,15 @@ final class ProductRepository implements ProductRepositoryInterface
                 $options,
             );
 
-            ProductAttributeValue::create(['product_id' => $productId, 'attribute_id' => $attribute->id, ...$validated]);
+            $attributeValue = (new ProductAttributeValue)
+                ->setAttribute('product_id', $productId)
+                ->setAttribute('attribute_id', $attribute->id);
+
+            foreach ($validated as $column => $columnValue) {
+                $attributeValue->setAttribute($column, $columnValue);
+            }
+
+            $attributeValue->save();
         }
     }
 

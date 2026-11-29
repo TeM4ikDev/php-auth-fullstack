@@ -18,7 +18,6 @@ final class UpdateStoreController
 
     public function __invoke(UpdateStoreRequest $request, int $id): JsonResponse
     {
-        /** @var CatalogActor $actor */
         $actor = $request->attributes->get('catalogActor');
 
         if (!$actor->canAccessStore($id)) {

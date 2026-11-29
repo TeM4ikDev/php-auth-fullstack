@@ -14,7 +14,6 @@ final readonly class StoreDto
     ) {
     }
 
-    /** @return array<string, mixed> */
     public function toArray(): array
     {
         return array_filter(

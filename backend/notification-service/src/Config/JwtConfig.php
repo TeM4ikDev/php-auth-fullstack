@@ -12,7 +12,6 @@ final class JwtConfig
     ) {
     }
 
-    /** Секрет обязан совпадать с auth-service — иначе он не сможет провалидировать его токены. */
     public static function fromConfig(Config $config): self
     {
         return new self($config->require('JWT_SECRET'));

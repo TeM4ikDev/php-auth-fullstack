@@ -29,7 +29,6 @@ final class ReleaseExpiredReservationsService
         });
     }
 
-    /** @param array{id: int, order_id: string, product_id: int, store_id: int, quantity: int} $reservation */
     private function release(array $reservation): void
     {
         $stock = $this->stock->adjustReserved($reservation['store_id'], $reservation['product_id'], -$reservation['quantity']);

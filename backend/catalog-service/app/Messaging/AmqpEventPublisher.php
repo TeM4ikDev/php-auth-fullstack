@@ -9,11 +9,6 @@ use PhpAmqpLib\Connection\AMQPStreamConnection;
 use PhpAmqpLib\Message\AMQPMessage;
 use PhpAmqpLib\Wire\AMQPTable;
 
-/**
- * В отличие от auth-service/notification-service (новое TCP-соединение на каждое сообщение),
- * здесь соединение переиспользуется между вызовами — это важно для долгоживущих процессов
- * (outbox-relay, consumer), которые публикуют много сообщений за свою жизнь.
- */
 final class AmqpEventPublisher implements EventPublisherInterface
 {
     private ?AMQPStreamConnection $connection = null;
@@ -26,11 +21,6 @@ final class AmqpEventPublisher implements EventPublisherInterface
     ) {
     }
 
-    /**
-     * $payload — это уже полный конверт {eventId,type,occurredAt,version,payload}, собранный
-     * вызывающим (catalog:outbox-relay); x-event/x-attempt/x-event-id — те же заголовки, что
-     * понимает RetryTopology при повторной доставке.
-     */
     public function publish(string $routingKey, array $payload): void
     {
         $channel = $this->channel();

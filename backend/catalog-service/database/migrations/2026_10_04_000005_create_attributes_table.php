@@ -15,8 +15,6 @@ return new class extends Migration
             $table->foreignId('store_id')->constrained('stores')->cascadeOnDelete();
             $table->string('code');
             $table->string('name');
-            // string|number|bool|enum — проверяется в AttributeValueValidator (App\Domain\Attribute),
-            // не на уровне БД, как и role в users.sql auth-service.
             $table->string('type');
             $table->timestampsTz();
 

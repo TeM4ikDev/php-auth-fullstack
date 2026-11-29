@@ -17,7 +17,6 @@ final class DeleteStoreController
 
     public function __invoke(Request $request, int $id): JsonResponse
     {
-        /** @var CatalogActor $actor */
         $actor = $request->attributes->get('catalogActor');
 
         if (!$actor->isSuperadmin) {

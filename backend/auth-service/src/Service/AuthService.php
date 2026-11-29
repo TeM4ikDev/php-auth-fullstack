@@ -42,11 +42,6 @@ final class AuthService
     ) {
     }
 
-    /**
-     * Регистрация не выдаёт токен — вход открыт только после подтверждения email. Создание
-     * пользователя и запись в outbox идут в одной транзакции: публикация события (EventPublisherInterface
-     * теперь пишет в outbox, а не в RabbitMQ напрямую) больше не может молча потеряться.
-     */
     public function register(RegisterRequest $dto): UserDto
     {
         $verificationToken = bin2hex(random_bytes(32));
@@ -97,7 +92,6 @@ final class AuthService
         return $this->issueTokenPair($user, $sessionId);
     }
 
-    /** Ротация: предъявленный refresh-токен сразу удаляется — повторное предъявление больше не сработает. */
     public function refresh(string $refreshToken): AuthResultDto
     {
         $payload = $this->jwt->decode($refreshToken);
@@ -175,10 +169,6 @@ final class AuthService
         return new AuthResultDto($accessToken, $refreshToken, $this->jwt->accessTtlSeconds(), $user);
     }
 
-    /**
-     * Письмо — best-effort: временная недоступность Mailhog не должна ронять регистрацию,
-     * только логируется. Это единственное место, где ошибка сознательно гасится.
-     */
     private function sendVerificationEmail(UserDto $user, string $token): void
     {
         $link = sprintf('%s/verify-email?token=%s', rtrim($this->appConfig->clientUrl, '/'), $token);

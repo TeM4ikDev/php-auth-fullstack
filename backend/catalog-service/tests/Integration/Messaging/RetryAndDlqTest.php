@@ -23,7 +23,6 @@ final class RetryAndDlqTest extends MessagingTestCase
     {
         $this->retryPublisher->scheduleRetry('event-1', 'order.created', ['eventId' => 'event-1'], failedAttempt: 1);
 
-        // TTL retry-очереди 1 — 200мс, затем fanout requeue возвращает сообщение в основную очередь.
         $message = $this->waitForMessage($this->amqpConfig->queue, 3000);
 
         self::assertNotNull($message, 'Expected the retried message to land back on the main queue.');
@@ -36,7 +35,6 @@ final class RetryAndDlqTest extends MessagingTestCase
     #[Test]
     public function exhausting_retries_sends_the_message_to_the_dlq(): void
     {
-        // maxAttempts=2 в тестовом RetryConfig — попытка 2 уже исчерпана.
         $this->retryPublisher->sendToDlq('event-2', 'stock.release_requested', ['eventId' => 'event-2'], attempt: 2);
 
         $message = $this->waitForMessage($this->amqpConfig->dlqQueue, 2000);

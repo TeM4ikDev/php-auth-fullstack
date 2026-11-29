@@ -6,10 +6,8 @@ namespace App\Repository;
 
 interface OutboxRepositoryInterface
 {
-    /** @param array<string, mixed> $payload */
     public function append(string $eventId, string $routingKey, array $payload): void;
 
-    /** @return list<array<string, mixed>> */
     public function findUnpublishedForUpdate(int $limit): array;
 
     public function markPublished(int $id): void;

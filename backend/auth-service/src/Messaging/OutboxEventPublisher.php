@@ -6,11 +6,6 @@ namespace App\Messaging;
 
 use App\Repository\OutboxRepositoryInterface;
 
-/**
- * Пишет событие в outbox вместо прямой публикации в RabbitMQ — недоступность брокера больше не
- * теряет событие, т.к. запись идёт в той же БД (и транзакции), что и бизнес-изменение. Фактическая
- * доставка в RabbitMQ — отдельным долгоживущим процессом, см. OutboxRelay / relay.php.
- */
 final class OutboxEventPublisher implements EventPublisherInterface
 {
     public function __construct(private readonly OutboxRepositoryInterface $outbox)

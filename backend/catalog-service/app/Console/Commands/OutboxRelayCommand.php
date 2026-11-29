@@ -37,7 +37,6 @@ final class OutboxRelayCommand extends Command
         }
     }
 
-    /** Единственный процесс на сервис — обычный FOR UPDATE без SKIP LOCKED достаточен. */
     private function relayBatch(): int
     {
         return DB::transaction(function (): int {

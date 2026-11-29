@@ -7,7 +7,6 @@ const STEPS = [
     { title: "Browse the shelves", text: "Filter by categories, price and availability, then open any product." },
 ];
 
-/** Это настоящая последовательность, поэтому шаги пронумерованы и рейка тянется от первого к последнему */
 export const HowItWorks = () => (
     <section className="flex flex-col gap-6">
         <h2 className="text-2xl md:text-3xl">From sign-up to the shelf</h2>

@@ -12,10 +12,6 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * role=ADMIN в токене только открывает доступ к /admin — область видимости (какие именно сторы)
- * определяет store_users, не auth-service. Выполняется после AuthenticateJwt.
- */
 final class RequireCatalogAdmin
 {
     public function handle(Request $request, Closure $next): Response

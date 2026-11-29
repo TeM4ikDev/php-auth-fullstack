@@ -10,7 +10,6 @@ interface Loaded {
     total: number;
 }
 
-/** Страница товаров по фильтру. Пока грузится новая, остаётся прежняя; устаревшие ответы отбрасываются */
 export const useCatalogProducts = (storeId: number | null, filter: IProductListFilter) => {
     const [loaded, setLoaded] = useState<Loaded | null>(null);
     const key = JSON.stringify(filter);

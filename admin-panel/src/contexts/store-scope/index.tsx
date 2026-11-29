@@ -14,7 +14,6 @@ type StoreScopeContextType = {
 
 export const StoreScopeContext = createContext<StoreScopeContextType>({} as StoreScopeContextType);
 
-/** Все ресурсы Catalog (кроме stores) требуют явный storeId — он держится тут, а не в URL каждой страницы. */
 export const StoreScopeProvider: React.FC<PropsWithChildren> = ({ children }) => {
   const [stores, setStores] = useState<IStore[]>([]);
   const [storeId, setStoreIdState] = useState<number | null>(() => {

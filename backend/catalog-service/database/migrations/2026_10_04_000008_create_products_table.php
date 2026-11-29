@@ -19,7 +19,6 @@ return new class extends Migration
             $table->string('slug');
             $table->string('name');
             $table->text('description')->nullable();
-            // Минорные единицы (копейки) — чтобы float не протекал через репозиторий.
             $table->integer('price_minor');
             $table->char('currency', 3);
             $table->string('status')->default('draft');
@@ -27,9 +26,6 @@ return new class extends Migration
             $table->timestampTz('deleted_at')->nullable();
         });
 
-        // Уникальность sku/slug должна действовать только среди неудалённых товаров —
-        // обычный UNIQUE(store_id, sku) заблокировал бы повторное использование артикула
-        // после soft delete.
         DB::statement(
             'CREATE UNIQUE INDEX products_store_sku_unique ON products (store_id, sku) WHERE deleted_at IS NULL',
         );

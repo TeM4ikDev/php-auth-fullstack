@@ -22,7 +22,6 @@ final class ClosurePathCalculatorTest extends TestCase
     #[Test]
     public function a_child_node_inherits_its_parents_ancestry_one_level_deeper(): void
     {
-        // Родитель (id=1) — сам себе предок depth=0, и у него есть собственный предок depth=1 (id=5)
         $parentAncestry = [
             ['ancestor_id' => 5, 'depth' => 1],
             ['ancestor_id' => 1, 'depth' => 0],
@@ -48,7 +47,6 @@ final class ClosurePathCalculatorTest extends TestCase
     #[Test]
     public function it_rejects_making_a_category_a_child_of_its_own_descendant(): void
     {
-        // Узел 1 имеет потомков 1,2,3 — попытка сделать его ребёнком узла 3 создала бы цикл.
         $this->expectException(CategoryCycleException::class);
 
         ClosurePathCalculator::assertNoCycle(categoryId: 1, newParentId: 3, descendantIds: [1, 2, 3]);
@@ -58,21 +56,19 @@ final class ClosurePathCalculatorTest extends TestCase
     public function moving_under_an_unrelated_node_is_allowed(): void
     {
         ClosurePathCalculator::assertNoCycle(categoryId: 1, newParentId: 99, descendantIds: [1, 2, 3]);
-        $this->addToAssertionCount(1); // отсутствие исключения — это и есть проверка
+        $this->addToAssertionCount(1);
     }
 
     #[Test]
     public function subtree_move_recomputes_only_the_external_ancestor_rows(): void
     {
-        // Перемещаем узел X (relDepth 0) с ребёнком Y (relDepth 1) под новый родитель P,
-        // у которого есть собственный предок R (depth 1 относительно P).
         $subtreeRelativeDepths = [
-            ['descendant_id' => 100, 'depth' => 0], // X
-            ['descendant_id' => 101, 'depth' => 1], // Y
+            ['descendant_id' => 100, 'depth' => 0],
+            ['descendant_id' => 101, 'depth' => 1],
         ];
         $newParentAncestry = [
-            ['ancestor_id' => 1, 'depth' => 1], // R
-            ['ancestor_id' => 2, 'depth' => 0], // P (сам себе предок)
+            ['ancestor_id' => 1, 'depth' => 1],
+            ['ancestor_id' => 2, 'depth' => 0],
         ];
 
         $rows = ClosurePathCalculator::forSubtreeMove($subtreeRelativeDepths, $newParentAncestry);

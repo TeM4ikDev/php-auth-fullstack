@@ -62,7 +62,6 @@ final class EventConsumerRetryTest extends IntegrationTestCase
             self::QUEUE_PREFIX . '_dlx',
             self::QUEUE_PREFIX . '_events.dlq',
         );
-        // Короткие TTL — тест не должен ждать реальные production-задержки (5с/25с/125с)
         $this->retryConfig = new RetryConfig(2, [200, 200]);
         $this->connections = new RabbitMqConnectionFactory($this->rabbitConfig);
         $this->notifications = new MongoNotificationRepository(new MongoConfig(self::mongoUri(), self::mongoDatabase()));
@@ -110,7 +109,6 @@ final class EventConsumerRetryTest extends IntegrationTestCase
         RetryTopology::declare($channel, $this->rabbitConfig, $this->retryConfig);
 
         try {
-            // Попытка 1 — падает, уходит в retry.1 (TTL 200мс)
             $processor->process($dto, 1, null, null);
 
             $notificationId = $this->notifications->findAll(10, 0, [])[0]->id;
@@ -123,7 +121,6 @@ final class EventConsumerRetryTest extends IntegrationTestCase
             self::assertSame(2, $headers['x-attempt']);
             $redelivered->ack();
 
-            // Попытка 2 (последняя разрешённая) — снова падает, уходит в retry.2
             $processor->process($dto, (int) $headers['x-attempt'], (string) $headers['x-notification-id'], null);
             self::assertSame(NotificationStatus::Retrying, $this->notifications->findById($notificationId)->status);
 
@@ -134,7 +131,6 @@ final class EventConsumerRetryTest extends IntegrationTestCase
             self::assertSame(3, $headers2['x-attempt']);
             $redelivered2->ack();
 
-            // Попытка 3 — попытки исчерпаны (maxAttempts=2), уходит в DLQ
             $processor->process($dto, (int) $headers2['x-attempt'], (string) $headers2['x-notification-id'], null);
 
             $final = $this->notifications->findById($notificationId);
@@ -190,14 +186,12 @@ final class EventConsumerRetryTest extends IntegrationTestCase
                 try {
                     $channel->queue_purge($queue);
                 } catch (Throwable) {
-                    // Очередь могла быть ещё не объявлена в этом прогоне — не страшно
                 }
             }
 
             $channel->close();
             $connection->close();
         } catch (Throwable) {
-            // Брокер недоступен на teardown — не критично, следующий прогон почистит сам
         }
     }
 }

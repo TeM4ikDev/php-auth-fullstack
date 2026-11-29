@@ -16,7 +16,6 @@ final class RedisTokenBlacklistRepository implements TokenBlacklistRepositoryInt
 
     public function revoke(string $jti, int $ttlSeconds): void
     {
-        // Токен уже истёк сам по себе — блокировать нечего
         if ($ttlSeconds <= 0) {
             return;
         }

@@ -93,7 +93,6 @@ final class PublicListProductsRequest extends FormRequest
         return $ids;
     }
 
-    // Values are sorted so that the same selection always produces the same cache key.
     private function attributeValues(): array
     {
         $attributes = array_filter((array) $this->validated('attr', []), static fn (array $values): bool => $values !== []);

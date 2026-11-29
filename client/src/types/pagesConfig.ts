@@ -27,14 +27,11 @@ const routes = {
     NOT_FOUND: { path: '/404', label: 'Page not found', disabled: true },
 } satisfies Routes;
 
-/** "/" активен только на главной, остальные разделы — и на своих вложенных страницах */
 export const isRouteActive = (path: string, pathname: string): boolean =>
     path === "/" ? pathname === "/" : pathname.startsWith(path);
 
 export type RouteKey = keyof typeof routes;
 
-// Record<RouteKey, Route> instead of typeof routes: otherwise every route narrows
-// to its own literal shape and Object.values() loses the optional fields.
 export const RoutesConfig: Record<RouteKey, Route> = routes;
 
 class ApiConfig {

@@ -17,7 +17,6 @@ interface AttributeRepositoryInterface
 
     public function create(int $storeId, AttributeDto $data): AttributeResponseDto;
 
-    // Only the name changes: a new code or type would orphan existing product_attribute_values.
     public function update(int $storeId, int $id, AttributeDto $data): ?AttributeResponseDto;
 
     public function delete(int $storeId, int $id): bool;

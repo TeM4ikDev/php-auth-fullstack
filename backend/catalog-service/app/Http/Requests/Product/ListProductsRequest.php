@@ -7,7 +7,6 @@ namespace App\Http\Requests\Product;
 use App\Dto\Product\ProductFiltersDto;
 use Illuminate\Foundation\Http\FormRequest;
 
-/** Админский список — без ценовых/складских/атрибутивных фильтров, которые есть только у публичного листинга. */
 final class ListProductsRequest extends FormRequest
 {
     private const DEFAULT_PER_PAGE = 20;

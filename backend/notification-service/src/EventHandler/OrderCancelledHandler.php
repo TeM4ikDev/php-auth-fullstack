@@ -8,6 +8,5 @@ final class OrderCancelledHandler implements EventHandlerInterface
 {
     public function handle(array $payload, int $attempt, ?string $notificationId, ?string $eventId): void
     {
-        // Order Service не реализован в этом проекте — обработчик оставлен пустым
     }
 }

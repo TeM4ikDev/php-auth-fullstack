@@ -28,7 +28,6 @@ class catalogService {
                 categoryIds: filter.categoryIds,
                 minPrice: filter.minPrice,
                 maxPrice: filter.maxPrice,
-                // Laravel's `boolean` rule only accepts 1/0/"1"/"0" — not the "true"/"false" strings axios would send for a JS boolean
                 inStock: filter.inStock === undefined ? undefined : filter.inStock ? 1 : 0,
                 search: filter.search || undefined,
                 sort: filter.sort,

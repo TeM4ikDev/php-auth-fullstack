@@ -19,14 +19,12 @@ final class ReleaseStockService
     public function execute(string $orderId, string $reason): void
     {
         $this->transactionManager->transaction(function () use ($orderId): void {
-            // Уже released/expired или заказ никогда не резервировался в этом сервисе — no-op.
             foreach ($this->stock->lockReservationsByOrderId($orderId) as $reservation) {
                 $this->releaseOne($reservation, 'released');
             }
         });
     }
 
-    /** @param array{id: int, order_id: string, product_id: int, store_id: int, quantity: int} $reservation */
     private function releaseOne(array $reservation, string $newStatus): void
     {
         $stock = $this->stock->adjustReserved($reservation['store_id'], $reservation['product_id'], -$reservation['quantity']);

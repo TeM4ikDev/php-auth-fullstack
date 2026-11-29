@@ -6,7 +6,6 @@ namespace App\Dto\Category;
 
 final class CategoryAttributeResponseDto
 {
-    /** @param list<array{id: int, value: string}> $options только для type=enum */
     public function __construct(
         public readonly int $attributeId,
         public readonly string $code,

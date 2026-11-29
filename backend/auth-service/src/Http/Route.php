@@ -34,9 +34,6 @@ final class Route
         return $this->middleware;
     }
 
-    /**
-     * @return array<string, string>|null null — путь не совпал; пустой массив — совпал без параметров.
-     */
     public function match(string $path): ?array
     {
         if ($this->compiledPattern === null) {
@@ -56,7 +53,6 @@ final class Route
             return null;
         }
 
-        // preg_quote экранирует фигурные скобки, поэтому в шаблоне ищем уже экранированный вид
         $pattern = preg_replace_callback(
             self::PLACEHOLDER_PATTERN,
             static fn (array $m): string => '(?P<' . $m[1] . '>[^/]+)',

@@ -24,7 +24,6 @@ final class DemoProductSource
         );
     }
 
-    // The storefront lists products in creation order, so neighbouring rows must come from different categories.
     private function mixCategories(Collection $products): Collection
     {
         $groups = $products->groupBy('category');

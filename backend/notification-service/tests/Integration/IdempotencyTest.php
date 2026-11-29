@@ -19,7 +19,6 @@ use App\Service\RetryPolicy;
 use MongoDB\Client as MongoClient;
 use PHPUnit\Framework\Attributes\Test;
 
-/** Повторная доставка одного и того же eventId (redelivery неподтверждённого сообщения) не должна дублировать ни документ, ни письмо. */
 final class IdempotencyTest extends IntegrationTestCase
 {
     private MongoNotificationRepository $notifications;
@@ -77,10 +76,8 @@ final class IdempotencyTest extends IntegrationTestCase
         $eventId = bin2hex(random_bytes(16));
         $payload = ['id' => 999, 'name' => 'Idempotency', 'email' => $this->recipient];
 
-        // Первая доставка — отправляет письмо и помечает событие обработанным
         $this->handler->handle($payload, 1, null, $eventId);
 
-        // Повторная доставка того же eventId (например, redelivery неподтверждённого сообщения) — no-op
         $this->handler->handle($payload, 1, null, $eventId);
 
         self::assertSame(1, $this->notifications->countAll(['recipient' => $this->recipient]));

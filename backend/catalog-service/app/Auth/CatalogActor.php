@@ -6,7 +6,6 @@ namespace App\Auth;
 
 final class CatalogActor
 {
-    /** @param list<int> $storeIds */
     public function __construct(
         public readonly int $userId,
         public readonly bool $isSuperadmin,

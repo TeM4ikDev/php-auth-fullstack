@@ -10,8 +10,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Closure table: строка (ancestor=X, descendant=X, depth=0) есть для каждой категории —
-        // это даёт «все товары поддерева X» одним JOIN/IN по descendant_id без рекурсивных CTE.
         Schema::create('category_closure', function (Blueprint $table) {
             $table->foreignId('ancestor_id')->constrained('categories')->cascadeOnDelete();
             $table->foreignId('descendant_id')->constrained('categories')->cascadeOnDelete();

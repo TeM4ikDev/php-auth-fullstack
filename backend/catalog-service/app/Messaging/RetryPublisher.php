@@ -7,11 +7,6 @@ namespace App\Messaging;
 use PhpAmqpLib\Message\AMQPMessage;
 use PhpAmqpLib\Wire\AMQPTable;
 
-/**
- * Пересылает НЕУДАЧНО обработанные входящие сообщения (order.created, stock.release_requested)
- * в retry/DLX exchange'ы — отдельно от AmqpEventPublisher, который публикует НОВЫЕ бизнес-события
- * в app_events. Новое соединение на вызов: ошибки здесь редки, в отличие от обычной публикации.
- */
 final class RetryPublisher
 {
     public function __construct(

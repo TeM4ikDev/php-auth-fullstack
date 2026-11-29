@@ -13,7 +13,6 @@ return new class extends Migration
         Schema::create('product_images', function (Blueprint $table) {
             $table->id();
             $table->foreignId('product_id')->constrained('products')->cascadeOnDelete();
-            // Ключ объекта в S3-совместимом хранилище (products/{productId}/{uuid}.{ext}).
             $table->string('object_key');
             $table->string('original_name');
             $table->string('mime');

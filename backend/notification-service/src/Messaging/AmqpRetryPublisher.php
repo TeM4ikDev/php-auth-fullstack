@@ -12,7 +12,6 @@ use PhpAmqpLib\Connection\AMQPStreamConnection;
 use PhpAmqpLib\Message\AMQPMessage;
 use PhpAmqpLib\Wire\AMQPTable;
 
-/** Соединение переиспользуется между вызовами — notification-worker долгоживущий процесс. */
 final class AmqpRetryPublisher implements RetryPublisherInterface
 {
     private ?AMQPStreamConnection $connection = null;

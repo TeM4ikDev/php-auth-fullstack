@@ -92,11 +92,10 @@ final class ProductRepositoryTest extends RealDatabaseTestCase
         ]);
 
         $inSubtree = $this->seedProduct(priceMinor: 500, categoryId: $child->id);
-        $this->seedProduct(priceMinor: 500); // не в поддереве $this->categoryId... на самом деле тоже в нём
+        $this->seedProduct(priceMinor: 500);
 
         $result = $this->repository->getList(new ProductFiltersDto(storeId: $this->storeId, categoryIds: [$this->categoryId]));
 
-        // Оба товара лежат внутри поддерева корневой категории (сама категория — её предок с depth=0).
         self::assertSame(2, $result->total);
 
         $onlyChild = $this->repository->getList(new ProductFiltersDto(storeId: $this->storeId, categoryIds: [$child->id]));

@@ -7,10 +7,6 @@ namespace App\Messaging;
 use PhpAmqpLib\Channel\AMQPChannel;
 use PhpAmqpLib\Wire\AMQPTable;
 
-/**
- * Объявление retry/DLQ-топологии — вызывается и консьюмером, и паблишером ретраев,
- * поэтому вынесено в одно место, чтобы оба всегда объявляли одни и те же exchange/очереди.
- */
 final class RetryTopology
 {
     public static function declare(AMQPChannel $channel, RabbitMqConfig $config, RetryConfig $retryConfig): void

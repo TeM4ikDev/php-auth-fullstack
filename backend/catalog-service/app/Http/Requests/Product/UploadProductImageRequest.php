@@ -25,7 +25,6 @@ final class UploadProductImageRequest extends FormRequest
 
     public function uploadedImage(): UploadedFile
     {
-        /** @var UploadedFile $file */
         $file = $this->validated('image');
 
         return $file;

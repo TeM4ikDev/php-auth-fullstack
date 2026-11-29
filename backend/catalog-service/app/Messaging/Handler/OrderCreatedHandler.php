@@ -8,7 +8,6 @@ use App\Models\ProcessedEvent;
 use App\Services\Stock\ReserveStockService;
 use Illuminate\Support\Facades\DB;
 
-/** Тонкий, как контроллер: разобрать payload, проверить идемпотентность, вызвать один сервис. */
 final class OrderCreatedHandler
 {
     public function __construct(private readonly ReserveStockService $reserveStock)

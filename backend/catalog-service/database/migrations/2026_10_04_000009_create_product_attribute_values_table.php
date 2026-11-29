@@ -14,8 +14,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('product_id')->constrained('products')->cascadeOnDelete();
             $table->foreignId('attribute_id')->constrained('attributes')->cascadeOnDelete();
-            // Ровно одна из трёх колонок заполнена — какая зависит от attributes.type;
-            // проверяется в AttributeValueValidator, не на уровне БД.
             $table->string('value_string')->nullable();
             $table->decimal('value_number', 20, 6)->nullable();
             $table->boolean('value_bool')->nullable();

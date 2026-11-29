@@ -21,16 +21,13 @@ interface ProductRepositoryInterface
 
     public function existsSlug(int $storeId, string $slug): bool;
 
-    /** Создаёт товар + его нулевую строку stock. */
     public function create(int $storeId, ProductDto $data): ProductResponseDto;
 
     public function update(int $storeId, int $id, ProductDto $data): ProductResponseDto;
 
     public function softDelete(int $storeId, int $id): bool;
 
-    /** @param array<string, mixed> $attributeValues code => значение */
     public function syncAttributeValues(int $categoryId, int $productId, array $attributeValues): void;
 
-    /** @param list<int> $ids @return array<int, int> productId => storeId, без скоупа по сторy (для проверки cross-store заказа) */
     public function getStoreIdsByIds(array $ids): array;
 }

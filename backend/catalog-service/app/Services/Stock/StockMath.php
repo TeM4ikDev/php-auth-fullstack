@@ -11,11 +11,6 @@ final class StockMath
         return $quantity - $reserved;
     }
 
-    /**
-     * @param array<int, int> $availableByProductId productId => available
-     * @param array<int, int> $requestedByProductId productId => запрошенное количество
-     * @return array<int, array{requested: int, available: int}> дефициты, ключ — productId
-     */
     public static function findShortages(array $availableByProductId, array $requestedByProductId): array
     {
         $shortages = [];

@@ -8,11 +8,6 @@ use App\Exceptions\CategoryCycleException;
 
 final class ClosurePathCalculator
 {
-    /**
-     * @param list<array{ancestor_id: int, depth: int}> $parentAncestry строки closure родителя
-     *        (включая сам родитель с depth 0); для корневого узла — пустой массив
-     * @return list<array{ancestor_id: int, descendant_id: int, depth: int}>
-     */
     public static function forNewNode(int $newCategoryId, array $parentAncestry): array
     {
         $rows = [];
@@ -30,11 +25,6 @@ final class ClosurePathCalculator
         return $rows;
     }
 
-    /**
-     * Нельзя сделать категорию потомком самой себя или собственного потомка.
-     *
-     * @param list<int> $descendantIds все descendant_id перемещаемого узла (включая сам узел)
-     */
     public static function assertNoCycle(int $categoryId, int $newParentId, array $descendantIds): void
     {
         if ($newParentId === $categoryId || in_array($newParentId, $descendantIds, true)) {
@@ -42,18 +32,6 @@ final class ClosurePathCalculator
         }
     }
 
-    /**
-     * Пересчёт closure для перемещённого поддерева. Возвращает только строки «внешний предок →
-     * узел поддерева» — ровно те, что нужно вставить взамен удалённых старых внешних строк.
-     * Внутренние связи поддерева (узел → его собственные потомки, включая self-строки с depth=0)
-     * переносом родителя не затрагиваются и не должны ни удаляться, ни пересоздаваться.
-     *
-     * @param list<array{descendant_id: int, depth: int}> $subtreeRelativeDepths глубина внутри
-     *        поддерева относительно перемещаемого узла (0 для самого узла)
-     * @param list<array{ancestor_id: int, depth: int}> $newParentAncestry строки closure нового
-     *        родителя (включая его самого с depth 0); пустой массив — узел становится корневым
-     * @return list<array{ancestor_id: int, descendant_id: int, depth: int}>
-     */
     public static function forSubtreeMove(array $subtreeRelativeDepths, array $newParentAncestry): array
     {
         $rows = [];

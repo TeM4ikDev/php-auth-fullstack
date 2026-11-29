@@ -55,10 +55,6 @@ final class EventConsumer
             ? $message->get('application_headers')->getNativeData()
             : [];
 
-        // Конверт {eventId,type,occurredAt,version,payload} — формат auth-service/catalog-service.
-        // Сообщения собственной retry-цепочки (AmqpRetryPublisher) и издатели, которые конверт пока
-        // не отправляют, несут сырой payload напрямую — для них eventId недоступен, дедупликация
-        // по eventId просто не применяется (дедуп retry-цепочки и так покрыт notificationId).
         $isEnvelope = isset($body['eventId'], $body['type'], $body['payload']) && is_array($body['payload']);
 
         $payload = $isEnvelope ? $body['payload'] : $body;
@@ -66,8 +62,6 @@ final class EventConsumer
             ? (string) $body['eventId']
             : (isset($headers['x-event-id']) && $headers['x-event-id'] !== '' ? (string) $headers['x-event-id'] : null);
 
-        // x-event переопределяет routing key — после dead-letter'а через fanout requeue исходный routing
-        // key теряется (сообщение приходит с routing key retry-очереди), поэтому имя события несём в заголовке
         $event = $isEnvelope
             ? (string) $body['type']
             : (isset($headers['x-event']) ? (string) $headers['x-event'] : $message->getRoutingKey());
@@ -84,7 +78,6 @@ final class EventConsumer
 
         $handler?->handle($payload, $attempt, $notificationId, $eventId);
 
-        // Успех/неуспех уже зафиксирован статусом в Mongo, а retry поставлен в очередь при необходимости
         $message->ack();
     }
 }

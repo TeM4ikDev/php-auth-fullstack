@@ -27,9 +27,6 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         $this->app->singleton(
@@ -74,11 +71,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(EventPublisherInterface::class, AmqpEventPublisher::class);
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
-        //
     }
 }

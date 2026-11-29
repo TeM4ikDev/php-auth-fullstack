@@ -48,7 +48,6 @@ final class CategoryRepository implements CategoryRepositoryInterface
         return $query->exists();
     }
 
-    // Soft-deleted products still reference the category, so the foreign key would block the delete as well.
     public function hasProducts(int $categoryId): bool
     {
         return Product::withTrashed()

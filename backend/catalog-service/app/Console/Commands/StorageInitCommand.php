@@ -8,7 +8,6 @@ use Aws\S3\S3Client;
 use Illuminate\Console\Command;
 use Throwable;
 
-/** Идемпотентно создаёт бакет для изображений товаров — безопасно гонять при каждом деплое. */
 final class StorageInitCommand extends Command
 {
     protected $signature = 'catalog:storage-init';
@@ -52,7 +51,6 @@ final class StorageInitCommand extends Command
             ]);
             $this->info('Public-read bucket policy applied.');
         } catch (Throwable $e) {
-            // Мок-хранилище может не поддерживать bucket policy — не фатально, объекты всё равно читаются публично.
             $this->warn('Could not set bucket policy: ' . $e->getMessage());
         }
 

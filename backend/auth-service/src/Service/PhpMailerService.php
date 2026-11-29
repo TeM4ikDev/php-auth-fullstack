@@ -14,8 +14,6 @@ final class PhpMailerService implements MailerInterface
 
     public function send(string $to, string $subject, string $body): void
     {
-        // PHPMailer — синглтон на весь процесс; addAddress аддитивен, без очистки
-        // адреса из предыдущего письма накопились бы в следующем
         $this->mailer->clearAddresses();
         $this->mailer->addAddress($to);
         $this->mailer->Subject = $subject;

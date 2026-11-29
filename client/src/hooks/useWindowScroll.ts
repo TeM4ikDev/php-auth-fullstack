@@ -3,7 +3,6 @@ import { useLocation, useNavigationType } from "react-router-dom";
 
 const SCROLL_TOP_THRESHOLD = 400;
 
-/** Скролл страницы: новая страница открывается сверху, "назад" возвращает на прежнее место */
 export const useWindowScroll = () => {
     const [showScrollTop, setShowScrollTop] = useState(false);
     const positions = useRef(new Map<string, number>());

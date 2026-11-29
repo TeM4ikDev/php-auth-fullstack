@@ -49,7 +49,6 @@ final class AuthMiddleware implements MiddlewareInterface
             throw new UnauthenticatedException();
         }
 
-        // Бан проверяется на каждом запросе, поэтому действует сразу, не дожидаясь истечения токена
         if ($user->banned) {
             throw new ForbiddenException('Your account has been banned.');
         }

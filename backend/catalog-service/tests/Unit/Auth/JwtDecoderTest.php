@@ -14,7 +14,6 @@ use Tests\TestCase;
 
 final class JwtDecoderTest extends TestCase
 {
-    // firebase/php-jwt требует ключ не короче 32 байт для HS256
     private const SECRET = 'test-secret-at-least-32-bytes-long!!';
 
     private JwtDecoder $decoder;

@@ -11,7 +11,6 @@ use App\Repository\NotificationRepositoryInterface;
 use App\Repository\ProcessedEventRepositoryInterface;
 use Throwable;
 
-/** Оркестратор отправки+ретраев: единственное место, которое решает markSent/markRetrying/markFailed. */
 final class NotificationProcessor implements NotificationProcessorInterface
 {
     public function __construct(
@@ -23,12 +22,6 @@ final class NotificationProcessor implements NotificationProcessorInterface
     ) {
     }
 
-    /**
-     * eventId приходит из конверта события (см. EventConsumer) и отсутствует у сообщений из
-     * собственной retry-цепочки — туда дедупликацию уже обеспечивает notificationId. Отметка
-     * "обработано" ставится только ПОСЛЕ успешной отправки — иначе неудачная попытка никогда
-     * не попадёт на повторную доставку.
-     */
     public function process(CreateNotificationDto $dto, int $attempt, ?string $notificationId, ?string $eventId): void
     {
         if ($eventId !== null && $this->processedEvents->isProcessed($eventId)) {

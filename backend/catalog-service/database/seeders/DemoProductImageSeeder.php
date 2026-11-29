@@ -79,7 +79,6 @@ final class DemoProductImageSeeder extends Seeder
         }
     }
 
-    // Variants of one product share their photos, so each URL is fetched once per run.
     private function download(string $url): ?string
     {
         if (array_key_exists($url, $this->downloads)) {

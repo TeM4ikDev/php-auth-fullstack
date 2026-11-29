@@ -16,7 +16,6 @@ interface HomeCatalog {
 
 const EMPTY: HomeCatalog = { storeId: null, categories: [], products: [], total: 0, inStockTotal: 0 };
 
-/** Всё, что главная показывает о первом сторе: категории, первые товары и два счётчика */
 export const useHomeCatalog = () => {
     const [data, setData] = useState<HomeCatalog>(EMPTY);
     const [isLoading, setIsLoading] = useState(true);

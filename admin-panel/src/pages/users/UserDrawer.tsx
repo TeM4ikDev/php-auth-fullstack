@@ -12,7 +12,6 @@ import { UserTags } from "./tags";
 const { Text } = Typography;
 
 interface Props {
-  /** null: the drawer is closed */
   userId: string | null;
   onClose: () => void;
 }

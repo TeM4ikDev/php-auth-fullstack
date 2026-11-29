@@ -9,12 +9,6 @@ use MongoDB\BSON\UTCDateTime;
 use MongoDB\Client;
 use MongoDB\Collection;
 
-/**
- * Защита от дублей при повторной доставке одного и того же события (например, redelivery
- * неподтверждённого сообщения после сбоя consumer'а до ack). eventId приходит из конверта
- * {eventId,type,occurredAt,version,payload} — см. EventConsumer. TTL на processedAt — запись
- * не растёт неограниченно, старые отметки не нужны для дедупликации свежих событий.
- */
 final class MongoProcessedEventRepository implements ProcessedEventRepositoryInterface
 {
     private const TTL_SECONDS = 30 * 24 * 60 * 60;

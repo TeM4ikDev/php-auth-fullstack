@@ -8,8 +8,6 @@ use App\Controller\ProfileController;
 use App\Http\Middleware\AuthMiddleware;
 use App\Http\Middleware\RequireAdminMiddleware;
 
-/** @var App\Http\Router $router */
-
 $router->post('/api/auth/register', [AuthController::class, 'register']);
 $router->post('/api/auth/login', [AuthController::class, 'login']);
 $router->post('/api/auth/verify-email', [AuthController::class, 'verifyEmail']);

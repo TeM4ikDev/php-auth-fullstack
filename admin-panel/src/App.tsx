@@ -36,7 +36,6 @@ import { authProvider } from "./providers/auth";
 import { catalogDataProvider } from "./providers/catalog";
 import { dataProvider, notificationsDataProvider } from "./providers/data";
 
-/** Analyst не видит users — первый доступный ему ресурс это notifications. */
 const IndexRedirect = () => {
   const { data, isLoading } = useCan({ resource: "users", action: "list" });
 

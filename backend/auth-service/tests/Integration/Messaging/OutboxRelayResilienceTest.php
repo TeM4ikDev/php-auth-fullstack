@@ -14,11 +14,6 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Tests\Integration\DatabaseTestCase;
 
-/**
- * Своя PDO-коннекция (не через DatabaseTestCase::$pdo): OutboxRelay сам открывает транзакцию
- * внутри PdoOutboxRepository::transaction(), а PDO не умеет вкладывать beginTransaction() —
- * общая обёртка из DatabaseTestCase тут конфликтовала бы. Чистим вручную в tearDown.
- */
 final class OutboxRelayResilienceTest extends TestCase
 {
     private const ROUTING_KEY = 'test.outbox.resilience';
@@ -62,7 +57,6 @@ final class OutboxRelayResilienceTest extends TestCase
         self::assertSame(1, (int) $row['attempts']);
         self::assertNotNull($row['last_error']);
 
-        // "Брокер снова доступен" — тот же relay, но с рабочим publisher'ом.
         $workingRelay = new OutboxRelay(
             $outbox,
             new AmqpEventPublisher(new RabbitMqConnectionFactory($workingConfig), $workingConfig),

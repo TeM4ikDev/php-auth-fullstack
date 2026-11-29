@@ -7,7 +7,6 @@ namespace App\Messaging;
 use App\Repository\OutboxRepositoryInterface;
 use Throwable;
 
-/** Единственный процесс на сервис — обычный FOR UPDATE без SKIP LOCKED достаточен. */
 final class OutboxRelay
 {
     private const BATCH_LIMIT = 50;
@@ -42,7 +41,6 @@ final class OutboxRelay
         });
     }
 
-    /** @param array<string, mixed> $row */
     private function publishOne(array $row): void
     {
         try {

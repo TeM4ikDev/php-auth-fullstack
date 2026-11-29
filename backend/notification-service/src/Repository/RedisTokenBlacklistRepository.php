@@ -8,7 +8,6 @@ use Predis\Client;
 
 final class RedisTokenBlacklistRepository implements TokenBlacklistRepositoryInterface
 {
-    // Тот же префикс, что и в auth-service — оба сервиса читают/пишут один и тот же Redis
     private const KEY_PREFIX = 'blacklist:';
 
     public function __construct(private readonly Client $redis)

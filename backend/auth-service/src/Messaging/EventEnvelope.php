@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Messaging;
 
-/** Конверт на проводе: {eventId, type, occurredAt, version, payload} — тот же формат, что в catalog-service. */
 final class EventEnvelope
 {
     public function __construct(
@@ -16,7 +15,6 @@ final class EventEnvelope
     ) {
     }
 
-    /** @param array<string, mixed> $row */
     public static function fromOutboxRow(array $row): self
     {
         return new self(
@@ -28,7 +26,6 @@ final class EventEnvelope
         );
     }
 
-    /** @return array<string, mixed> */
     public function toArray(): array
     {
         return [

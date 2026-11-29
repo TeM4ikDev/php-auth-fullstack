@@ -52,7 +52,6 @@ class UserStore {
         runInAction(() => this.login(user));
     };
 
-    // Регистрация не логинит: сначала нужно подтвердить email по ссылке из письма
     signUp = async (payload: IRegisterPayload) => {
         await AuthService.register(payload);
     };
@@ -73,7 +72,6 @@ class UserStore {
         runInAction(() => this.logout());
     };
 
-    /** Пользовательский "выйти" — в отличие от logout(), ещё и отзывает сессию на бэкенде. */
     signOut = async () => {
         try {
             await AuthService.logout(getRefreshTokenFromLocalStorage());

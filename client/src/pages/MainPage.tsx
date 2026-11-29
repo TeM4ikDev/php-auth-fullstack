@@ -17,7 +17,6 @@ const HERO_SIZE = 4;
 export const MainPage = observer(() => {
     const { userStore: { isAuth } } = useStore();
     const { storeId, categories, products, total, inStockTotal, isLoading } = useHomeCatalog();
-    // в ленте то, чего нет на первой полке; если товаров мало — показываем все
     const stripProducts = products.length > HERO_SIZE ? products.slice(HERO_SIZE) : products;
 
     return (
