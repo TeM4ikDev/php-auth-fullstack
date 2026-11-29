@@ -82,7 +82,7 @@ export const catalogDataProvider: DataProvider = {
       return { data: record as TData };
     }
 
-    const result = await request<{ data: TData }>(`catalog/products/${id}`, { query: storeQuery(resource, meta) });
+    const result = await request<{ data: TData }>(`${RESOURCE_PATH.products}/${id}`, { query: storeQuery(resource, meta) });
 
     return { data: result.data };
   },
