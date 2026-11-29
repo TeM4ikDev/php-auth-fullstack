@@ -9,27 +9,38 @@ use App\Dto\Product\ProductDto;
 use App\Dto\Product\ProductResponseDto;
 use App\Exceptions\ProductNotFoundException;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
+use App\Repositories\Interfaces\CategoryRepositoryInterface;
 use App\Repositories\Interfaces\OutboxRepositoryInterface;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
-use Illuminate\Support\Facades\Cache;
+use App\Services\Cache\CatalogCache;
+use App\Services\Product\AttributeValues\AttributeValueResolver;
 
 final class UpdateProductService
 {
     public function __construct(
         private readonly ProductRepositoryInterface $products,
+        private readonly CategoryRepositoryInterface $categories,
         private readonly TransactionManagerInterface $transactionManager,
         private readonly OutboxRepositoryInterface $outbox,
-    ) {
-    }
+        private readonly AttributeValueResolver $attributeValues,
+        private readonly CatalogCache $cache,
+    ) {}
 
-    public function execute(int $storeId, int $productId, ProductDto $dto): ProductResponseDto
+    public function execute(int $productId, ProductDto $dto): ProductResponseDto
     {
-        if ($this->products->getById($storeId, $productId) === null) {
-            throw new ProductNotFoundException;
+        $current = $this->products->getById($dto->storeId, $productId)
+            ?? throw new ProductNotFoundException;
+
+        if (! $dto->hasDescription) {
+            $dto = $dto->withDescription($current->description);
         }
 
-        $product = $this->transactionManager->transaction(function () use ($storeId, $productId, $dto): ProductResponseDto {
-            $product = $this->products->update($storeId, $productId, $dto)
+        $values = $dto->attributeValues === null
+            ? null
+            : $this->attributeValues->resolve($this->categories->getAttributes($current->categoryId), $dto->attributeValues);
+
+        $product = $this->transactionManager->transaction(function () use ($productId, $dto, $values): ProductResponseDto {
+            $product = $this->products->update($productId, $dto, $values)
                 ?? throw new ProductNotFoundException;
 
             $this->outbox->record(OutboxEventDto::productUpdated($product));
@@ -37,7 +48,7 @@ final class UpdateProductService
             return $product;
         });
 
-        Cache::tags(["store:{$storeId}:products"])->flush();
+        $this->cache->products($dto->storeId)->flush();
 
         return $product;
     }

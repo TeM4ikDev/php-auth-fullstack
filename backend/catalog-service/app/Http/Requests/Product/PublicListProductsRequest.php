@@ -6,6 +6,7 @@ namespace App\Http\Requests\Product;
 
 use App\Dto\Product\ProductFiltersDto;
 use App\Enums\ProductSort;
+use App\Enums\ProductStatus;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
@@ -51,7 +52,7 @@ final class PublicListProductsRequest extends FormRequest
         ];
     }
 
-    public function toFilter(): ProductFiltersDto
+    public function toDto(): ProductFiltersDto
     {
         $perPage = min((int) ($this->input('perPage') ?? self::DEFAULT_PER_PAGE), self::MAX_PER_PAGE);
 
@@ -62,7 +63,7 @@ final class PublicListProductsRequest extends FormRequest
             maxPriceMinor: $this->filled('maxPrice') ? (int) $this->input('maxPrice') : null,
             inStock: $this->has('inStock') ? $this->boolean('inStock') : null,
             attributes: $this->attributeValues(),
-            status: 'active',
+            status: ProductStatus::Active->value,
             page: (int) ($this->input('page') ?? 1),
             perPage: max(1, $perPage),
             search: $this->filled('search') ? $this->string('search')->trim()->toString() : null,

@@ -7,11 +7,14 @@ namespace App\Services\Category;
 use App\Exceptions\CategoryHasProductsException;
 use App\Exceptions\CategoryNotFoundException;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
-use Illuminate\Support\Facades\Cache;
+use App\Services\Cache\CatalogCache;
 
 final class DeleteCategoryService
 {
-    public function __construct(private readonly CategoryRepositoryInterface $categories) {}
+    public function __construct(
+        private readonly CategoryRepositoryInterface $categories,
+        private readonly CatalogCache $cache,
+    ) {}
 
     public function execute(int $storeId, int $categoryId): void
     {
@@ -25,6 +28,6 @@ final class DeleteCategoryService
 
         $this->categories->delete($storeId, $categoryId);
 
-        Cache::tags(["store:{$storeId}:categories"])->flush();
+        $this->cache->categories($storeId)->flush();
     }
 }

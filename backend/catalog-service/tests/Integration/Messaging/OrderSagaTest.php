@@ -4,25 +4,23 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Messaging;
 
-use App\Messaging\AmqpEventPublisher;
-use App\Messaging\EventPublisherInterface;
-use App\Messaging\Handler\OrderCreatedHandler;
-use App\Messaging\Handler\StockReleaseRequestedHandler;
+use App\Dto\Messaging\EventEnvelopeDto;
+use App\Events\OrderCreatedEvent;
+use App\Events\StockReleaseRequestedEvent;
 use App\Models\Category;
 use App\Models\OutboxEvent;
 use App\Models\Product;
 use App\Models\Stock;
 use App\Models\Store;
+use App\Services\Messaging\AmqpEventPublisher;
+use App\Services\Messaging\AmqpMessageFactory;
+use App\Services\Messaging\EventPublisherInterface;
 use App\Services\Messaging\RelayOutboxService;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 
 final class OrderSagaTest extends MessagingTestCase
 {
-    private OrderCreatedHandler $orderCreated;
-
-    private StockReleaseRequestedHandler $releaseRequested;
-
     private int $storeId;
 
     private int $productId;
@@ -31,10 +29,7 @@ final class OrderSagaTest extends MessagingTestCase
     {
         parent::setUp();
 
-        $this->app->bind(EventPublisherInterface::class, fn () => new AmqpEventPublisher($this->connections, $this->amqpConfig));
-
-        $this->orderCreated = $this->app->make(OrderCreatedHandler::class);
-        $this->releaseRequested = $this->app->make(StockReleaseRequestedHandler::class);
+        $this->app->bind(EventPublisherInterface::class, fn () => new AmqpEventPublisher($this->connections, $this->amqpConfig, $this->app->make(AmqpMessageFactory::class)));
 
         $this->channel()->queue_bind($this->amqpConfig->queue, $this->amqpConfig->exchange, 'stock.reserved');
         $this->channel()->queue_bind($this->amqpConfig->queue, $this->amqpConfig->exchange, 'stock.changed');
@@ -57,7 +52,7 @@ final class OrderSagaTest extends MessagingTestCase
     {
         $orderId = 'order-' . bin2hex(random_bytes(4));
 
-        $this->orderCreated->handle((string) Str::uuid(), [
+        $this->orderCreated((string) Str::uuid(), [
             'orderId' => $orderId,
             'storeId' => $this->storeId,
             'items' => [['productId' => $this->productId, 'quantity' => 3]],
@@ -90,7 +85,7 @@ final class OrderSagaTest extends MessagingTestCase
     {
         $orderId = 'order-' . bin2hex(random_bytes(4));
 
-        $this->orderCreated->handle((string) Str::uuid(), [
+        $this->orderCreated((string) Str::uuid(), [
             'orderId' => $orderId,
             'storeId' => $this->storeId,
             'items' => [['productId' => $this->productId, 'quantity' => 999]],
@@ -109,8 +104,8 @@ final class OrderSagaTest extends MessagingTestCase
         $payload = ['orderId' => $orderId, 'storeId' => $this->storeId, 'items' => [['productId' => $this->productId, 'quantity' => 2]]];
         $eventId = (string) Str::uuid();
 
-        $this->orderCreated->handle($eventId, $payload);
-        $this->orderCreated->handle($eventId, $payload);
+        $this->orderCreated($eventId, $payload);
+        $this->orderCreated($eventId, $payload);
 
         self::assertSame(2, Stock::query()->where('product_id', $this->productId)->first()->reserved, 'Second delivery with the same eventId must be a no-op.');
 
@@ -122,21 +117,31 @@ final class OrderSagaTest extends MessagingTestCase
     public function stock_release_requested_frees_the_reservation_and_is_idempotent(): void
     {
         $orderId = 'order-' . bin2hex(random_bytes(4));
-        $this->orderCreated->handle((string) Str::uuid(), [
+        $this->orderCreated((string) Str::uuid(), [
             'orderId' => $orderId, 'storeId' => $this->storeId,
             'items' => [['productId' => $this->productId, 'quantity' => 4]],
         ]);
 
         $releaseEventId = (string) Str::uuid();
-        $this->releaseRequested->handle($releaseEventId, ['orderId' => $orderId, 'reason' => 'payment_failed']);
+        $this->releaseRequested($releaseEventId, ['orderId' => $orderId, 'reason' => 'payment_failed']);
 
         self::assertSame(0, Stock::query()->where('product_id', $this->productId)->first()->reserved);
 
         $before = OutboxEvent::query()->where('routing_key', 'stock.changed')->count();
-        $this->releaseRequested->handle($releaseEventId, ['orderId' => $orderId, 'reason' => 'payment_failed']);
+        $this->releaseRequested($releaseEventId, ['orderId' => $orderId, 'reason' => 'payment_failed']);
         $after = OutboxEvent::query()->where('routing_key', 'stock.changed')->count();
 
         self::assertSame($before, $after);
+    }
+
+    private function orderCreated(string $eventId, array $payload): void
+    {
+        event(OrderCreatedEvent::fromEnvelope(new EventEnvelopeDto($eventId, 'order.created', '', 1, $payload)));
+    }
+
+    private function releaseRequested(string $eventId, array $payload): void
+    {
+        event(StockReleaseRequestedEvent::fromEnvelope(new EventEnvelopeDto($eventId, 'stock.release_requested', '', 1, $payload)));
     }
 
     private function relayOutbox(): void

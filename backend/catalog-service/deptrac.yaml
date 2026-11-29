@@ -20,14 +20,13 @@ deptrac:
         - { type: classLike, value: '^App\\Console\\.*' }
     - name: Listener
       collectors:
-        - { type: classLike, value: '^App\\(Listeners|Messaging\\Handler)\\.*' }
+        - { type: classLike, value: '^App\\Listeners\\.*' }
     - name: Event
       collectors:
         - { type: classLike, value: '^App\\Events\\.*' }
     - name: Service
       collectors:
-        - { type: classLike, value: '^App\\(Services|Auth)\\.*' }
-        - { type: classLike, value: '^App\\Messaging\\(?!Handler\\).*' }
+        - { type: classLike, value: '^App\\Services\\.*' }
     - name: RepositoryInterface
       collectors:
         - { type: classLike, value: '^App\\Repositories\\Interfaces\\.*' }

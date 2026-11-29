@@ -8,6 +8,8 @@ use App\Dto\Outbox\OutboxEventDto;
 use App\Dto\Outbox\OutboxMessageResponseDto;
 use App\Models\OutboxEvent;
 use App\Repositories\Interfaces\OutboxRepositoryInterface;
+use DateTimeInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
 final class OutboxRepository implements OutboxRepositoryInterface
@@ -25,6 +27,7 @@ final class OutboxRepository implements OutboxRepositoryInterface
     {
         return OutboxEvent::query()
             ->whereNull('published_at')
+            ->where(static fn (Builder $query) => $query->whereNull('next_attempt_at')->orWhere('next_attempt_at', '<=', now()))
             ->orderBy('id')
             ->limit($limit)
             ->lockForUpdate()
@@ -38,8 +41,11 @@ final class OutboxRepository implements OutboxRepositoryInterface
         OutboxEvent::query()->whereKey($id)->update(['published_at' => now()]);
     }
 
-    public function markFailed(int $id, string $error): void
+    public function markFailed(int $id, string $error, DateTimeInterface $nextAttemptAt): void
     {
-        OutboxEvent::query()->whereKey($id)->increment('attempts', 1, ['last_error' => $error]);
+        OutboxEvent::query()->whereKey($id)->increment('attempts', 1, [
+            'last_error' => $error,
+            'next_attempt_at' => $nextAttemptAt,
+        ]);
     }
 }

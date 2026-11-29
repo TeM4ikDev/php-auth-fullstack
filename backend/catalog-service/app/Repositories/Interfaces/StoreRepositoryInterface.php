@@ -15,6 +15,8 @@ interface StoreRepositoryInterface
 
     public function existsSlug(string $slug): bool;
 
+    public function isActive(int $id): bool;
+
     public function hasProducts(int $id): bool;
 
     public function create(StoreDto $data): StoreResponseDto;

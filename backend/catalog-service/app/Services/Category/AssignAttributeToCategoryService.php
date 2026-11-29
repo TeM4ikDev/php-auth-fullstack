@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Category;
 
+use App\Dto\Category\AssignAttributeDto;
 use App\Exceptions\AttributeNotFoundException;
 use App\Exceptions\CategoryNotFoundException;
 use App\Repositories\Interfaces\AttributeRepositoryInterface;
@@ -16,16 +17,16 @@ final class AssignAttributeToCategoryService
         private readonly AttributeRepositoryInterface $attributes,
     ) {}
 
-    public function execute(int $storeId, int $categoryId, int $attributeId, bool $isRequired, int $position): void
+    public function execute(AssignAttributeDto $dto): void
     {
-        if ($this->categories->getById($storeId, $categoryId) === null) {
+        if ($this->categories->getById($dto->storeId, $dto->categoryId) === null) {
             throw new CategoryNotFoundException;
         }
 
-        if ($this->attributes->getById($storeId, $attributeId) === null) {
+        if ($this->attributes->getById($dto->storeId, $dto->attributeId) === null) {
             throw new AttributeNotFoundException;
         }
 
-        $this->categories->assignAttribute($categoryId, $attributeId, $isRequired, $position);
+        $this->categories->assignAttribute($dto);
     }
 }

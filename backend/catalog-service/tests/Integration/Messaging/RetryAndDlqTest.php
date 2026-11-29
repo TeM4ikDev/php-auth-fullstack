@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Messaging;
 
-use App\Messaging\RetryPublisher;
+use App\Dto\Messaging\EventEnvelopeDto;
+use App\Dto\Messaging\RetryMessageDto;
+use App\Services\Messaging\AmqpMessageFactory;
+use App\Services\Messaging\RetryPublisher;
 use PHPUnit\Framework\Attributes\Test;
 
 final class RetryAndDlqTest extends MessagingTestCase
@@ -15,13 +18,13 @@ final class RetryAndDlqTest extends MessagingTestCase
     {
         parent::setUp();
 
-        $this->retryPublisher = new RetryPublisher($this->connections, $this->amqpConfig);
+        $this->retryPublisher = new RetryPublisher($this->connections, $this->amqpConfig, $this->app->make(AmqpMessageFactory::class));
     }
 
     #[Test]
     public function a_failed_message_comes_back_to_the_main_queue_with_an_incremented_attempt(): void
     {
-        $this->retryPublisher->scheduleRetry('event-1', 'order.created', ['eventId' => 'event-1'], failedAttempt: 1);
+        $this->retryPublisher->scheduleRetry($this->message('event-1', 'order.created', attempt: 1));
 
         $message = $this->waitForMessage($this->amqpConfig->queue, 3000);
 
@@ -35,7 +38,7 @@ final class RetryAndDlqTest extends MessagingTestCase
     #[Test]
     public function exhausting_retries_sends_the_message_to_the_dlq(): void
     {
-        $this->retryPublisher->sendToDlq('event-2', 'stock.release_requested', ['eventId' => 'event-2'], attempt: 2);
+        $this->retryPublisher->sendToDlq($this->message('event-2', 'stock.release_requested', attempt: 2));
 
         $message = $this->waitForMessage($this->amqpConfig->dlqQueue, 2000);
 
@@ -43,5 +46,10 @@ final class RetryAndDlqTest extends MessagingTestCase
 
         $headers = $message->get('application_headers')->getNativeData();
         self::assertSame(2, $headers['x-attempt']);
+    }
+
+    private function message(string $eventId, string $event, int $attempt): RetryMessageDto
+    {
+        return new RetryMessageDto(new EventEnvelopeDto($eventId, $event, '', 1, []), $event, $attempt);
     }
 }

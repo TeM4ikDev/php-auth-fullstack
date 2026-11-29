@@ -11,7 +11,7 @@ final class ReleaseExpiredCommand extends Command
 {
     protected $signature = 'catalog:release-expired';
 
-    protected $description = 'Освободить резервы стока с истёкшим expires_at';
+    protected $description = 'Release stock reservations whose expires_at has passed';
 
     public function __construct(private readonly ReleaseExpiredReservationsService $releaseExpiredReservations)
     {

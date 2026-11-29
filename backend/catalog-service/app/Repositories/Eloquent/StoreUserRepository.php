@@ -34,4 +34,9 @@ final class StoreUserRepository implements StoreUserRepositoryInterface
     {
         StoreUser::create(['user_id' => $userId, 'store_id' => null, 'role' => StoreRole::Superadmin->value]);
     }
+
+    public function addStoreAdmin(int $userId, int $storeId): void
+    {
+        StoreUser::create(['user_id' => $userId, 'store_id' => $storeId, 'role' => StoreRole::StoreAdmin->value]);
+    }
 }

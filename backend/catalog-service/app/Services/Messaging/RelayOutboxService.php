@@ -4,16 +4,17 @@ declare(strict_types=1);
 
 namespace App\Services\Messaging;
 
+use App\Dto\Messaging\EventEnvelopeDto;
 use App\Dto\Outbox\OutboxMessageResponseDto;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
-use App\Messaging\EventEnvelope;
-use App\Messaging\EventPublisherInterface;
 use App\Repositories\Interfaces\OutboxRepositoryInterface;
 use Throwable;
 
 final class RelayOutboxService
 {
     private const BATCH_LIMIT = 50;
+
+    private const MAX_BACKOFF_SECONDS = 300;
 
     public function __construct(
         private readonly OutboxRepositoryInterface $outbox,
@@ -39,16 +40,19 @@ final class RelayOutboxService
     private function publish(OutboxMessageResponseDto $message): bool
     {
         try {
-            $envelope = EventEnvelope::fromOutboxMessage($message);
-
-            $this->publisher->publish($envelope->type, $envelope->toArray());
+            $this->publisher->publish(EventEnvelopeDto::fromOutboxMessage($message));
             $this->outbox->markPublished($message->id);
 
             return true;
         } catch (Throwable $e) {
-            $this->outbox->markFailed($message->id, $e->getMessage());
+            $this->outbox->markFailed($message->id, $e->getMessage(), now()->addSeconds($this->backoffSeconds($message->attempts)));
 
             return false;
         }
+    }
+
+    private function backoffSeconds(int $previousAttempts): int
+    {
+        return (int) min(2 ** min($previousAttempts + 1, 16), self::MAX_BACKOFF_SECONDS);
     }
 }

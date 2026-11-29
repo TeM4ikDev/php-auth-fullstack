@@ -8,14 +8,16 @@ use App\Exceptions\ProductImageNotFoundException;
 use App\Exceptions\ProductNotFoundException;
 use App\Repositories\Interfaces\ProductImageRepositoryInterface;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Storage;
+use App\Services\Cache\CatalogCache;
+use App\Services\Media\ProductImageStorage;
 
 final class DeleteProductImageService
 {
     public function __construct(
         private readonly ProductRepositoryInterface $products,
         private readonly ProductImageRepositoryInterface $images,
+        private readonly CatalogCache $cache,
+        private readonly ProductImageStorage $storage,
     ) {}
 
     public function execute(int $storeId, int $productId, int $imageId): void
@@ -30,9 +32,9 @@ final class DeleteProductImageService
             throw new ProductImageNotFoundException;
         }
 
-        Storage::disk('media')->delete($objectKey);
+        $this->storage->delete([$objectKey]);
         $this->images->delete($imageId);
 
-        Cache::tags(["store:{$storeId}:products"])->flush();
+        $this->cache->products($storeId)->flush();
     }
 }

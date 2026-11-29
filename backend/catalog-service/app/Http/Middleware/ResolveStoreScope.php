@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
-use App\Auth\CatalogActor;
+use App\Dto\Auth\CatalogActorDto;
 use App\Exceptions\InsufficientPermissionsException;
 use App\Exceptions\StoreAccessDeniedException;
 use Closure;
@@ -18,19 +18,19 @@ final class ResolveStoreScope
     {
         $actor = $request->attributes->get('catalogActor');
 
-        if (!$actor instanceof CatalogActor) {
+        if (! $actor instanceof CatalogActorDto) {
             throw new InsufficientPermissionsException;
         }
 
         $storeId = $request->query('storeId') ?? $request->input('storeId');
 
-        if ($storeId === null || !is_numeric($storeId)) {
+        if ($storeId === null || ! is_numeric($storeId)) {
             throw ValidationException::withMessages(['storeId' => 'storeId is required.']);
         }
 
         $storeId = (int) $storeId;
 
-        if (!$actor->canAccessStore($storeId)) {
+        if (! $actor->canAccessStore($storeId)) {
             throw new StoreAccessDeniedException;
         }
 

@@ -11,23 +11,11 @@ use Illuminate\Http\JsonResponse;
 
 final class UploadProductImageController
 {
-    public function __construct(private readonly UploadProductImageService $service)
-    {
-    }
+    public function __construct(private readonly UploadProductImageService $service) {}
 
-    public function __invoke(UploadProductImageRequest $request, int $id): JsonResponse
+    public function __invoke(UploadProductImageRequest $request): JsonResponse
     {
-        $storeId = (int) $request->attributes->get('storeId');
-        $file = $request->uploadedImage();
-
-        $image = $this->service->execute(
-            $storeId,
-            $id,
-            $file->getClientOriginalName(),
-            (string) $file->extension(),
-            (string) $file->getMimeType(),
-            $file->get(),
-        );
+        $image = $this->service->execute($request->toDto());
 
         return (new ProductImageResource($image))->response()->setStatusCode(201);
     }

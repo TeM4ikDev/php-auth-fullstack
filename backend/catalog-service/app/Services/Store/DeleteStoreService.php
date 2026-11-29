@@ -4,17 +4,24 @@ declare(strict_types=1);
 
 namespace App\Services\Store;
 
-use App\Auth\CatalogActor;
+use App\Dto\Auth\CatalogActorDto;
 use App\Exceptions\StoreHasProductsException;
 use App\Exceptions\StoreNotFoundException;
 use App\Exceptions\SuperadminRequiredException;
+use App\Repositories\Interfaces\ProductImageRepositoryInterface;
 use App\Repositories\Interfaces\StoreRepositoryInterface;
+use App\Services\Media\ProductImageStorage;
+use Throwable;
 
 final class DeleteStoreService
 {
-    public function __construct(private readonly StoreRepositoryInterface $stores) {}
+    public function __construct(
+        private readonly StoreRepositoryInterface $stores,
+        private readonly ProductImageRepositoryInterface $images,
+        private readonly ProductImageStorage $storage,
+    ) {}
 
-    public function execute(CatalogActor $actor, int $id): void
+    public function execute(CatalogActorDto $actor, int $id): void
     {
         if (! $actor->isSuperadmin) {
             throw new SuperadminRequiredException;
@@ -24,8 +31,21 @@ final class DeleteStoreService
             throw new StoreHasProductsException;
         }
 
+        $objectKeys = $this->images->getObjectKeysByStore($id);
+
         if (! $this->stores->delete($id)) {
             throw new StoreNotFoundException;
+        }
+
+        $this->removeFiles($objectKeys);
+    }
+
+    private function removeFiles(array $objectKeys): void
+    {
+        try {
+            $this->storage->delete($objectKeys);
+        } catch (Throwable $e) {
+            report($e);
         }
     }
 }

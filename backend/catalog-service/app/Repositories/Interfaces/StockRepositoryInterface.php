@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Repositories\Interfaces;
 
+use App\Dto\Stock\SetStockDto;
 use App\Dto\Stock\StockResponseDto;
+use App\Enums\ReservationStatus;
 
 interface StockRepositoryInterface
 {
@@ -12,15 +14,15 @@ interface StockRepositoryInterface
 
     public function lockForUpdateByProductIds(int $storeId, array $productIds): array;
 
-    public function setQuantity(int $storeId, int $productId, int $quantity): StockResponseDto;
+    public function setQuantity(SetStockDto $data): StockResponseDto;
 
     public function adjustReserved(int $storeId, int $productId, int $delta): ?StockResponseDto;
 
-    public function createReservations(array $rows): void;
+    public function createReservations(array $reservations): void;
 
     public function lockReservationsByOrderId(string $orderId): array;
 
     public function lockExpiredReservations(): array;
 
-    public function markReservationStatus(int $reservationId, string $status): void;
+    public function markReservationStatus(int $reservationId, ReservationStatus $status): void;
 }

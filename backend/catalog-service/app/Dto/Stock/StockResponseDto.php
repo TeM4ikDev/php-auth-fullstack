@@ -5,17 +5,15 @@ declare(strict_types=1);
 namespace App\Dto\Stock;
 
 use App\Models\Stock;
-use App\Services\Stock\StockMath;
 
-final class StockResponseDto
+final readonly class StockResponseDto
 {
     public function __construct(
-        public readonly int $productId,
-        public readonly int $storeId,
-        public readonly int $quantity,
-        public readonly int $reserved,
-    ) {
-    }
+        public int $productId,
+        public int $storeId,
+        public int $quantity,
+        public int $reserved,
+    ) {}
 
     public static function fromModel(Stock $stock): self
     {
@@ -24,6 +22,6 @@ final class StockResponseDto
 
     public function available(): int
     {
-        return StockMath::available($this->quantity, $this->reserved);
+        return $this->quantity - $this->reserved;
     }
 }

@@ -11,13 +11,11 @@ use Illuminate\Http\JsonResponse;
 
 final class ListProductsController
 {
-    public function __construct(private readonly ProductRepositoryInterface $products)
-    {
-    }
+    public function __construct(private readonly ProductRepositoryInterface $products) {}
 
     public function __invoke(ListProductsRequest $request): JsonResponse
     {
-        $result = $this->products->getList($request->toFilter((int) $request->attributes->get('storeId')));
+        $result = $this->products->getList($request->toDto());
 
         return ProductResource::collection($result->items)->additional(['total' => $result->total])->response();
     }

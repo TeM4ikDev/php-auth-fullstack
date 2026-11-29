@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
-use App\Auth\TokenPayload;
+use App\Dto\Auth\TokenPayloadDto;
 use App\Enums\UserRole;
 use App\Exceptions\InsufficientPermissionsException;
 use App\Services\Auth\ResolveCatalogActorService;
@@ -20,7 +20,7 @@ final class RequireCatalogAdmin
     {
         $payload = $request->attributes->get('tokenPayload');
 
-        if (!$payload instanceof TokenPayload || $payload->role !== UserRole::Admin) {
+        if (! $payload instanceof TokenPayloadDto || $payload->role !== UserRole::Admin) {
             throw new InsufficientPermissionsException;
         }
 

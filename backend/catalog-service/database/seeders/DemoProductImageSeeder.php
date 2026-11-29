@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Dto\Product\UploadProductImageDto;
 use App\Models\Product;
 use App\Services\Product\UploadProductImageService;
 use Database\Seeders\Demo\DemoProduct;
@@ -68,14 +69,14 @@ final class DemoProductImageSeeder extends Seeder
                 continue;
             }
 
-            $upload->execute(
-                $product->store_id,
-                $product->id,
-                $fileName,
-                self::EXTENSION,
-                self::MIME,
-                $contents,
-            );
+            $upload->execute(new UploadProductImageDto(
+                storeId: $product->store_id,
+                productId: $product->id,
+                originalName: $fileName,
+                extension: self::EXTENSION,
+                mime: self::MIME,
+                contents: $contents,
+            ));
         }
     }
 

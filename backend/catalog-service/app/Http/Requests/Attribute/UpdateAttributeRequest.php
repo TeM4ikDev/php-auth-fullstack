@@ -5,15 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Requests\Attribute;
 
 use App\Dto\Attribute\AttributeDto;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\StoreScopedRequest;
 
-final class UpdateAttributeRequest extends FormRequest
+final class UpdateAttributeRequest extends StoreScopedRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     public function rules(): array
     {
         return [
@@ -23,6 +18,6 @@ final class UpdateAttributeRequest extends FormRequest
 
     public function toDto(): AttributeDto
     {
-        return new AttributeDto(name: $this->validated('name'));
+        return new AttributeDto(storeId: $this->storeId(), name: $this->validated('name'));
     }
 }

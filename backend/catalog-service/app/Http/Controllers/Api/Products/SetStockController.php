@@ -11,14 +11,11 @@ use Illuminate\Http\JsonResponse;
 
 final class SetStockController
 {
-    public function __construct(private readonly SetStockService $service)
-    {
-    }
+    public function __construct(private readonly SetStockService $service) {}
 
-    public function __invoke(SetStockRequest $request, int $id): JsonResponse
+    public function __invoke(SetStockRequest $request): JsonResponse
     {
-        $storeId = (int) $request->attributes->get('storeId');
-        $stock = $this->service->execute($storeId, $id, (int) $request->validated('quantity'));
+        $stock = $this->service->execute($request->toDto());
 
         return (new StockResource($stock))->response();
     }

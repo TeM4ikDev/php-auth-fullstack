@@ -105,12 +105,12 @@ final class DemoCatalogSeeder extends Seeder
         $rootPosition = 0;
 
         foreach (self::CATEGORY_TREE as $rootSlug => $root) {
-            $rootDto = new CategoryDto(name: $root['name'], slug: $rootSlug, position: $rootPosition++);
+            $rootDto = new CategoryDto(storeId: $store->id, name: $root['name'], slug: $rootSlug, position: $rootPosition++);
             $parent = $this->resolveCategory($store, $rootDto, $createCategory);
             $position = 0;
 
             foreach ($root['children'] as $slug => $name) {
-                $dto = new CategoryDto(parentId: $parent->id, name: $name, slug: $slug, position: $position++);
+                $dto = new CategoryDto(storeId: $store->id, parentId: $parent->id, name: $name, slug: $slug, position: $position++);
                 $leaves->put($slug, $this->resolveCategory($store, $dto, $createCategory));
             }
         }
@@ -121,7 +121,7 @@ final class DemoCatalogSeeder extends Seeder
     private function resolveCategory(Store $store, CategoryDto $dto, CreateCategoryService $createCategory): Category
     {
         return Category::query()->where('store_id', $store->id)->where('slug', $dto->slug)->first()
-            ?? Category::query()->findOrFail($createCategory->execute($store->id, $dto)->id);
+            ?? Category::query()->findOrFail($createCategory->execute($dto)->id);
     }
 
     private function resolveAttributes(Store $store, DemoVariants $variants): Collection

@@ -7,17 +7,6 @@ parameters:
 			path: app/Console/Commands/OutboxRelayCommand.php
 
 		-
-			message: '''
-				#^Call to deprecated method doesBucketExist\(\) of class Aws\\S3\\S3Client\:
-				Use doesBucketExistV2\(\) instead
-
-				Determines whether or not a bucket exists by name\.$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: app/Console/Commands/StorageInitCommand.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{id\: int\<0, max\>, value\: string\}, Closure\(App\\Models\\AttributeOption\)\: array\{id\: int\<0, max\>, value\: string\} given\.$#'
 			identifier: argument.type
 			count: 1

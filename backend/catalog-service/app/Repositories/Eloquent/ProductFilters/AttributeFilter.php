@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories\Eloquent\ProductFilters;
 
+use App\Enums\AttributeType;
 use App\Models\Attribute;
 use App\Models\AttributeOption;
 use Closure;
@@ -47,13 +48,13 @@ final class AttributeFilter
 
     private function matchValues(Builder $query, Attribute $attribute, array $values): void
     {
-        match ($attribute->type) {
-            'enum' => $query->whereIn(
+        match (AttributeType::tryFrom($attribute->type)) {
+            AttributeType::Option => $query->whereIn(
                 'option_id',
                 AttributeOption::query()->select('id')->where('attribute_id', $attribute->id)->whereIn('value', $values),
             ),
-            'number' => $query->whereIn('value_number', array_values(array_filter($values, is_numeric(...)))),
-            'bool' => $query->whereIn('value_bool', array_map($this->toBool(...), $values)),
+            AttributeType::Number => $query->whereIn('value_number', array_values(array_filter($values, is_numeric(...)))),
+            AttributeType::Boolean => $query->whereIn('value_bool', array_map($this->toBool(...), $values)),
             default => $query->whereIn('value_string', $values),
         };
     }

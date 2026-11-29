@@ -34,8 +34,8 @@ services:
       CLIENT_URL: ${CLIENT_URL:-http://localhost:8081}
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
-      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+      RABBITMQ_USER: ${RABBITMQ_USER:?set RABBITMQ_USER in .env}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in .env}
       MAIL_HOST: mailhog
       MAIL_PORT: 1025
       REDIS_HOST: redis
@@ -64,8 +64,8 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
-      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+      RABBITMQ_USER: ${RABBITMQ_USER:?set RABBITMQ_USER in .env}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in .env}
     restart: unless-stopped
     depends_on:
       postgres:
@@ -135,8 +135,8 @@ services:
       - "5672:5672"
       - "15672:15672"
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?set RABBITMQ_USER in .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in .env}
     networks:
       - network2
 
@@ -175,8 +175,8 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
-      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+      RABBITMQ_USER: ${RABBITMQ_USER:?set RABBITMQ_USER in .env}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in .env}
       MAIL_HOST: mailhog
       MAIL_PORT: 1025
       REDIS_HOST: redis
@@ -214,8 +214,8 @@ services:
       MONGO_DATABASE: ${MONGO_DATABASE:-notifications}
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
-      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+      RABBITMQ_USER: ${RABBITMQ_USER:?set RABBITMQ_USER in .env}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in .env}
       MAIL_HOST: mailhog
       MAIL_PORT: 1025
     depends_on:
@@ -250,7 +250,7 @@ services:
     environment: &catalog-env
       APP_KEY: ${CATALOG_APP_KEY}
       APP_ENV: local
-      APP_DEBUG: ${APP_DEBUG:-true}
+      APP_DEBUG: ${APP_DEBUG:-false}
       LOG_CHANNEL: stack
       LOG_LEVEL: debug
       DB_CONNECTION: pgsql
@@ -271,12 +271,12 @@ services:
       SESSION_DRIVER: array
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
-      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
-      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+      RABBITMQ_USER: ${RABBITMQ_USER:?set RABBITMQ_USER in .env}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in .env}
       FILESYSTEM_DISK: media
       MINIO_ENDPOINT: http://minio:9090
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env}
       MINIO_BUCKET: ${MINIO_BUCKET:-catalog-media}
       CATALOG_RESERVATION_TTL_MINUTES: ${CATALOG_RESERVATION_TTL_MINUTES:-30}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8081,http://localhost:8082}
@@ -307,6 +307,23 @@ services:
     build:
       context: ./backend/catalog-service
     command: ["php", "/var/www/artisan", "catalog:consume"]
+    restart: unless-stopped
+    volumes:
+      - ./backend/catalog-service/app:/var/www/app
+      - ./backend/catalog-service/config:/var/www/config
+      - ./backend/catalog-service/routes:/var/www/routes
+      - ./backend/catalog-service/bootstrap/app.php:/var/www/bootstrap/app.php
+      - ./backend/catalog-service/database:/var/www/database
+    environment: *catalog-env
+    depends_on:
+      - catalog
+    networks:
+      - network2
+
+  catalog-scheduler:
+    build:
+      context: ./backend/catalog-service
+    command: ["php", "/var/www/artisan", "schedule:work"]
     restart: unless-stopped
     volumes:
       - ./backend/catalog-service/app:/var/www/app

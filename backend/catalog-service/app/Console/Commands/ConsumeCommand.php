@@ -4,33 +4,36 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Messaging\EventEnvelope;
-use App\Messaging\Handler\OrderCreatedHandler;
-use App\Messaging\Handler\StockReleaseRequestedHandler;
-use App\Messaging\RabbitMqConfig;
-use App\Messaging\RabbitMqConnectionFactory;
-use App\Messaging\RetryConfig;
-use App\Messaging\RetryPublisher;
-use App\Messaging\RetryTopology;
+use App\Dto\Messaging\EventEnvelopeDto;
+use App\Dto\Messaging\RetryMessageDto;
+use App\Enums\EventType;
+use App\Events\OrderCreatedEvent;
+use App\Events\StockReleaseRequestedEvent;
+use App\Services\Messaging\RabbitMqConfig;
+use App\Services\Messaging\RabbitMqConnectionFactory;
+use App\Services\Messaging\RetryConfig;
+use App\Services\Messaging\RetryPublisher;
+use App\Services\Messaging\RetryTopology;
 use Illuminate\Console\Command;
+use Illuminate\Contracts\Events\Dispatcher;
 use PhpAmqpLib\Message\AMQPMessage;
 use Throwable;
 
 final class ConsumeCommand extends Command
 {
+    private const CONSUMED_EVENTS = [EventType::OrderCreated, EventType::StockReleaseRequested];
+
     protected $signature = 'catalog:consume';
 
     protected $description = 'Consume order.created / stock.release_requested from RabbitMQ';
-
-    private const ROUTING_KEYS = ['order.created', 'stock.release_requested'];
 
     public function __construct(
         private readonly RabbitMqConnectionFactory $connections,
         private readonly RabbitMqConfig $config,
         private readonly RetryConfig $retryConfig,
         private readonly RetryPublisher $retryPublisher,
-        private readonly OrderCreatedHandler $orderCreated,
-        private readonly StockReleaseRequestedHandler $stockReleaseRequested,
+        private readonly RetryTopology $topology,
+        private readonly Dispatcher $events,
     ) {
         parent::__construct();
     }
@@ -40,10 +43,10 @@ final class ConsumeCommand extends Command
         $connection = $this->connections->create();
         $channel = $connection->channel();
 
-        RetryTopology::declare($channel, $this->config, $this->retryConfig);
+        $this->topology->declare($channel);
 
-        foreach (self::ROUTING_KEYS as $routingKey) {
-            $channel->queue_bind($this->config->queue, $this->config->exchange, $routingKey);
+        foreach (self::CONSUMED_EVENTS as $event) {
+            $channel->queue_bind($this->config->queue, $this->config->exchange, $event->value);
         }
 
         $channel->basic_qos(0, 1, false);
@@ -64,9 +67,9 @@ final class ConsumeCommand extends Command
         $attempt = (int) ($headers['x-attempt'] ?? 1);
 
         try {
-            $envelope = EventEnvelope::fromWireBody($message->getBody());
+            $envelope = EventEnvelopeDto::fromWireBody($message->getBody());
         } catch (Throwable $e) {
-            $this->error('Malformed message, dropping: ' . $e->getMessage());
+            $this->error('Malformed message, dropping: '.$e->getMessage());
             $message->ack();
 
             return;
@@ -74,24 +77,41 @@ final class ConsumeCommand extends Command
 
         $event = (string) ($headers['x-event'] ?? $envelope->type);
 
-        try {
-            match ($event) {
-                'order.created' => $this->orderCreated->handle($envelope->eventId, $envelope->payload),
-                'stock.release_requested' => $this->stockReleaseRequested->handle($envelope->eventId, $envelope->payload),
-                default => $this->warn("Unknown event \"{$event}\", acking without processing."),
-            };
-
+        if (! $envelope->hasSupportedVersion()) {
+            $this->error("Unsupported version {$envelope->version} of [{$event}], sending to the DLQ.");
+            $this->retryPublisher->sendToDlq(new RetryMessageDto($envelope, $event, $attempt));
             $message->ack();
-        } catch (Throwable $e) {
-            $this->error("Handling [{$event}] attempt {$attempt} failed: " . $e->getMessage());
 
-            if ($attempt > $this->retryConfig->maxAttempts) {
-                $this->retryPublisher->sendToDlq($envelope->eventId, $event, $envelope->toArray(), $attempt);
-            } else {
-                $this->retryPublisher->scheduleRetry($envelope->eventId, $event, $envelope->toArray(), $attempt);
-            }
-
-            $message->ack();
+            return;
         }
+
+        try {
+            $this->dispatchEvent($event, $envelope);
+        } catch (Throwable $e) {
+            $this->error("Handling [{$event}] attempt {$attempt} failed: ".$e->getMessage());
+            $this->retryOrBury(new RetryMessageDto($envelope, $event, $attempt));
+        }
+
+        $message->ack();
+    }
+
+    private function dispatchEvent(string $event, EventEnvelopeDto $envelope): void
+    {
+        match (EventType::tryFrom($event)) {
+            EventType::OrderCreated => $this->events->dispatch(OrderCreatedEvent::fromEnvelope($envelope)),
+            EventType::StockReleaseRequested => $this->events->dispatch(StockReleaseRequestedEvent::fromEnvelope($envelope)),
+            default => $this->warn("Unknown event \"{$event}\", acking without processing."),
+        };
+    }
+
+    private function retryOrBury(RetryMessageDto $failed): void
+    {
+        if ($failed->attempt > $this->retryConfig->maxAttempts) {
+            $this->retryPublisher->sendToDlq($failed);
+
+            return;
+        }
+
+        $this->retryPublisher->scheduleRetry($failed);
     }
 }

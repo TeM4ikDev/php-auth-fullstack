@@ -6,6 +6,7 @@ namespace App\Repositories\Eloquent;
 
 use App\Dto\Product\ProductImageDto;
 use App\Dto\Product\ProductImageResponseDto;
+use App\Models\Product;
 use App\Models\ProductImage;
 use App\Repositories\Interfaces\ProductImageRepositoryInterface;
 
@@ -19,6 +20,14 @@ final class ProductImageRepository implements ProductImageRepositoryInterface
             ->orderBy('id')
             ->get()
             ->map(ProductImageResponseDto::fromModel(...))
+            ->all();
+    }
+
+    public function getObjectKeysByStore(int $storeId): array
+    {
+        return ProductImage::query()
+            ->whereIn('product_id', Product::withTrashed()->select('id')->where('store_id', $storeId))
+            ->pluck('object_key')
             ->all();
     }
 

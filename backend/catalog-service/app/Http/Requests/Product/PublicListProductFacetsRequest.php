@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Requests\Product;
 
 use App\Dto\Product\ProductFacetsFilterDto;
+use App\Enums\ProductStatus;
 use Illuminate\Foundation\Http\FormRequest;
 
 final class PublicListProductFacetsRequest extends FormRequest
 {
     private const MAX_CATEGORIES = 50;
 
-    private const PUBLIC_STATUS = 'active';
+    private const PUBLIC_STATUS = ProductStatus::Active->value;
 
     public function authorize(): bool
     {

@@ -6,6 +6,7 @@ namespace App\Repositories\Eloquent;
 
 use App\Dto\Store\StoreDto;
 use App\Dto\Store\StoreResponseDto;
+use App\Enums\StoreStatus;
 use App\Models\Product;
 use App\Models\Store;
 use App\Repositories\Interfaces\StoreRepositoryInterface;
@@ -43,6 +44,11 @@ final class StoreRepository implements StoreRepositoryInterface
         return Store::query()->where('slug', $slug)->exists();
     }
 
+    public function isActive(int $id): bool
+    {
+        return Store::query()->whereKey($id)->where('status', StoreStatus::Active->value)->exists();
+    }
+
     public function hasProducts(int $id): bool
     {
         return Product::query()->where('store_id', $id)->exists();
@@ -54,7 +60,7 @@ final class StoreRepository implements StoreRepositoryInterface
             'name' => $data->name,
             'slug' => $data->slug,
             'currency' => $data->currency,
-            'status' => 'active',
+            'status' => StoreStatus::Active->value,
         ]);
 
         return StoreResponseDto::fromModel($store);

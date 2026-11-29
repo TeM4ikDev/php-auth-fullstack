@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Auth;
 
-use App\Auth\JwtDecoder;
 use App\Enums\TokenType;
 use App\Enums\UserRole;
 use App\Exceptions\InvalidTokenException;
+use App\Services\Auth\JwtDecoder;
 use Firebase\JWT\JWT;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;

@@ -5,20 +5,17 @@ declare(strict_types=1);
 namespace App\Http\Requests\Store;
 
 use App\Dto\Store\StoreDto;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Enums\StoreStatus;
+use App\Http\Requests\CatalogAdminRequest;
+use Illuminate\Validation\Rule;
 
-final class UpdateStoreRequest extends FormRequest
+final class UpdateStoreRequest extends CatalogAdminRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     public function rules(): array
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'status' => ['required', 'string', 'in:active,inactive'],
+            'status' => ['required', 'string', Rule::enum(StoreStatus::class)],
         ];
     }
 

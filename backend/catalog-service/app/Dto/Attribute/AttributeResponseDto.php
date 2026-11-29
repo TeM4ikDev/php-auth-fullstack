@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Dto\Attribute;
 
 use App\Models\Attribute;
+use App\Models\AttributeOption;
+use Illuminate\Database\Eloquent\Model;
 
 final class AttributeResponseDto
 {
@@ -27,10 +29,11 @@ final class AttributeResponseDto
             $attribute->name,
             $attribute->type,
             $attribute->relationLoaded('options')
-                ? $attribute->options->map(static fn (\App\Models\AttributeOption $option): array => [
-                    'id' => $option->id,
-                    'value' => $option->value,
-                ])->all()
+                ? $attribute->options->map(static function (Model $option): AttributeOptionResponseDto {
+                    assert($option instanceof AttributeOption);
+
+                    return AttributeOptionResponseDto::fromModel($option);
+                })->all()
                 : [],
         );
     }

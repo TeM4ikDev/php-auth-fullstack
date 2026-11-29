@@ -4,16 +4,23 @@ declare(strict_types=1);
 
 namespace App\Services\Store;
 
+use App\Dto\Auth\CatalogActorDto;
 use App\Dto\Store\StoreDto;
 use App\Dto\Store\StoreResponseDto;
 use App\Exceptions\StoreSlugTakenException;
+use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Repositories\Interfaces\StoreRepositoryInterface;
+use App\Repositories\Interfaces\StoreUserRepositoryInterface;
 
 final class CreateStoreService
 {
-    public function __construct(private readonly StoreRepositoryInterface $stores) {}
+    public function __construct(
+        private readonly StoreRepositoryInterface $stores,
+        private readonly StoreUserRepositoryInterface $storeUsers,
+        private readonly TransactionManagerInterface $transactionManager,
+    ) {}
 
-    public function execute(StoreDto $data): StoreResponseDto
+    public function execute(CatalogActorDto $actor, StoreDto $data): StoreResponseDto
     {
         $slug = (string) $data->slug;
 
@@ -21,6 +28,14 @@ final class CreateStoreService
             throw new StoreSlugTakenException($slug);
         }
 
-        return $this->stores->create($data);
+        return $this->transactionManager->transaction(function () use ($actor, $data): StoreResponseDto {
+            $store = $this->stores->create($data);
+
+            if (! $actor->isSuperadmin) {
+                $this->storeUsers->addStoreAdmin($actor->userId, $store->id);
+            }
+
+            return $store;
+        });
     }
 }

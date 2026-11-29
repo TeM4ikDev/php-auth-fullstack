@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
-use App\Auth\JwtDecoder;
 use App\Enums\TokenType;
 use App\Exceptions\InvalidTokenException;
 use App\Exceptions\MissingTokenException;
 use App\Exceptions\RevokedTokenException;
 use App\Repositories\Interfaces\TokenBlacklistRepositoryInterface;
+use App\Services\Auth\JwtDecoder;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,8 +19,7 @@ final class AuthenticateJwt
     public function __construct(
         private readonly JwtDecoder $decoder,
         private readonly TokenBlacklistRepositoryInterface $blacklist,
-    ) {
-    }
+    ) {}
 
     public function handle(Request $request, Closure $next): Response
     {

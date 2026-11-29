@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
+use App\Enums\StoreStatus;
 use App\Models\Store;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -20,7 +21,7 @@ final class StoreFactory extends Factory
             'name' => "Store {$suffix}",
             'slug' => "store-{$suffix}",
             'currency' => 'USD',
-            'status' => 'active',
+            'status' => StoreStatus::Active->value,
         ];
     }
 }

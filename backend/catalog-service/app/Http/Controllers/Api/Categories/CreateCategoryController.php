@@ -11,14 +11,11 @@ use Illuminate\Http\JsonResponse;
 
 final class CreateCategoryController
 {
-    public function __construct(private readonly CreateCategoryService $service)
-    {
-    }
+    public function __construct(private readonly CreateCategoryService $service) {}
 
     public function __invoke(CreateCategoryRequest $request): JsonResponse
     {
-        $storeId = (int) $request->attributes->get('storeId');
-        $category = $this->service->execute($storeId, $request->toDto());
+        $category = $this->service->execute($request->toDto());
 
         return (new CategoryResource($category))->response()->setStatusCode(201);
     }

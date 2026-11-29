@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\Products\CreateProductController;
 use App\Http\Controllers\Api\Products\DeleteProductController;
 use App\Http\Controllers\Api\Products\DeleteProductImageController;
+use App\Http\Controllers\Api\Products\GetProductController as AdminGetProductController;
 use App\Http\Controllers\Api\Products\GetStockController;
 use App\Http\Controllers\Api\Products\ListProductImagesController;
 use App\Http\Controllers\Api\Products\ListProductsController;
@@ -23,6 +24,7 @@ Route::get('/catalog/products/{idOrSlug}', GetProductController::class);
 Route::middleware(['auth.jwt', 'catalog.admin', 'catalog.store'])->prefix('catalog/admin')->group(function (): void {
     Route::get('/products', ListProductsController::class);
     Route::post('/products', CreateProductController::class);
+    Route::get('/products/{id}', AdminGetProductController::class);
     Route::patch('/products/{id}', UpdateProductController::class);
     Route::delete('/products/{id}', DeleteProductController::class);
 

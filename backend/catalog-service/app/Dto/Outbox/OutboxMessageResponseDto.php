@@ -14,6 +14,7 @@ final readonly class OutboxMessageResponseDto
         public string $routingKey,
         public string $occurredAt,
         public array $payload,
+        public int $attempts = 0,
     ) {}
 
     public static function fromModel(OutboxEvent $event): self
@@ -24,6 +25,7 @@ final readonly class OutboxMessageResponseDto
             $event->routing_key,
             (string) $event->occurred_at,
             $event->payload,
+            $event->attempts,
         );
     }
 }

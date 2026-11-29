@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Services\Stock;
 
 use App\Dto\Outbox\OutboxEventDto;
+use App\Dto\Stock\SetStockDto;
 use App\Dto\Stock\StockResponseDto;
 use App\Exceptions\ProductNotFoundException;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Repositories\Interfaces\OutboxRepositoryInterface;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
 use App\Repositories\Interfaces\StockRepositoryInterface;
-use Illuminate\Support\Facades\Cache;
+use App\Services\Cache\CatalogCache;
 
 final class SetStockService
 {
@@ -20,24 +21,23 @@ final class SetStockService
         private readonly ProductRepositoryInterface $products,
         private readonly TransactionManagerInterface $transactionManager,
         private readonly OutboxRepositoryInterface $outbox,
-    ) {
-    }
+        private readonly CatalogCache $cache,
+    ) {}
 
-    public function execute(int $storeId, int $productId, int $quantity): StockResponseDto
+    public function execute(SetStockDto $dto): StockResponseDto
     {
-        if ($this->products->getById($storeId, $productId) === null) {
+        if ($this->products->getById($dto->storeId, $dto->productId) === null) {
             throw new ProductNotFoundException;
         }
 
-        $stock = $this->transactionManager->transaction(function () use ($storeId, $productId, $quantity): StockResponseDto {
-            $stock = $this->stock->setQuantity($storeId, $productId, $quantity);
-
+        $stock = $this->transactionManager->transaction(function () use ($dto): StockResponseDto {
+            $stock = $this->stock->setQuantity($dto);
             $this->outbox->record(OutboxEventDto::stockChanged($stock));
 
             return $stock;
         });
 
-        Cache::tags(["store:{$storeId}:products"])->flush();
+        $this->cache->products($dto->storeId)->flush();
 
         return $stock;
     }

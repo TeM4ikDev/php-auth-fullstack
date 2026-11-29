@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
+use App\Enums\ProductStatus;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -23,7 +24,7 @@ final class ProductFactory extends Factory
             'description' => null,
             'price_minor' => 1000,
             'currency' => 'USD',
-            'status' => 'active',
+            'status' => ProductStatus::Active->value,
         ];
     }
 }

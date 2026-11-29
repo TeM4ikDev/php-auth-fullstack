@@ -15,8 +15,7 @@ final class CreateAttributeController
 
     public function __invoke(CreateAttributeRequest $request): JsonResponse
     {
-        $storeId = (int) $request->attributes->get('storeId');
-        $attribute = $this->service->execute($storeId, $request->toDto());
+        $attribute = $this->service->execute($request->toDto());
 
         return (new AttributeResource($attribute))->response()->setStatusCode(201);
     }

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Messaging;
 
-use App\Messaging\RabbitMqConfig;
-use App\Messaging\RabbitMqConnectionFactory;
-use App\Messaging\RetryConfig;
-use App\Messaging\RetryTopology;
+use App\Services\Messaging\RabbitMqConfig;
+use App\Services\Messaging\RabbitMqConnectionFactory;
+use App\Services\Messaging\RetryConfig;
+use App\Services\Messaging\RetryTopology;
 use Illuminate\Support\Facades\DB;
 use PhpAmqpLib\Channel\AMQPChannel;
 use PhpAmqpLib\Connection\AMQPStreamConnection;
 use PhpAmqpLib\Message\AMQPMessage;
-use Throwable;
 use Tests\Integration\DatabaseTestCase;
+use Throwable;
 
 abstract class MessagingTestCase extends DatabaseTestCase
 {
@@ -48,7 +48,7 @@ abstract class MessagingTestCase extends DatabaseTestCase
         $this->retryConfig = new RetryConfig(2, [200, 200]);
         $this->connections = new RabbitMqConnectionFactory($this->amqpConfig);
 
-        RetryTopology::declare($this->channel(), $this->amqpConfig, $this->retryConfig);
+        (new RetryTopology($this->amqpConfig, $this->retryConfig))->declare($this->channel());
         $this->purgeQueues();
 
         DB::table('outbox_events')->delete();

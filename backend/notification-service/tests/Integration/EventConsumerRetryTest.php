@@ -115,7 +115,7 @@ final class EventConsumerRetryTest extends IntegrationTestCase
             self::assertSame(NotificationStatus::Retrying, $this->notifications->findById($notificationId)->status);
 
             $redelivered = $this->waitForMessage($channel, $this->rabbitConfig->queue, 2_000);
-            self::assertNotNull($redelivered, 'Ожидалось, что сообщение вернётся в основную очередь после TTL retry.1.');
+            self::assertNotNull($redelivered, 'Expected the message to return to the main queue after the retry.1 TTL.');
 
             $headers = $redelivered->get('application_headers')->getNativeData();
             self::assertSame(2, $headers['x-attempt']);
@@ -125,7 +125,7 @@ final class EventConsumerRetryTest extends IntegrationTestCase
             self::assertSame(NotificationStatus::Retrying, $this->notifications->findById($notificationId)->status);
 
             $redelivered2 = $this->waitForMessage($channel, $this->rabbitConfig->queue, 2_000);
-            self::assertNotNull($redelivered2, 'Ожидалось, что сообщение вернётся в основную очередь после TTL retry.2.');
+            self::assertNotNull($redelivered2, 'Expected the message to return to the main queue after the retry.2 TTL.');
 
             $headers2 = $redelivered2->get('application_headers')->getNativeData();
             self::assertSame(3, $headers2['x-attempt']);
@@ -139,7 +139,7 @@ final class EventConsumerRetryTest extends IntegrationTestCase
             self::assertSame(3, $final->attempts);
 
             $dlqMessage = $this->waitForMessage($channel, $this->rabbitConfig->dlqQueue, 1_000);
-            self::assertNotNull($dlqMessage, 'Ожидалось, что сообщение окажется в DLQ.');
+            self::assertNotNull($dlqMessage, 'Expected the message to end up in the DLQ.');
             $dlqMessage->ack();
         } finally {
             $channel->close();

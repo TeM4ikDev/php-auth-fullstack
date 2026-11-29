@@ -5,15 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Requests\Store;
 
 use App\Dto\Store\StoreDto;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\CatalogAdminRequest;
 
-final class CreateStoreRequest extends FormRequest
+final class CreateStoreRequest extends CatalogAdminRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     public function rules(): array
     {
         return [

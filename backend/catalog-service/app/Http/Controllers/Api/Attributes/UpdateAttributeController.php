@@ -15,8 +15,7 @@ final class UpdateAttributeController
 
     public function __invoke(UpdateAttributeRequest $request, int $id): JsonResponse
     {
-        $storeId = (int) $request->attributes->get('storeId');
-        $attribute = $this->service->execute($storeId, $id, $request->toDto());
+        $attribute = $this->service->execute($id, $request->toDto());
 
         return (new AttributeResource($attribute))->response();
     }

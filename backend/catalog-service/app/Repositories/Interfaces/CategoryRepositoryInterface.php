@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories\Interfaces;
 
+use App\Dto\Category\AssignAttributeDto;
 use App\Dto\Category\CategoryDto;
 use App\Dto\Category\CategoryResponseDto;
 
@@ -17,9 +18,9 @@ interface CategoryRepositoryInterface
 
     public function hasProducts(int $categoryId): bool;
 
-    public function create(int $storeId, CategoryDto $data): CategoryResponseDto;
+    public function create(CategoryDto $data): CategoryResponseDto;
 
-    public function update(int $storeId, int $id, CategoryDto $data): ?CategoryResponseDto;
+    public function update(int $id, CategoryDto $data): ?CategoryResponseDto;
 
     public function delete(int $storeId, int $id): bool;
 
@@ -33,5 +34,5 @@ interface CategoryRepositoryInterface
 
     public function getAttributes(int $categoryId): array;
 
-    public function assignAttribute(int $categoryId, int $attributeId, bool $isRequired, int $position): void;
+    public function assignAttribute(AssignAttributeDto $data): void;
 }

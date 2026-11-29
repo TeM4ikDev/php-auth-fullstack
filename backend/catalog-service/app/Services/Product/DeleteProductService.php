@@ -10,7 +10,7 @@ use App\Exceptions\ProductNotFoundException;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Repositories\Interfaces\OutboxRepositoryInterface;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
-use Illuminate\Support\Facades\Cache;
+use App\Services\Cache\CatalogCache;
 
 final class DeleteProductService
 {
@@ -18,8 +18,8 @@ final class DeleteProductService
         private readonly ProductRepositoryInterface $products,
         private readonly TransactionManagerInterface $transactionManager,
         private readonly OutboxRepositoryInterface $outbox,
-    ) {
-    }
+        private readonly CatalogCache $cache,
+    ) {}
 
     public function execute(int $storeId, int $productId): void
     {
@@ -32,6 +32,6 @@ final class DeleteProductService
             $this->outbox->record(new OutboxEventDto(EventType::ProductDeleted, ['id' => $productId, 'storeId' => $storeId]));
         });
 
-        Cache::tags(["store:{$storeId}:products"])->flush();
+        $this->cache->products($storeId)->flush();
     }
 }

@@ -4,15 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Category;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Dto\Category\AssignAttributeDto;
+use App\Http\Requests\StoreScopedRequest;
 
-final class AssignAttributeRequest extends FormRequest
+final class AssignAttributeRequest extends StoreScopedRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     public function rules(): array
     {
         return [
@@ -20,5 +16,16 @@ final class AssignAttributeRequest extends FormRequest
             'isRequired' => ['sometimes', 'boolean'],
             'position' => ['sometimes', 'integer', 'min:0'],
         ];
+    }
+
+    public function toDto(): AssignAttributeDto
+    {
+        return new AssignAttributeDto(
+            storeId: $this->storeId(),
+            categoryId: (int) $this->route('id'),
+            attributeId: (int) $this->validated('attributeId'),
+            isRequired: $this->boolean('isRequired'),
+            position: (int) $this->input('position', 0),
+        );
     }
 }

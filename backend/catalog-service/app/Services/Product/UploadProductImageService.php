@@ -6,11 +6,12 @@ namespace App\Services\Product;
 
 use App\Dto\Product\ProductImageDto;
 use App\Dto\Product\ProductImageResponseDto;
+use App\Dto\Product\UploadProductImageDto;
 use App\Exceptions\ProductNotFoundException;
 use App\Repositories\Interfaces\ProductImageRepositoryInterface;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Storage;
+use App\Services\Cache\CatalogCache;
+use App\Services\Media\ProductImageStorage;
 use Illuminate\Support\Str;
 
 final class UploadProductImageService
@@ -18,34 +19,30 @@ final class UploadProductImageService
     public function __construct(
         private readonly ProductRepositoryInterface $products,
         private readonly ProductImageRepositoryInterface $images,
+        private readonly CatalogCache $cache,
+        private readonly ProductImageStorage $storage,
     ) {}
 
-    public function execute(
-        int $storeId,
-        int $productId,
-        string $originalName,
-        string $extension,
-        string $mime,
-        string $contents,
-    ): ProductImageResponseDto {
-        if ($this->products->getById($storeId, $productId) === null) {
+    public function execute(UploadProductImageDto $dto): ProductImageResponseDto
+    {
+        if ($this->products->getById($dto->storeId, $dto->productId) === null) {
             throw new ProductNotFoundException;
         }
 
-        $objectKey = sprintf('products/%d/%s.%s', $productId, Str::uuid(), $extension);
+        $objectKey = sprintf('products/%d/%s.%s', $dto->productId, Str::uuid(), $dto->extension);
 
-        Storage::disk('media')->put($objectKey, $contents, ['visibility' => 'public', 'mimetype' => $mime]);
+        $this->storage->put($objectKey, $dto->contents, $dto->mime);
 
         $image = $this->images->create(new ProductImageDto(
-            productId: $productId,
+            productId: $dto->productId,
             objectKey: $objectKey,
-            originalName: $originalName,
-            mime: $mime,
-            sizeBytes: strlen($contents),
-            position: $this->images->nextPosition($productId),
+            originalName: $dto->originalName,
+            mime: $dto->mime,
+            sizeBytes: strlen($dto->contents),
+            position: $this->images->nextPosition($dto->productId),
         ));
 
-        Cache::tags(["store:{$storeId}:products"])->flush();
+        $this->cache->products($dto->storeId)->flush();
 
         return $image;
     }

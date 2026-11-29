@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Repositories\Eloquent;
 
+use App\Dto\Stock\NewStockReservationDto;
+use App\Dto\Stock\SetStockDto;
+use App\Dto\Stock\StockReservationResponseDto;
 use App\Dto\Stock\StockResponseDto;
+use App\Enums\ReservationStatus;
 use App\Models\Stock;
 use App\Models\StockReservation;
 use App\Repositories\Interfaces\StockRepositoryInterface;
@@ -30,17 +34,22 @@ final class StockRepository implements StockRepositoryInterface
             ->all();
     }
 
-    public function setQuantity(int $storeId, int $productId, int $quantity): StockResponseDto
+    public function setQuantity(SetStockDto $data): StockResponseDto
     {
-        $stock = Stock::query()->where('store_id', $storeId)->where('product_id', $productId)->lockForUpdate()->first();
+        $stock = Stock::query()->where('store_id', $data->storeId)->where('product_id', $data->productId)->lockForUpdate()->first();
 
         if ($stock === null) {
-            $stock = Stock::create(['product_id' => $productId, 'store_id' => $storeId, 'quantity' => $quantity, 'reserved' => 0]);
+            $stock = Stock::create([
+                'product_id' => $data->productId,
+                'store_id' => $data->storeId,
+                'quantity' => $data->quantity,
+                'reserved' => 0,
+            ]);
 
             return StockResponseDto::fromModel($stock);
         }
 
-        $stock->update(['quantity' => $quantity]);
+        $stock->update(['quantity' => $data->quantity]);
 
         return StockResponseDto::fromModel($stock->refresh());
     }
@@ -58,52 +67,50 @@ final class StockRepository implements StockRepositoryInterface
         return StockResponseDto::fromModel($stock);
     }
 
-    public function createReservations(array $rows): void
+    public function createReservations(array $reservations): void
     {
-        if ($rows === []) {
+        if ($reservations === []) {
             return;
         }
 
-        StockReservation::query()->insert($rows);
+        $now = now();
+
+        StockReservation::query()->insert(array_map(
+            static fn (NewStockReservationDto $reservation): array => $reservation->toArray() + [
+                'status' => ReservationStatus::Reserved->value,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            $reservations,
+        ));
     }
 
     public function lockReservationsByOrderId(string $orderId): array
     {
         return StockReservation::query()
             ->where('order_id', $orderId)
-            ->where('status', 'reserved')
+            ->where('status', ReservationStatus::Reserved->value)
             ->orderBy('product_id')
             ->lockForUpdate()
             ->get()
-            ->map($this->toReservationRow(...))
+            ->map(StockReservationResponseDto::fromModel(...))
             ->all();
     }
 
     public function lockExpiredReservations(): array
     {
         return StockReservation::query()
-            ->where('status', 'reserved')
+            ->where('status', ReservationStatus::Reserved->value)
             ->where('expires_at', '<', now())
             ->orderBy('product_id')
             ->lockForUpdate()
             ->get()
-            ->map($this->toReservationRow(...))
+            ->map(StockReservationResponseDto::fromModel(...))
             ->all();
     }
 
-    public function markReservationStatus(int $reservationId, string $status): void
+    public function markReservationStatus(int $reservationId, ReservationStatus $status): void
     {
-        StockReservation::query()->where('id', $reservationId)->update(['status' => $status]);
-    }
-
-    private function toReservationRow(StockReservation $reservation): array
-    {
-        return [
-            'id' => $reservation->id,
-            'order_id' => $reservation->order_id,
-            'product_id' => $reservation->product_id,
-            'store_id' => $reservation->store_id,
-            'quantity' => $reservation->quantity,
-        ];
+        StockReservation::query()->where('id', $reservationId)->update(['status' => $status->value]);
     }
 }

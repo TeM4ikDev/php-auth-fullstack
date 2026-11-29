@@ -4,9 +4,15 @@ declare(strict_types=1);
 
 namespace App\Repositories\Eloquent;
 
+use App\Dto\Attribute\AttributeOptionResponseDto;
+use App\Dto\Category\AssignAttributeDto;
+use App\Dto\Category\CategoryAncestorDto;
 use App\Dto\Category\CategoryAttributeResponseDto;
 use App\Dto\Category\CategoryDto;
 use App\Dto\Category\CategoryResponseDto;
+use App\Dto\Category\CategorySubtreeNodeDto;
+use App\Dto\Category\ClosureRowDto;
+use App\Enums\AttributeType;
 use App\Models\Category;
 use App\Models\CategoryAttribute;
 use App\Models\CategoryClosure;
@@ -55,10 +61,10 @@ final class CategoryRepository implements CategoryRepositoryInterface
             ->exists();
     }
 
-    public function create(int $storeId, CategoryDto $data): CategoryResponseDto
+    public function create(CategoryDto $data): CategoryResponseDto
     {
         $category = Category::create([
-            'store_id' => $storeId,
+            'store_id' => $data->storeId,
             'parent_id' => $data->parentId,
             'name' => $data->name,
             'slug' => $data->slug,
@@ -68,9 +74,9 @@ final class CategoryRepository implements CategoryRepositoryInterface
         return CategoryResponseDto::fromModel($category);
     }
 
-    public function update(int $storeId, int $id, CategoryDto $data): ?CategoryResponseDto
+    public function update(int $id, CategoryDto $data): ?CategoryResponseDto
     {
-        $category = Category::query()->where('store_id', $storeId)->where('id', $id)->first();
+        $category = Category::query()->where('store_id', $data->storeId)->where('id', $id)->first();
 
         if ($category === null) {
             return null;
@@ -93,7 +99,7 @@ final class CategoryRepository implements CategoryRepositoryInterface
         return CategoryClosure::query()
             ->where('descendant_id', $categoryId)
             ->get(['ancestor_id', 'depth'])
-            ->map(static fn (CategoryClosure $row): array => ['ancestor_id' => (int) $row->ancestor_id, 'depth' => (int) $row->depth])
+            ->map(static fn (CategoryClosure $row): CategoryAncestorDto => new CategoryAncestorDto((int) $row->ancestor_id, (int) $row->depth))
             ->all();
     }
 
@@ -102,7 +108,7 @@ final class CategoryRepository implements CategoryRepositoryInterface
         return CategoryClosure::query()
             ->where('ancestor_id', $categoryId)
             ->get(['descendant_id', 'depth'])
-            ->map(static fn (CategoryClosure $row): array => ['descendant_id' => (int) $row->descendant_id, 'depth' => (int) $row->depth])
+            ->map(static fn (CategoryClosure $row): CategorySubtreeNodeDto => new CategorySubtreeNodeDto((int) $row->descendant_id, (int) $row->depth))
             ->all();
     }
 
@@ -112,7 +118,7 @@ final class CategoryRepository implements CategoryRepositoryInterface
             return;
         }
 
-        CategoryClosure::query()->insert($rows);
+        CategoryClosure::query()->insert(array_map(static fn (ClosureRowDto $row): array => $row->toArray(), $rows));
     }
 
     public function deleteExternalClosureRows(array $descendantIds): void
@@ -138,8 +144,8 @@ final class CategoryRepository implements CategoryRepositoryInterface
                     $attribute->code,
                     $attribute->name,
                     $attribute->type,
-                    $attribute->type === 'enum'
-                        ? $attribute->options->map(static fn ($option): array => ['id' => $option->id, 'value' => $option->value])->all()
+                    $attribute->type === AttributeType::Option->value
+                        ? $attribute->options->map(AttributeOptionResponseDto::fromModel(...))->all()
                         : [],
                     (bool) $categoryAttribute->is_required,
                     (int) $categoryAttribute->position,
@@ -148,11 +154,11 @@ final class CategoryRepository implements CategoryRepositoryInterface
             ->all();
     }
 
-    public function assignAttribute(int $categoryId, int $attributeId, bool $isRequired, int $position): void
+    public function assignAttribute(AssignAttributeDto $data): void
     {
         CategoryAttribute::query()->updateOrCreate(
-            ['category_id' => $categoryId, 'attribute_id' => $attributeId],
-            ['is_required' => $isRequired, 'position' => $position],
+            ['category_id' => $data->categoryId, 'attribute_id' => $data->attributeId],
+            ['is_required' => $data->isRequired, 'position' => $data->position],
         );
     }
 }

@@ -11,14 +11,11 @@ use Illuminate\Http\JsonResponse;
 
 final class UpdateCategoryController
 {
-    public function __construct(private readonly UpdateCategoryService $service)
-    {
-    }
+    public function __construct(private readonly UpdateCategoryService $service) {}
 
     public function __invoke(UpdateCategoryRequest $request, int $id): JsonResponse
     {
-        $storeId = (int) $request->attributes->get('storeId');
-        $category = $this->service->execute($storeId, $id, $request->toDto());
+        $category = $this->service->execute($id, $request->toDto());
 
         return (new CategoryResource($category))->response();
     }

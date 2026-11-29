@@ -15,9 +15,9 @@ interface AttributeRepositoryInterface
 
     public function existsCode(int $storeId, string $code): bool;
 
-    public function create(int $storeId, AttributeDto $data): AttributeResponseDto;
+    public function create(AttributeDto $data): AttributeResponseDto;
 
-    public function update(int $storeId, int $id, AttributeDto $data): ?AttributeResponseDto;
+    public function update(int $id, AttributeDto $data): ?AttributeResponseDto;
 
     public function delete(int $storeId, int $id): bool;
 }

@@ -10,20 +10,12 @@ use Illuminate\Http\JsonResponse;
 
 final class AssignAttributeController
 {
-    public function __construct(private readonly AssignAttributeToCategoryService $service)
-    {
-    }
+    public function __construct(private readonly AssignAttributeToCategoryService $service) {}
 
-    public function __invoke(AssignAttributeRequest $request, int $id): JsonResponse
+    public function __invoke(AssignAttributeRequest $request): JsonResponse
     {
-        $this->service->execute(
-            (int) $request->attributes->get('storeId'),
-            $id,
-            (int) $request->validated('attributeId'),
-            $request->boolean('isRequired'),
-            (int) $request->input('position', 0),
-        );
+        $this->service->execute($request->toDto());
 
-        return response()->json(null, 204);
+        return response()->json(status: 204);
     }
 }

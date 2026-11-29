@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Middleware;
 
-use App\Auth\JwtDecoder;
-use App\Auth\TokenPayload;
+use App\Dto\Auth\TokenPayloadDto;
 use App\Exceptions\AuthenticationFailedException;
 use App\Http\Middleware\AuthenticateJwt;
+use App\Services\Auth\JwtDecoder;
 use Firebase\JWT\JWT;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -41,7 +41,7 @@ final class AuthenticateJwtTest extends TestCase
 
         $response = $this->middleware->handle($request, function (Request $r) {
             $payload = $r->attributes->get('tokenPayload');
-            self::assertInstanceOf(TokenPayload::class, $payload);
+            self::assertInstanceOf(TokenPayloadDto::class, $payload);
             self::assertSame(42, $payload->userId);
 
             return new JsonResponse(['ok' => true]);

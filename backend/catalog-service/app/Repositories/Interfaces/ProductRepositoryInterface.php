@@ -21,13 +21,11 @@ interface ProductRepositoryInterface
 
     public function existsSlug(int $storeId, string $slug): bool;
 
-    public function create(int $storeId, ProductDto $data): ProductResponseDto;
+    public function create(ProductDto $data, array $attributeValues): ProductResponseDto;
 
-    public function update(int $storeId, int $id, ProductDto $data): ?ProductResponseDto;
+    public function update(int $id, ProductDto $data, ?array $attributeValues): ?ProductResponseDto;
 
     public function softDelete(int $storeId, int $id): bool;
-
-    public function syncAttributeValues(int $categoryId, int $productId, array $attributeValues): void;
 
     public function getStoreIdsByIds(array $ids): array;
 }

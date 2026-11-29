@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Services;
 
+use App\Dto\Stock\OrderItemDto;
+use App\Dto\Stock\SetStockDto;
+use App\Exceptions\OrderStoreMismatchException;
 use App\Exceptions\ProductNotFoundException;
 use App\Models\Category;
 use App\Models\OutboxEvent;
@@ -15,7 +18,6 @@ use App\Services\Stock\ReleaseStockService;
 use App\Services\Stock\ReserveStockService;
 use App\Services\Stock\SetStockService;
 use PHPUnit\Framework\Attributes\Test;
-use RuntimeException;
 use Tests\RealDatabaseTestCase;
 
 final class StockServicesTest extends RealDatabaseTestCase
@@ -48,7 +50,7 @@ final class StockServicesTest extends RealDatabaseTestCase
         $product = $this->seedProduct();
         $this->setStockRow($product->id, quantity: 10, reserved: 0);
 
-        $this->reserve->execute('order-1', $this->storeId, [['productId' => $product->id, 'quantity' => 3]]);
+        $this->reserve->execute('order-1', $this->storeId, [new OrderItemDto($product->id, 3)]);
 
         self::assertSame(3, Stock::query()->where('product_id', $product->id)->first()->reserved);
 
@@ -61,12 +63,24 @@ final class StockServicesTest extends RealDatabaseTestCase
     }
 
     #[Test]
+    public function repeated_lines_of_one_product_are_reserved_as_their_sum(): void
+    {
+        $product = $this->seedProduct();
+        $this->setStockRow($product->id, quantity: 10, reserved: 0);
+
+        $this->reserve->execute('order-1', $this->storeId, [new OrderItemDto($product->id, 3), new OrderItemDto($product->id, 4)]);
+
+        self::assertSame(7, Stock::query()->where('product_id', $product->id)->first()->reserved);
+        self::assertSame(7, StockReservation::query()->where('order_id', 'order-1')->sole()->quantity);
+    }
+
+    #[Test]
     public function it_does_not_reserve_anything_when_stock_is_insufficient(): void
     {
         $product = $this->seedProduct();
         $this->setStockRow($product->id, quantity: 2, reserved: 0);
 
-        $this->reserve->execute('order-1', $this->storeId, [['productId' => $product->id, 'quantity' => 5]]);
+        $this->reserve->execute('order-1', $this->storeId, [new OrderItemDto($product->id, 5)]);
 
         self::assertSame(0, Stock::query()->where('product_id', $product->id)->first()->reserved);
         self::assertNull(StockReservation::query()->where('order_id', 'order-1')->first());
@@ -90,11 +104,11 @@ final class StockServicesTest extends RealDatabaseTestCase
         $this->setStockRow($productA->id, quantity: 10, reserved: 0, storeId: $this->storeId);
         $this->setStockRow($productB->id, quantity: 10, reserved: 0, storeId: $otherStoreId);
 
-        $this->expectException(RuntimeException::class);
+        $this->expectException(OrderStoreMismatchException::class);
 
         $this->reserve->execute('order-1', $this->storeId, [
-            ['productId' => $productA->id, 'quantity' => 1],
-            ['productId' => $productB->id, 'quantity' => 1],
+            new OrderItemDto($productA->id, 1),
+            new OrderItemDto($productB->id, 1),
         ]);
     }
 
@@ -107,8 +121,8 @@ final class StockServicesTest extends RealDatabaseTestCase
         $this->setStockRow($productB->id, quantity: 10, reserved: 0);
 
         $this->reserve->execute('order-1', $this->storeId, [
-            ['productId' => $productA->id, 'quantity' => 2],
-            ['productId' => $productB->id, 'quantity' => 4],
+            new OrderItemDto($productA->id, 2),
+            new OrderItemDto($productB->id, 4),
         ]);
 
         self::assertSame(2, Stock::query()->where('product_id', $productA->id)->first()->reserved);
@@ -125,7 +139,7 @@ final class StockServicesTest extends RealDatabaseTestCase
             'quantity' => 3, 'status' => 'reserved', 'expires_at' => now()->addMinutes(30),
         ]);
 
-        $this->release->execute('order-1', 'cancelled');
+        $this->release->execute('order-1');
 
         self::assertSame(0, Stock::query()->where('product_id', $product->id)->first()->reserved);
         self::assertSame('released', StockReservation::query()->where('order_id', 'order-1')->first()->status);
@@ -142,8 +156,8 @@ final class StockServicesTest extends RealDatabaseTestCase
             'quantity' => 3, 'status' => 'reserved', 'expires_at' => now()->addMinutes(30),
         ]);
 
-        $this->release->execute('order-1', 'cancelled');
-        $this->release->execute('order-1', 'cancelled');
+        $this->release->execute('order-1');
+        $this->release->execute('order-1');
 
         self::assertSame(0, Stock::query()->where('product_id', $product->id)->first()->reserved);
         self::assertSame(1, OutboxEvent::query()->where('routing_key', 'stock.changed')->count(), 'The second call must not emit another stock.changed event.');
@@ -154,7 +168,7 @@ final class StockServicesTest extends RealDatabaseTestCase
     {
         $product = $this->seedProduct();
 
-        $dto = $this->setStock->execute($this->storeId, $product->id, 20);
+        $dto = $this->setStock->execute(new SetStockDto($this->storeId, $product->id, 20));
 
         self::assertSame(20, $dto->quantity);
         self::assertSame(0, $dto->reserved);
@@ -166,7 +180,7 @@ final class StockServicesTest extends RealDatabaseTestCase
         $product = $this->seedProduct();
         $this->setStockRow($product->id, quantity: 10, reserved: 4);
 
-        $dto = $this->setStock->execute($this->storeId, $product->id, 50);
+        $dto = $this->setStock->execute(new SetStockDto($this->storeId, $product->id, 50));
 
         self::assertSame(50, $dto->quantity);
         self::assertSame(4, $dto->reserved);
@@ -177,7 +191,7 @@ final class StockServicesTest extends RealDatabaseTestCase
     {
         $this->expectException(ProductNotFoundException::class);
 
-        $this->setStock->execute($this->storeId, 999_999, 10);
+        $this->setStock->execute(new SetStockDto($this->storeId, 999_999, 10));
     }
 
     private function seedProduct(?int $storeId = null, ?int $categoryId = null): Product

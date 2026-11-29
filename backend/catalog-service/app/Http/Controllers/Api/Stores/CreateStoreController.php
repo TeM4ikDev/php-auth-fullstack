@@ -15,7 +15,7 @@ final class CreateStoreController
 
     public function __invoke(CreateStoreRequest $request): JsonResponse
     {
-        $store = $this->service->execute($request->toDto());
+        $store = $this->service->execute($request->actor(), $request->toDto());
 
         return (new StoreResource($store))->response()->setStatusCode(201);
     }

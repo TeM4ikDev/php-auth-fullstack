@@ -15,7 +15,7 @@ final class UpdateStoreController
 
     public function __invoke(UpdateStoreRequest $request, int $id): JsonResponse
     {
-        $store = $this->service->execute($request->attributes->get('catalogActor'), $id, $request->toDto());
+        $store = $this->service->execute($request->actor(), $id, $request->toDto());
 
         return (new StoreResource($store))->response();
     }

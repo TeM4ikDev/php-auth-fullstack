@@ -14,7 +14,8 @@ use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
 use App\Repositories\Interfaces\OutboxRepositoryInterface;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
-use Illuminate\Support\Facades\Cache;
+use App\Services\Cache\CatalogCache;
+use App\Services\Product\AttributeValues\AttributeValueResolver;
 
 final class CreateProductService
 {
@@ -23,32 +24,36 @@ final class CreateProductService
         private readonly CategoryRepositoryInterface $categories,
         private readonly TransactionManagerInterface $transactionManager,
         private readonly OutboxRepositoryInterface $outbox,
-    ) {
-    }
+        private readonly AttributeValueResolver $attributeValues,
+        private readonly CatalogCache $cache,
+    ) {}
 
-    public function execute(int $storeId, ProductDto $dto): ProductResponseDto
+    public function execute(ProductDto $dto): ProductResponseDto
     {
-        if ($this->categories->getById($storeId, (int) $dto->categoryId) === null) {
+        $categoryId = (int) $dto->categoryId;
+
+        if ($this->categories->getById($dto->storeId, $categoryId) === null) {
             throw new CategoryNotFoundException;
         }
 
-        if ($this->products->existsSku($storeId, (string) $dto->sku)) {
+        if ($this->products->existsSku($dto->storeId, (string) $dto->sku)) {
             throw new SkuTakenException((string) $dto->sku);
         }
 
-        if ($this->products->existsSlug($storeId, (string) $dto->slug)) {
+        if ($this->products->existsSlug($dto->storeId, (string) $dto->slug)) {
             throw new ProductSlugTakenException((string) $dto->slug);
         }
 
-        $product = $this->transactionManager->transaction(function () use ($storeId, $dto): ProductResponseDto {
-            $product = $this->products->create($storeId, $dto);
+        $values = $this->attributeValues->resolve($this->categories->getAttributes($categoryId), $dto->attributeValues ?? []);
 
+        $product = $this->transactionManager->transaction(function () use ($dto, $values): ProductResponseDto {
+            $product = $this->products->create($dto, $values);
             $this->outbox->record(OutboxEventDto::productCreated($product));
 
             return $product;
         });
 
-        Cache::tags(["store:{$storeId}:products"])->flush();
+        $this->cache->products($dto->storeId)->flush();
 
         return $product;
     }

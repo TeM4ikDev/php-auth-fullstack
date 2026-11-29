@@ -11,6 +11,8 @@ interface ProductImageRepositoryInterface
 {
     public function getByProductId(int $productId): array;
 
+    public function getObjectKeysByStore(int $storeId): array;
+
     public function findObjectKey(int $productId, int $imageId): ?string;
 
     public function nextPosition(int $productId): int;

@@ -5,15 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Requests\Product;
 
 use App\Dto\Product\ProductDto;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\StoreScopedRequest;
 
-final class CreateProductRequest extends FormRequest
+final class CreateProductRequest extends StoreScopedRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     public function rules(): array
     {
         return [
@@ -31,6 +26,7 @@ final class CreateProductRequest extends FormRequest
     public function toDto(): ProductDto
     {
         return new ProductDto(
+            storeId: $this->storeId(),
             categoryId: (int) $this->validated('categoryId'),
             sku: $this->validated('sku'),
             slug: $this->validated('slug'),

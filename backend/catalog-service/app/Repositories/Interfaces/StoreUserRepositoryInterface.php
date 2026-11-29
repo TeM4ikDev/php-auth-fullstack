@@ -13,4 +13,6 @@ interface StoreUserRepositoryInterface
     public function isSuperadmin(int $userId): bool;
 
     public function addSuperadmin(int $userId): void;
+
+    public function addStoreAdmin(int $userId, int $storeId): void;
 }

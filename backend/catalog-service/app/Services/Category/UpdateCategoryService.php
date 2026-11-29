@@ -6,63 +6,70 @@ namespace App\Services\Category;
 
 use App\Dto\Category\CategoryDto;
 use App\Dto\Category\CategoryResponseDto;
+use App\Dto\Category\CategorySubtreeNodeDto;
 use App\Exceptions\CategoryNotFoundException;
 use App\Exceptions\CategorySlugTakenException;
 use App\Exceptions\ParentCategoryNotFoundException;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
-use Illuminate\Support\Facades\Cache;
+use App\Services\Cache\CatalogCache;
 
 final class UpdateCategoryService
 {
     public function __construct(
         private readonly CategoryRepositoryInterface $categories,
         private readonly TransactionManagerInterface $transactionManager,
+        private readonly ClosurePathCalculator $closurePaths,
+        private readonly CatalogCache $cache,
     ) {}
 
-    public function execute(int $storeId, int $categoryId, CategoryDto $dto): CategoryResponseDto
+    public function execute(int $categoryId, CategoryDto $dto): CategoryResponseDto
     {
-        $category = $this->categories->getById($storeId, $categoryId)
+        $category = $this->categories->getById($dto->storeId, $categoryId)
             ?? throw new CategoryNotFoundException;
+
+        if (! $dto->hasParent) {
+            $dto = $dto->withParent($category->parentId);
+        }
 
         $slug = (string) $dto->slug;
 
-        if ($this->categories->existsSlug($storeId, $slug, $categoryId)) {
+        if ($this->categories->existsSlug($dto->storeId, $slug, $categoryId)) {
             throw new CategorySlugTakenException($slug);
         }
 
-        $updated = $this->transactionManager->transaction(function () use ($category, $storeId, $categoryId, $dto): CategoryResponseDto {
+        $updated = $this->transactionManager->transaction(function () use ($category, $categoryId, $dto): CategoryResponseDto {
             if ($dto->parentId !== $category->parentId) {
-                $this->moveSubtree($storeId, $categoryId, $dto->parentId);
+                $this->moveSubtree($categoryId, $dto);
             }
 
-            return $this->categories->update($storeId, $categoryId, $dto)
+            return $this->categories->update($categoryId, $dto)
                 ?? throw new CategoryNotFoundException;
         });
 
-        Cache::tags(["store:{$storeId}:categories"])->flush();
+        $this->cache->categories($dto->storeId)->flush();
+        $this->cache->products($dto->storeId)->flush();
 
         return $updated;
     }
 
-    private function moveSubtree(int $storeId, int $categoryId, ?int $newParentId): void
+    private function moveSubtree(int $categoryId, CategoryDto $dto): void
     {
         $subtree = $this->categories->getSubtreeRelativeDepths($categoryId);
-        $descendantIds = array_map(static fn (array $row): int => $row['descendant_id'], $subtree);
+        $descendantIds = array_map(static fn (CategorySubtreeNodeDto $node): int => $node->descendantId, $subtree);
 
         $newParentAncestry = [];
 
-        if ($newParentId !== null) {
-            if ($this->categories->getById($storeId, $newParentId) === null) {
+        if ($dto->parentId !== null) {
+            if ($this->categories->getById($dto->storeId, $dto->parentId) === null) {
                 throw new ParentCategoryNotFoundException;
             }
 
-            ClosurePathCalculator::assertNoCycle($categoryId, $newParentId, $descendantIds);
-
-            $newParentAncestry = $this->categories->getAncestry($newParentId);
+            $this->closurePaths->assertNoCycle($categoryId, $dto->parentId, $descendantIds);
+            $newParentAncestry = $this->categories->getAncestry($dto->parentId);
         }
 
         $this->categories->deleteExternalClosureRows($descendantIds);
-        $this->categories->insertClosureRows(ClosurePathCalculator::forSubtreeMove($subtree, $newParentAncestry));
+        $this->categories->insertClosureRows($this->closurePaths->forSubtreeMove($subtree, $newParentAncestry));
     }
 }

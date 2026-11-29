@@ -38,8 +38,8 @@ return [
 
         'media' => [
             'driver' => 's3',
-            'key' => env('MINIO_ROOT_USER', 'minioadmin'),
-            'secret' => env('MINIO_ROOT_PASSWORD', 'minioadmin'),
+            'key' => env('MINIO_ROOT_USER'),
+            'secret' => env('MINIO_ROOT_PASSWORD'),
             'region' => 'us-east-1',
             'bucket' => env('MINIO_BUCKET', 'catalog-media'),
             'endpoint' => env('MINIO_ENDPOINT', 'http://127.0.0.1:9000'),

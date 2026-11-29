@@ -7,6 +7,7 @@ namespace App\Repositories\Eloquent;
 use App\Dto\Product\ProductFacetDto;
 use App\Dto\Product\ProductFacetsFilterDto;
 use App\Dto\Product\ProductFacetValueDto;
+use App\Enums\AttributeType;
 use App\Models\CategoryClosure;
 use App\Models\ProductAttributeValue;
 use App\Repositories\Interfaces\ProductFacetRepositoryInterface;
@@ -15,7 +16,7 @@ use Illuminate\Support\Collection;
 
 final class ProductFacetRepository implements ProductFacetRepositoryInterface
 {
-    private const FILTERABLE_TYPES = ['string', 'enum', 'bool'];
+    private const FILTERABLE_TYPES = [AttributeType::Text->value, AttributeType::Option->value, AttributeType::Boolean->value];
 
     private const MAX_VALUES = 100;
 

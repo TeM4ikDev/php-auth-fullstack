@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Storage;
 
+use App\Dto\Product\UploadProductImageDto;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Store;
@@ -67,7 +68,7 @@ final class ProductImageTest extends DatabaseTestCase
     #[Test]
     public function it_uploads_a_product_image_and_the_object_exists_in_the_bucket(): void
     {
-        $image = $this->upload->execute($this->storeId, $this->productId, 'photo.jpg', 'jpg', 'image/jpeg', 'fake-jpeg-bytes');
+        $image = $this->upload->execute($this->dto('photo.jpg', 'fake-jpeg-bytes'));
 
         self::assertStringStartsWith('/media/products/' . $this->productId . '/', $image->url);
 
@@ -78,7 +79,7 @@ final class ProductImageTest extends DatabaseTestCase
     #[Test]
     public function it_deletes_a_product_image_from_both_storage_and_the_database(): void
     {
-        $image = $this->upload->execute($this->storeId, $this->productId, 'photo.jpg', 'jpg', 'image/jpeg', 'fake-jpeg-bytes');
+        $image = $this->upload->execute($this->dto('photo.jpg', 'fake-jpeg-bytes'));
         $objectKey = substr($image->url, strlen('/media/'));
 
         $this->delete->execute($this->storeId, $this->productId, $image->id);
@@ -89,10 +90,15 @@ final class ProductImageTest extends DatabaseTestCase
     #[Test]
     public function position_increments_for_successive_images_on_the_same_product(): void
     {
-        $first = $this->upload->execute($this->storeId, $this->productId, 'a.jpg', 'jpg', 'image/jpeg', 'aaa');
-        $second = $this->upload->execute($this->storeId, $this->productId, 'b.jpg', 'jpg', 'image/jpeg', 'bbb');
+        $first = $this->upload->execute($this->dto('a.jpg', 'aaa'));
+        $second = $this->upload->execute($this->dto('b.jpg', 'bbb'));
 
         self::assertSame(0, $first->position);
         self::assertSame(1, $second->position);
+    }
+
+    private function dto(string $name, string $contents): UploadProductImageDto
+    {
+        return new UploadProductImageDto($this->storeId, $this->productId, $name, 'jpg', 'image/jpeg', $contents);
     }
 }

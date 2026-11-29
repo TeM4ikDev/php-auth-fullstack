@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Tests\Integration\Messaging;
 
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
-use App\Messaging\AmqpEventPublisher;
-use App\Messaging\EventPublisherInterface;
-use App\Messaging\RabbitMqConfig;
-use App\Messaging\RabbitMqConnectionFactory;
 use App\Models\OutboxEvent;
 use App\Repositories\Interfaces\OutboxRepositoryInterface;
+use App\Services\Messaging\AmqpEventPublisher;
+use App\Services\Messaging\AmqpMessageFactory;
+use App\Services\Messaging\EventPublisherInterface;
+use App\Services\Messaging\RabbitMqConfig;
+use App\Services\Messaging\RabbitMqConnectionFactory;
 use App\Services\Messaging\RelayOutboxService;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
@@ -43,7 +44,11 @@ final class OutboxRelayResilienceTest extends MessagingTestCase
             $this->amqpConfig->exchange, $this->amqpConfig->queue, $this->amqpConfig->retryExchange,
             $this->amqpConfig->requeueExchange, $this->amqpConfig->dlxExchange, $this->amqpConfig->dlqQueue,
         );
-        $brokenPublisher = new AmqpEventPublisher(new RabbitMqConnectionFactory($unreachableConfig), $unreachableConfig);
+        $brokenPublisher = new AmqpEventPublisher(
+            new RabbitMqConnectionFactory($unreachableConfig),
+            $unreachableConfig,
+            $this->app->make(AmqpMessageFactory::class),
+        );
 
         self::assertSame(0, $this->relayOutbox($brokenPublisher), 'A failed batch must report no progress so the command sleeps.');
 
@@ -52,7 +57,10 @@ final class OutboxRelayResilienceTest extends MessagingTestCase
         self::assertSame(1, $row->attempts);
         self::assertNotNull($row->last_error);
 
-        $workingPublisher = new AmqpEventPublisher($this->connections, $this->amqpConfig);
+        $workingPublisher = new AmqpEventPublisher($this->connections, $this->amqpConfig, $this->app->make(AmqpMessageFactory::class));
+        self::assertSame(0, $this->relayOutbox($workingPublisher), 'A failed row must wait before the next attempt.');
+
+        $this->travel(5)->seconds();
         $this->relayOutbox($workingPublisher);
 
         $row->refresh();

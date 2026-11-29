@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Exceptions\AccessDeniedException;
 use App\Exceptions\AuthenticationFailedException;
 use App\Exceptions\BusinessRuleException;
@@ -11,6 +13,7 @@ use App\Http\Middleware\ResolveStoreScope;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -63,5 +66,13 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(function (ValidationException $e, Request $request) {
             return response()->json(['error' => $e->getMessage(), 'errors' => $e->errors()], 422);
+        });
+
+        $exceptions->render(function (Throwable $e) {
+            if ($e instanceof HttpResponseException || config('app.debug')) {
+                return null;
+            }
+
+            return response()->json(['error' => 'Internal server error.'], 500);
         });
     })->create();

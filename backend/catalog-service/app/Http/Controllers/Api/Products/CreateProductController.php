@@ -11,14 +11,11 @@ use Illuminate\Http\JsonResponse;
 
 final class CreateProductController
 {
-    public function __construct(private readonly CreateProductService $service)
-    {
-    }
+    public function __construct(private readonly CreateProductService $service) {}
 
     public function __invoke(CreateProductRequest $request): JsonResponse
     {
-        $storeId = (int) $request->attributes->get('storeId');
-        $product = $this->service->execute($storeId, $request->toDto());
+        $product = $this->service->execute($request->toDto());
 
         return (new ProductResource($product))->response()->setStatusCode(201);
     }

@@ -71,6 +71,18 @@ final class PublicCatalogFiltersTest extends RealDatabaseTestCase
     }
 
     #[Test]
+    public function it_accepts_a_list_of_categories(): void
+    {
+        $this->getJson("/api/catalog/products?storeId={$this->storeId}&categoryIds[]={$this->categoryId}&categoryIds[]=999999")
+            ->assertOk()
+            ->assertJsonPath('total', $this->getJson("/api/catalog/products?storeId={$this->storeId}")->json('total'));
+
+        $this->getJson("/api/catalog/products?storeId={$this->storeId}&categoryIds[]=999999")
+            ->assertOk()
+            ->assertJsonPath('total', 0);
+    }
+
+    #[Test]
     public function it_rejects_an_unknown_sort(): void
     {
         $this->getJson("/api/catalog/products?storeId={$this->storeId}&sort=random")->assertStatus(422);

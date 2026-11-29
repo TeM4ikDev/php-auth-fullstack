@@ -7,7 +7,9 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\CategoryClosure;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\Store;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\ActsAsStoreAdmin;
 use Tests\RealDatabaseTestCase;
@@ -70,6 +72,23 @@ final class StoreErrorsTest extends RealDatabaseTestCase
         $this->deleteJson("/api/catalog/admin/stores/{$store}")->assertStatus(204);
 
         self::assertNull(Store::query()->find($store));
+    }
+
+    #[Test]
+    public function deleting_a_store_removes_the_photos_of_its_deleted_products(): void
+    {
+        Storage::fake('media');
+        $this->actAsSuperadmin();
+        $store = $this->createStore();
+        $category = Category::create(['store_id' => $store, 'parent_id' => null, 'name' => 'C', 'slug' => 'c', 'position' => 0])->id;
+        $product = Product::create(['store_id' => $store, 'category_id' => $category, 'sku' => 'S-1', 'slug' => 's-1', 'name' => 'P', 'price_minor' => 1, 'currency' => 'USD', 'status' => 'active']);
+        ProductImage::create(['product_id' => $product->id, 'object_key' => 'products/old.png', 'original_name' => 'old.png', 'mime' => 'image/png', 'size_bytes' => 1, 'position' => 0]);
+        Storage::disk('media')->put('products/old.png', 'x');
+        $product->delete();
+
+        $this->deleteJson("/api/catalog/admin/stores/{$store}")->assertStatus(204);
+
+        Storage::disk('media')->assertMissing('products/old.png');
     }
 
     #[Test]

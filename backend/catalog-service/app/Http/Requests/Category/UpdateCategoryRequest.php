@@ -5,15 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Requests\Category;
 
 use App\Dto\Category\CategoryDto;
-use Illuminate\Foundation\Http\FormRequest;
+use App\Http\Requests\StoreScopedRequest;
 
-final class UpdateCategoryRequest extends FormRequest
+final class UpdateCategoryRequest extends StoreScopedRequest
 {
-    public function authorize(): bool
-    {
-        return true;
-    }
-
     public function rules(): array
     {
         return [
@@ -28,9 +23,11 @@ final class UpdateCategoryRequest extends FormRequest
         $parentId = $this->input('parentId');
 
         return new CategoryDto(
+            storeId: $this->storeId(),
             parentId: $parentId === null ? null : (int) $parentId,
             name: $this->validated('name'),
             slug: $this->validated('slug'),
+            hasParent: $this->has('parentId'),
         );
     }
 }

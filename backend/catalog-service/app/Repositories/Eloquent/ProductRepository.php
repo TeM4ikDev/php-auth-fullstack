@@ -9,8 +9,7 @@ use App\Dto\Product\ProductDto;
 use App\Dto\Product\ProductFiltersDto;
 use App\Dto\Product\ProductResponseDto;
 use App\Enums\ProductSort;
-use App\Models\AttributeOption;
-use App\Models\CategoryAttribute;
+use App\Enums\ProductStatus;
 use App\Models\Product;
 use App\Models\ProductAttributeValue;
 use App\Models\Stock;
@@ -22,7 +21,6 @@ use App\Repositories\Eloquent\ProductFilters\SearchFilter;
 use App\Repositories\Eloquent\ProductFilters\StatusFilter;
 use App\Repositories\Eloquent\ProductFilters\StockFilter;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
-use App\Services\Product\AttributeValueValidator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pipeline\Pipeline;
 
@@ -92,10 +90,10 @@ final class ProductRepository implements ProductRepositoryInterface
         return Product::query()->where('store_id', $storeId)->where('slug', $slug)->exists();
     }
 
-    public function create(int $storeId, ProductDto $data): ProductResponseDto
+    public function create(ProductDto $data, array $attributeValues): ProductResponseDto
     {
         $product = Product::create([
-            'store_id' => $storeId,
+            'store_id' => $data->storeId,
             'category_id' => $data->categoryId,
             'sku' => $data->sku,
             'slug' => $data->slug,
@@ -103,19 +101,19 @@ final class ProductRepository implements ProductRepositoryInterface
             'description' => $data->description,
             'price_minor' => $data->priceMinor,
             'currency' => $data->currency,
-            'status' => 'active',
+            'status' => ProductStatus::Active->value,
         ]);
 
-        $this->syncAttributeValues((int) $data->categoryId, $product->id, $data->attributeValues);
+        $this->replaceAttributeValues($product->id, $attributeValues);
 
-        Stock::create(['product_id' => $product->id, 'store_id' => $storeId, 'quantity' => 0, 'reserved' => 0]);
+        Stock::create(['product_id' => $product->id, 'store_id' => $data->storeId, 'quantity' => 0, 'reserved' => 0]);
 
         return ProductResponseDto::fromModel($product->refresh()->load(self::EAGER));
     }
 
-    public function update(int $storeId, int $id, ProductDto $data): ?ProductResponseDto
+    public function update(int $id, ProductDto $data, ?array $attributeValues): ?ProductResponseDto
     {
-        $product = Product::query()->where('store_id', $storeId)->where('id', $id)->first();
+        $product = Product::query()->where('store_id', $data->storeId)->where('id', $id)->first();
 
         if ($product === null) {
             return null;
@@ -128,7 +126,9 @@ final class ProductRepository implements ProductRepositoryInterface
             'status' => $data->status,
         ]);
 
-        $this->syncAttributeValues($product->category_id, $id, $data->attributeValues);
+        if ($attributeValues !== null) {
+            $this->replaceAttributeValues($id, $attributeValues);
+        }
 
         return ProductResponseDto::fromModel($product->refresh()->load(self::EAGER));
     }
@@ -140,58 +140,23 @@ final class ProductRepository implements ProductRepositoryInterface
         return $product !== null && (bool) $product->delete();
     }
 
-    public function syncAttributeValues(int $categoryId, int $productId, array $attributeValues): void
-    {
-        $categoryAttributes = CategoryAttribute::query()->where('category_id', $categoryId)->with('attribute.options')->get();
-
-        ProductAttributeValue::query()->where('product_id', $productId)->delete();
-
-        if ($categoryAttributes->isEmpty()) {
-            return;
-        }
-
-        $byCode = $categoryAttributes->keyBy(static fn (CategoryAttribute $categoryAttribute): string => $categoryAttribute->attribute->code);
-
-        AttributeValueValidator::assertRequiredProvided(
-            $categoryAttributes->map(static fn (CategoryAttribute $categoryAttribute): array => [
-                'code' => $categoryAttribute->attribute->code,
-                'is_required' => (bool) $categoryAttribute->is_required,
-            ])->all(),
-            array_keys($attributeValues),
-        );
-
-        foreach ($attributeValues as $code => $value) {
-            $categoryAttribute = $byCode->get($code);
-
-            if ($categoryAttribute === null) {
-                continue;
-            }
-
-            $attribute = $categoryAttribute->attribute;
-            $options = $attribute->type === 'enum'
-                ? $attribute->options->map(static fn (AttributeOption $option): array => ['id' => $option->id, 'value' => $option->value])->all()
-                : [];
-
-            $validated = AttributeValueValidator::validate(
-                ['id' => $attribute->id, 'code' => $attribute->code, 'type' => $attribute->type],
-                $value,
-                $options,
-            );
-
-            $attributeValue = (new ProductAttributeValue)
-                ->setAttribute('product_id', $productId)
-                ->setAttribute('attribute_id', $attribute->id);
-
-            foreach ($validated as $column => $columnValue) {
-                $attributeValue->setAttribute($column, $columnValue);
-            }
-
-            $attributeValue->save();
-        }
-    }
-
     public function getStoreIdsByIds(array $ids): array
     {
         return Product::query()->whereIn('id', $ids)->pluck('store_id', 'id')->map(static fn ($id): int => (int) $id)->all();
+    }
+
+    private function replaceAttributeValues(int $productId, array $attributeValues): void
+    {
+        ProductAttributeValue::query()->where('product_id', $productId)->delete();
+
+        foreach ($attributeValues as $value) {
+            $model = (new ProductAttributeValue)->setAttribute('product_id', $productId);
+
+            foreach ($value->toArray() as $column => $columnValue) {
+                $model->setAttribute($column, $columnValue);
+            }
+
+            $model->save();
+        }
     }
 }
