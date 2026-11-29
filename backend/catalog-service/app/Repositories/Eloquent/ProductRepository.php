@@ -113,12 +113,12 @@ final class ProductRepository implements ProductRepositoryInterface
         return ProductResponseDto::fromModel($product->refresh()->load(self::EAGER));
     }
 
-    public function update(int $storeId, int $id, ProductDto $data): ProductResponseDto
+    public function update(int $storeId, int $id, ProductDto $data): ?ProductResponseDto
     {
         $product = Product::query()->where('store_id', $storeId)->where('id', $id)->first();
 
         if ($product === null) {
-            abort(404, 'Product not found.');
+            return null;
         }
 
         $product->update([
@@ -137,11 +137,7 @@ final class ProductRepository implements ProductRepositoryInterface
     {
         $product = Product::query()->where('store_id', $storeId)->where('id', $id)->first();
 
-        if ($product === null) {
-            abort(404, 'Product not found.');
-        }
-
-        return (bool) $product->delete();
+        return $product !== null && (bool) $product->delete();
     }
 
     public function syncAttributeValues(int $categoryId, int $productId, array $attributeValues): void

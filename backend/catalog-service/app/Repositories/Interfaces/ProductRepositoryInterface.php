@@ -6,8 +6,8 @@ namespace App\Repositories\Interfaces;
 
 use App\Dto\PaginatedResponseDto;
 use App\Dto\Product\ProductDto;
-use App\Dto\Product\ProductResponseDto;
 use App\Dto\Product\ProductFiltersDto;
+use App\Dto\Product\ProductResponseDto;
 
 interface ProductRepositoryInterface
 {
@@ -23,7 +23,7 @@ interface ProductRepositoryInterface
 
     public function create(int $storeId, ProductDto $data): ProductResponseDto;
 
-    public function update(int $storeId, int $id, ProductDto $data): ProductResponseDto;
+    public function update(int $storeId, int $id, ProductDto $data): ?ProductResponseDto;
 
     public function softDelete(int $storeId, int $id): bool;
 

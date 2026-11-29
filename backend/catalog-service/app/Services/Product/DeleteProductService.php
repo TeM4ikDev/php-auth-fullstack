@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Product;
 
+use App\Exceptions\ProductNotFoundException;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Models\OutboxEvent;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
@@ -20,7 +21,7 @@ final class DeleteProductService
     public function execute(int $storeId, int $productId): void
     {
         if ($this->products->getById($storeId, $productId) === null) {
-            abort(404, 'Product not found.');
+            throw new ProductNotFoundException;
         }
 
         $this->transactionManager->transaction(function () use ($storeId, $productId): void {

@@ -9,26 +9,24 @@
    - прямая: `laravel/framework` 1 (low);
    - транзитивные: `symfony/http-foundation` 5, `symfony/routing` 3, `symfony/http-kernel` 2, `symfony/mailer` 2,
      `symfony/filesystem` 1, `symfony/mime` 1 (medium), `phpseclib/phpseclib` 1.
-2. Доменные исключения в `app/Exceptions/` вместо `abort()` (атрибуты и категории готовы; осталось 33 вызова, включая репозитории и
-   middleware). Перевод в HTTP — в `bootstrap/app.php`.
-3. Формат ошибок валидации `{"error", "errors"}`: сейчас `errors` не отдаётся (`bootstrap/app.php`).
+2. Решить: удаление стора (`204`) каскадом стирает весь его каталог без предупреждения; файлы фото остаются в S3.
+3. `APP_DEBUG` в `compose.yaml` по умолчанию `true`: на любой 500 клиент получает трассировку.
 4. Eloquent и `DB::` только в репозиториях:
    - модели в 9 сервисах, `RequireCatalogAdmin`, `OutboxRelayCommand` и обоих обработчиках событий;
    - `DB::` вне репозиториев: 3 команды и 2 обработчика (в них — `TransactionManagerInterface`);
    - `OutboxEvent::record()` вызывается напрямую в 9 местах, нужен `OutboxRepositoryInterface`.
-5. Проверки вроде «код уже занят» перенести из репозиториев в сервисы (атрибуты и категории готовы; остались товары и сторы).
-6. `ProductRepository`: разбить остальные большие методы (`getList` уже разобран на Pipeline-фильтры).
-7. Контроллеры: `$request->toDto()`, `storeId` валидирует FormRequest (`attributes->get('storeId')` в 17 файлах),
-   кэш и логику вынести в сервисы, убрать неиспользуемый `Request` в `ListCategoryAttributesController`.
-8. Больше 3 параметров → DTO (например, `RetryPublisher::publishToExchange`, назначение атрибута категории).
-9. Убрать статические хелперы `StockMath`, `ClosurePathCalculator`, `AttributeValueValidator`.
-10. `TokenPayload::fromClaims(array)` должен принимать DTO claims.
-11. `S3Client` и `AMQPMessage` создавать через сервис-провайдер.
-12. Удалить `StorageInitCommand` (бакет создаётся на уровне хранилища). Демо-данные уже в сидерах.
-13. Перенести `app/Auth/` и `app/Messaging/` в целевую структуру.
-14. Мелочи: лишний `$table` в `OutboxEvent` и `ProcessedEvent`; русские строки в коде (3 файла catalog-service, 1 notification-service).
-15. Фильтр по нескольким категориям: добавить HTTP-тест на `categoryIds` в списке товаров.
-16. Разгрести проверки: PHPStan 68 (в baseline), deptrac 27, Pint 90 файлов.
+5. `ProductRepository`: разбить остальные большие методы (`getList` уже разобран на Pipeline-фильтры).
+6. Контроллеры: `$request->toDto()`, `storeId` валидирует FormRequest (`attributes->get('storeId')` в контроллерах),
+   кэш публичных списков вынести в сервисы.
+7. Больше 3 параметров → DTO (например, `RetryPublisher::publishToExchange`, назначение атрибута категории).
+8. Убрать статические хелперы `StockMath`, `ClosurePathCalculator`, `AttributeValueValidator`; проверки значений атрибутов вызываются из `ProductRepository` — вынести в сервис.
+9. `TokenPayload::fromClaims(array)` должен принимать DTO claims.
+10. `S3Client` и `AMQPMessage` создавать через сервис-провайдер.
+11. Удалить `StorageInitCommand` (бакет создаётся на уровне хранилища). Демо-данные уже в сидерах.
+12. Перенести `app/Auth/` и `app/Messaging/` в целевую структуру.
+13. Мелочи: лишний `$table` в `OutboxEvent` и `ProcessedEvent`; русские строки в коде (3 файла catalog-service, 1 notification-service).
+14. Фильтр по нескольким категориям: добавить HTTP-тест на `categoryIds` в списке товаров.
+15. Разгрести проверки: PHPStan 68 (в baseline), deptrac 27, Pint 90 файлов.
 
 ## auth-service
 

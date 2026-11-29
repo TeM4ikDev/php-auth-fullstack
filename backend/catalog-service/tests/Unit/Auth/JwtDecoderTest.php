@@ -7,9 +7,9 @@ namespace Tests\Unit\Auth;
 use App\Auth\JwtDecoder;
 use App\Enums\TokenType;
 use App\Enums\UserRole;
+use App\Exceptions\InvalidTokenException;
 use Firebase\JWT\JWT;
 use PHPUnit\Framework\Attributes\Test;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 final class JwtDecoderTest extends TestCase
@@ -49,7 +49,7 @@ final class JwtDecoderTest extends TestCase
     #[Test]
     public function it_rejects_a_token_signed_with_a_foreign_secret(): void
     {
-        $this->expectException(HttpException::class);
+        $this->expectException(InvalidTokenException::class);
 
         $foreign = new JwtDecoder('a-completely-different-secret-32-bytes!', 'HS256');
         $foreign->decode($this->issue(['typ' => 'access']));
@@ -58,7 +58,7 @@ final class JwtDecoderTest extends TestCase
     #[Test]
     public function it_rejects_an_expired_token(): void
     {
-        $this->expectException(HttpException::class);
+        $this->expectException(InvalidTokenException::class);
 
         $this->decoder->decode($this->issue(['typ' => 'access'], expiresAt: time() - 10));
     }
@@ -66,7 +66,7 @@ final class JwtDecoderTest extends TestCase
     #[Test]
     public function it_rejects_a_malformed_token(): void
     {
-        $this->expectException(HttpException::class);
+        $this->expectException(InvalidTokenException::class);
 
         $this->decoder->decode('not-a-jwt');
     }
@@ -74,7 +74,7 @@ final class JwtDecoderTest extends TestCase
     #[Test]
     public function it_rejects_a_token_missing_required_claims(): void
     {
-        $this->expectException(HttpException::class);
+        $this->expectException(InvalidTokenException::class);
 
         $token = JWT::encode(['sub' => 1], self::SECRET, 'HS256');
         $this->decoder->decode($token);

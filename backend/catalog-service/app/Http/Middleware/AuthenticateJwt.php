@@ -6,6 +6,9 @@ namespace App\Http\Middleware;
 
 use App\Auth\JwtDecoder;
 use App\Enums\TokenType;
+use App\Exceptions\InvalidTokenException;
+use App\Exceptions\MissingTokenException;
+use App\Exceptions\RevokedTokenException;
 use App\Repositories\Interfaces\TokenBlacklistRepositoryInterface;
 use Closure;
 use Illuminate\Http\Request;
@@ -24,17 +27,17 @@ final class AuthenticateJwt
         $token = $request->bearerToken();
 
         if ($token === null) {
-            abort(401, 'Authentication required.');
+            throw new MissingTokenException;
         }
 
         $payload = $this->decoder->decode($token);
 
         if ($payload->type !== TokenType::Access) {
-            abort(401, 'Invalid or expired token.');
+            throw new InvalidTokenException;
         }
 
         if ($this->blacklist->isRevoked($payload->jti)) {
-            abort(401, 'This token has been revoked.');
+            throw new RevokedTokenException;
         }
 
         $request->attributes->set('tokenPayload', $payload);

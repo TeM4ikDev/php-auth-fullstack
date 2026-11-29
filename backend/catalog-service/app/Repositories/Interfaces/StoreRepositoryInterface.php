@@ -13,9 +13,11 @@ interface StoreRepositoryInterface
 
     public function getById(int $id): ?StoreResponseDto;
 
+    public function existsSlug(string $slug): bool;
+
     public function create(StoreDto $data): StoreResponseDto;
 
-    public function update(int $id, StoreDto $data): StoreResponseDto;
+    public function update(int $id, StoreDto $data): ?StoreResponseDto;
 
     public function delete(int $id): bool;
 }

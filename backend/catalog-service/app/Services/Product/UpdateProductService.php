@@ -6,6 +6,7 @@ namespace App\Services\Product;
 
 use App\Dto\Product\ProductDto;
 use App\Dto\Product\ProductResponseDto;
+use App\Exceptions\ProductNotFoundException;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Models\OutboxEvent;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
@@ -22,11 +23,12 @@ final class UpdateProductService
     public function execute(int $storeId, int $productId, ProductDto $dto): ProductResponseDto
     {
         if ($this->products->getById($storeId, $productId) === null) {
-            abort(404, 'Product not found.');
+            throw new ProductNotFoundException;
         }
 
         $product = $this->transactionManager->transaction(function () use ($storeId, $productId, $dto): ProductResponseDto {
-            $product = $this->products->update($storeId, $productId, $dto);
+            $product = $this->products->update($storeId, $productId, $dto)
+                ?? throw new ProductNotFoundException;
 
             OutboxEvent::record('product.updated', [
                 'id' => $product->id,

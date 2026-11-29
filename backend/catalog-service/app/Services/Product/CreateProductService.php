@@ -6,6 +6,9 @@ namespace App\Services\Product;
 
 use App\Dto\Product\ProductDto;
 use App\Dto\Product\ProductResponseDto;
+use App\Exceptions\CategoryNotFoundException;
+use App\Exceptions\ProductSlugTakenException;
+use App\Exceptions\SkuTakenException;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Models\OutboxEvent;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
@@ -24,15 +27,15 @@ final class CreateProductService
     public function execute(int $storeId, ProductDto $dto): ProductResponseDto
     {
         if ($this->categories->getById($storeId, (int) $dto->categoryId) === null) {
-            abort(404, 'Category not found.');
+            throw new CategoryNotFoundException;
         }
 
         if ($this->products->existsSku($storeId, (string) $dto->sku)) {
-            abort(409, sprintf('SKU "%s" is already taken in this store.', $dto->sku));
+            throw new SkuTakenException((string) $dto->sku);
         }
 
         if ($this->products->existsSlug($storeId, (string) $dto->slug)) {
-            abort(409, sprintf('Product slug "%s" is already taken in this store.', $dto->slug));
+            throw new ProductSlugTakenException((string) $dto->slug);
         }
 
         $product = $this->transactionManager->transaction(function () use ($storeId, $dto): ProductResponseDto {

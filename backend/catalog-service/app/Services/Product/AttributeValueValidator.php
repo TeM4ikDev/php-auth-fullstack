@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace App\Services\Product;
 
+use App\Exceptions\InvalidAttributeValueException;
+use App\Exceptions\RequiredAttributeMissingException;
+use App\Exceptions\UnknownAttributeOptionException;
+use App\Exceptions\UnknownAttributeTypeException;
+
 final class AttributeValueValidator
 {
     public static function validate(array $attribute, mixed $value, array $options = []): array
@@ -13,7 +18,7 @@ final class AttributeValueValidator
             'number' => self::validateNumber($attribute, $value),
             'bool' => self::validateBool($attribute, $value),
             'enum' => self::validateEnum($attribute, $value, $options),
-            default => abort(422, sprintf('Unknown attribute type "%s".', $attribute['type'])),
+            default => throw new UnknownAttributeTypeException($attribute['type']),
         };
     }
 
@@ -21,7 +26,7 @@ final class AttributeValueValidator
     {
         foreach ($categoryAttributes as $categoryAttribute) {
             if ($categoryAttribute['is_required'] && !in_array($categoryAttribute['code'], $providedCodes, true)) {
-                abort(422, sprintf('Attribute "%s" is required.', $categoryAttribute['code']));
+                throw new RequiredAttributeMissingException($categoryAttribute['code']);
             }
         }
     }
@@ -29,7 +34,7 @@ final class AttributeValueValidator
     private static function validateString(array $attribute, mixed $value): array
     {
         if (!is_string($value) || trim($value) === '') {
-            abort(422, sprintf('Attribute "%s" expects a non-empty string.', $attribute['code']));
+            throw new InvalidAttributeValueException($attribute['code'], 'a non-empty string');
         }
 
         return ['value_string' => $value, 'value_number' => null, 'value_bool' => null, 'option_id' => null];
@@ -38,7 +43,7 @@ final class AttributeValueValidator
     private static function validateNumber(array $attribute, mixed $value): array
     {
         if (!is_int($value) && !is_float($value) && !(is_string($value) && is_numeric($value))) {
-            abort(422, sprintf('Attribute "%s" expects a number.', $attribute['code']));
+            throw new InvalidAttributeValueException($attribute['code'], 'a number');
         }
 
         return ['value_string' => null, 'value_number' => (float) $value, 'value_bool' => null, 'option_id' => null];
@@ -47,7 +52,7 @@ final class AttributeValueValidator
     private static function validateBool(array $attribute, mixed $value): array
     {
         if (!is_bool($value)) {
-            abort(422, sprintf('Attribute "%s" expects a boolean.', $attribute['code']));
+            throw new InvalidAttributeValueException($attribute['code'], 'a boolean');
         }
 
         return ['value_string' => null, 'value_number' => null, 'value_bool' => $value, 'option_id' => null];
@@ -61,10 +66,9 @@ final class AttributeValueValidator
             }
         }
 
-        abort(422, sprintf(
-            '"%s" is not a valid option for attribute "%s".',
+        throw new UnknownAttributeOptionException(
             is_scalar($value) ? (string) $value : gettype($value),
             $attribute['code'],
-        ));
+        );
     }
 }

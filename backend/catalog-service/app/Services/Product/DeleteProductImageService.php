@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\Product;
 
+use App\Exceptions\ProductImageNotFoundException;
+use App\Exceptions\ProductNotFoundException;
 use App\Models\ProductImage;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
 use Illuminate\Support\Facades\Cache;
@@ -18,13 +20,13 @@ final class DeleteProductImageService
     public function execute(int $storeId, int $productId, int $imageId): void
     {
         if ($this->products->getById($storeId, $productId) === null) {
-            abort(404, 'Product not found.');
+            throw new ProductNotFoundException;
         }
 
         $image = ProductImage::query()->where('id', $imageId)->where('product_id', $productId)->first();
 
         if ($image === null) {
-            abort(404, 'Product image not found.');
+            throw new ProductImageNotFoundException;
         }
 
         Storage::disk('media')->delete($image->object_key);

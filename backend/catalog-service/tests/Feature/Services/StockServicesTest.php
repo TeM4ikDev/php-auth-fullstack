@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Services;
 
+use App\Exceptions\ProductNotFoundException;
 use App\Models\Category;
 use App\Models\OutboxEvent;
 use App\Models\Product;
@@ -15,7 +16,6 @@ use App\Services\Stock\ReserveStockService;
 use App\Services\Stock\SetStockService;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\RealDatabaseTestCase;
 
 final class StockServicesTest extends RealDatabaseTestCase
@@ -175,12 +175,9 @@ final class StockServicesTest extends RealDatabaseTestCase
     #[Test]
     public function set_stock_rejects_an_unknown_product(): void
     {
-        try {
-            $this->setStock->execute($this->storeId, 999_999, 10);
-            self::fail('Expected a 404 abort.');
-        } catch (HttpException $e) {
-            self::assertSame(404, $e->getStatusCode());
-        }
+        $this->expectException(ProductNotFoundException::class);
+
+        $this->setStock->execute($this->storeId, 999_999, 10);
     }
 
     private function seedProduct(?int $storeId = null, ?int $categoryId = null): Product

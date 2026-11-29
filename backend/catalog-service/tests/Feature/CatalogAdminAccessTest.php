@@ -89,7 +89,7 @@ final class CatalogAdminAccessTest extends RealDatabaseTestCase
 
         $response->assertStatus(422);
         self::assertArrayHasKey('error', $response->json());
-        self::assertArrayNotHasKey('errors', $response->json());
+        self::assertArrayHasKey('errors', $response->json());
     }
 
     #[Test]

@@ -6,18 +6,16 @@ namespace App\Http\Controllers\Api\Stores;
 
 use App\Http\Requests\Store\CreateStoreRequest;
 use App\Http\Resources\Store\StoreResource;
-use App\Repositories\Interfaces\StoreRepositoryInterface;
+use App\Services\Store\CreateStoreService;
 use Illuminate\Http\JsonResponse;
 
 final class CreateStoreController
 {
-    public function __construct(private readonly StoreRepositoryInterface $stores)
-    {
-    }
+    public function __construct(private readonly CreateStoreService $service) {}
 
     public function __invoke(CreateStoreRequest $request): JsonResponse
     {
-        $store = $this->stores->create($request->toDto());
+        $store = $this->service->execute($request->toDto());
 
         return (new StoreResource($store))->response()->setStatusCode(201);
     }

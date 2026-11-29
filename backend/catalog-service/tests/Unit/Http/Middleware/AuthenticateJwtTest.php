@@ -6,12 +6,12 @@ namespace Tests\Unit\Http\Middleware;
 
 use App\Auth\JwtDecoder;
 use App\Auth\TokenPayload;
+use App\Exceptions\AuthenticationFailedException;
 use App\Http\Middleware\AuthenticateJwt;
 use Firebase\JWT\JWT;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use PHPUnit\Framework\Attributes\Test;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\Doubles\InMemoryTokenBlacklist;
 use Tests\TestCase;
 
@@ -53,7 +53,7 @@ final class AuthenticateJwtTest extends TestCase
     #[Test]
     public function it_rejects_a_missing_token(): void
     {
-        $this->assertAbortsWith401(
+        $this->assertUnauthenticated(
             fn () => $this->middleware->handle(Request::create('/api/catalog/admin/stores'), fn (Request $r) => response()),
         );
     }
@@ -63,7 +63,7 @@ final class AuthenticateJwtTest extends TestCase
     {
         $request = $this->requestWithToken($this->issue('refresh', 'jti-2'));
 
-        $this->assertAbortsWith401(fn () => $this->middleware->handle($request, fn (Request $r) => response()));
+        $this->assertUnauthenticated(fn () => $this->middleware->handle($request, fn (Request $r) => response()));
     }
 
     #[Test]
@@ -72,17 +72,14 @@ final class AuthenticateJwtTest extends TestCase
         $this->blacklist->revoke('jti-3');
         $request = $this->requestWithToken($this->issue('access', 'jti-3'));
 
-        $this->assertAbortsWith401(fn () => $this->middleware->handle($request, fn (Request $r) => response()));
+        $this->assertUnauthenticated(fn () => $this->middleware->handle($request, fn (Request $r) => response()));
     }
 
-    private function assertAbortsWith401(callable $callback): void
+    private function assertUnauthenticated(callable $callback): void
     {
-        try {
-            $callback();
-            self::fail('Expected a 401 abort.');
-        } catch (HttpException $e) {
-            self::assertSame(401, $e->getStatusCode());
-        }
+        $this->expectException(AuthenticationFailedException::class);
+
+        $callback();
     }
 
     private function requestWithToken(string $token): Request

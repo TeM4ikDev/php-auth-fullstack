@@ -19,12 +19,24 @@ trait ActsAsStoreAdmin
 
     private function actAsAdminOfNewStore(): int
     {
-        $this->app->instance(TokenBlacklistRepositoryInterface::class, new InMemoryTokenBlacklist);
-
         $storeId = $this->createStore();
         StoreUser::create(['user_id' => 1, 'store_id' => $storeId, 'role' => 'STORE_ADMIN']);
+        $this->withToken($this->issueToken(['sub' => 1]));
 
-        $token = JWT::encode([
+        return $storeId;
+    }
+
+    private function actAsSuperadmin(): void
+    {
+        StoreUser::create(['user_id' => 2, 'store_id' => null, 'role' => 'SUPERADMIN']);
+        $this->withToken($this->issueToken(['sub' => 2]));
+    }
+
+    private function issueToken(array $claims = []): string
+    {
+        $this->app->instance(TokenBlacklistRepositoryInterface::class, new InMemoryTokenBlacklist);
+
+        return JWT::encode($claims + [
             'sub' => 1,
             'email' => 'admin@example.com',
             'role' => 'ADMIN',
@@ -34,9 +46,5 @@ trait ActsAsStoreAdmin
             'iat' => time(),
             'exp' => time() + 900,
         ], (string) config('jwt.secret'), 'HS256');
-
-        $this->withHeader('Authorization', 'Bearer '.$token);
-
-        return $storeId;
     }
 }

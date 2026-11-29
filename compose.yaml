@@ -244,6 +244,7 @@ services:
       - ./backend/catalog-service/app:/var/www/app
       - ./backend/catalog-service/config:/var/www/config
       - ./backend/catalog-service/routes:/var/www/routes
+      - ./backend/catalog-service/bootstrap/app.php:/var/www/bootstrap/app.php
       - ./backend/catalog-service/database:/var/www/database
       - ./backend/catalog-service/public:/var/www/public
     environment: &catalog-env
@@ -311,6 +312,7 @@ services:
       - ./backend/catalog-service/app:/var/www/app
       - ./backend/catalog-service/config:/var/www/config
       - ./backend/catalog-service/routes:/var/www/routes
+      - ./backend/catalog-service/bootstrap/app.php:/var/www/bootstrap/app.php
       - ./backend/catalog-service/database:/var/www/database
     environment: *catalog-env
     depends_on:
@@ -327,6 +329,7 @@ services:
       - ./backend/catalog-service/app:/var/www/app
       - ./backend/catalog-service/config:/var/www/config
       - ./backend/catalog-service/routes:/var/www/routes
+      - ./backend/catalog-service/bootstrap/app.php:/var/www/bootstrap/app.php
       - ./backend/catalog-service/database:/var/www/database
     environment: *catalog-env
     depends_on:

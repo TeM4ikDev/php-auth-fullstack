@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Stock;
 
 use App\Dto\Stock\StockResponseDto;
+use App\Exceptions\ProductNotFoundException;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Models\OutboxEvent;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
@@ -23,7 +24,7 @@ final class SetStockService
     public function execute(int $storeId, int $productId, int $quantity): StockResponseDto
     {
         if ($this->products->getById($storeId, $productId) === null) {
-            abort(404, 'Product not found.');
+            throw new ProductNotFoundException;
         }
 
         $stock = $this->transactionManager->transaction(function () use ($storeId, $productId, $quantity): StockResponseDto {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Auth;
 
+use App\Exceptions\InvalidTokenException;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Throwable;
@@ -23,7 +24,7 @@ final class JwtDecoder
 
             return TokenPayload::fromClaims((array) $decoded);
         } catch (Throwable) {
-            abort(401, 'Invalid or expired token.');
+            throw new InvalidTokenException;
         }
     }
 }

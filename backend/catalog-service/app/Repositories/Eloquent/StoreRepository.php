@@ -37,12 +37,13 @@ final class StoreRepository implements StoreRepositoryInterface
         return $store !== null ? StoreResponseDto::fromModel($store) : null;
     }
 
+    public function existsSlug(string $slug): bool
+    {
+        return Store::query()->where('slug', $slug)->exists();
+    }
+
     public function create(StoreDto $data): StoreResponseDto
     {
-        if (Store::query()->where('slug', $data->slug)->exists()) {
-            abort(409, sprintf('Store slug "%s" is already taken.', $data->slug));
-        }
-
         $store = Store::create([
             'name' => $data->name,
             'slug' => $data->slug,
@@ -53,12 +54,12 @@ final class StoreRepository implements StoreRepositoryInterface
         return StoreResponseDto::fromModel($store);
     }
 
-    public function update(int $id, StoreDto $data): StoreResponseDto
+    public function update(int $id, StoreDto $data): ?StoreResponseDto
     {
         $store = Store::query()->find($id);
 
         if ($store === null) {
-            abort(404, 'Store not found.');
+            return null;
         }
 
         $store->update($data->toArray());
@@ -70,10 +71,6 @@ final class StoreRepository implements StoreRepositoryInterface
     {
         $store = Store::query()->find($id);
 
-        if ($store === null) {
-            abort(404, 'Store not found.');
-        }
-
-        return (bool) $store->delete();
+        return $store !== null && (bool) $store->delete();
     }
 }

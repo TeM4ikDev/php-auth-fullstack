@@ -4,27 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\Stores;
 
-use App\Auth\CatalogActor;
 use App\Http\Requests\Store\UpdateStoreRequest;
 use App\Http\Resources\Store\StoreResource;
-use App\Repositories\Interfaces\StoreRepositoryInterface;
+use App\Services\Store\UpdateStoreService;
 use Illuminate\Http\JsonResponse;
 
 final class UpdateStoreController
 {
-    public function __construct(private readonly StoreRepositoryInterface $stores)
-    {
-    }
+    public function __construct(private readonly UpdateStoreService $service) {}
 
     public function __invoke(UpdateStoreRequest $request, int $id): JsonResponse
     {
-        $actor = $request->attributes->get('catalogActor');
-
-        if (!$actor->canAccessStore($id)) {
-            abort(403, 'Insufficient permissions.');
-        }
-
-        $store = $this->stores->update($id, $request->toDto());
+        $store = $this->service->execute($request->attributes->get('catalogActor'), $id, $request->toDto());
 
         return (new StoreResource($store))->response();
     }

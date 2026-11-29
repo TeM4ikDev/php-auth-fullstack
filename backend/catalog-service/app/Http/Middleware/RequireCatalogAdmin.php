@@ -7,6 +7,8 @@ namespace App\Http\Middleware;
 use App\Auth\CatalogActor;
 use App\Auth\TokenPayload;
 use App\Enums\UserRole;
+use App\Exceptions\InsufficientPermissionsException;
+use App\Exceptions\NoCatalogAccessException;
 use App\Models\StoreUser;
 use Closure;
 use Illuminate\Http\Request;
@@ -19,13 +21,13 @@ final class RequireCatalogAdmin
         $payload = $request->attributes->get('tokenPayload');
 
         if (!$payload instanceof TokenPayload || $payload->role !== UserRole::Admin) {
-            abort(403, 'Insufficient permissions.');
+            throw new InsufficientPermissionsException;
         }
 
         $rows = StoreUser::query()->where('user_id', $payload->userId)->get(['store_id']);
 
         if ($rows->isEmpty()) {
-            abort(403, 'This account has no catalog admin access.');
+            throw new NoCatalogAccessException;
         }
 
         $isSuperadmin = false;

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
+use App\Exceptions\InvalidAttributeValueException;
+use App\Exceptions\RequiredAttributeMissingException;
+use App\Exceptions\UnknownAttributeOptionException;
+use App\Exceptions\UnknownAttributeTypeException;
 use App\Services\Product\AttributeValueValidator;
 use PHPUnit\Framework\Attributes\Test;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 final class AttributeValueValidatorTest extends TestCase
@@ -25,7 +28,7 @@ final class AttributeValueValidatorTest extends TestCase
     #[Test]
     public function it_rejects_an_empty_string(): void
     {
-        $this->expectException(HttpException::class);
+        $this->expectException(InvalidAttributeValueException::class);
 
         AttributeValueValidator::validate(['id' => 1, 'code' => 'material', 'type' => 'string'], '   ');
     }
@@ -41,7 +44,7 @@ final class AttributeValueValidatorTest extends TestCase
     #[Test]
     public function it_rejects_a_non_numeric_value(): void
     {
-        $this->expectException(HttpException::class);
+        $this->expectException(InvalidAttributeValueException::class);
 
         AttributeValueValidator::validate(['id' => 1, 'code' => 'storage_gb', 'type' => 'number'], 'a lot');
     }
@@ -57,7 +60,7 @@ final class AttributeValueValidatorTest extends TestCase
     #[Test]
     public function it_rejects_a_non_boolean_for_bool_type(): void
     {
-        $this->expectException(HttpException::class);
+        $this->expectException(InvalidAttributeValueException::class);
 
         AttributeValueValidator::validate(['id' => 1, 'code' => 'waterproof', 'type' => 'bool'], 'yes');
     }
@@ -75,7 +78,7 @@ final class AttributeValueValidatorTest extends TestCase
     #[Test]
     public function it_rejects_a_value_outside_the_enum_options(): void
     {
-        $this->expectException(HttpException::class);
+        $this->expectException(UnknownAttributeOptionException::class);
 
         $options = [['id' => 10, 'value' => 'Red']];
         AttributeValueValidator::validate(['id' => 1, 'code' => 'color', 'type' => 'enum'], 'Green', $options);
@@ -84,7 +87,7 @@ final class AttributeValueValidatorTest extends TestCase
     #[Test]
     public function it_rejects_an_unknown_attribute_type(): void
     {
-        $this->expectException(HttpException::class);
+        $this->expectException(UnknownAttributeTypeException::class);
 
         AttributeValueValidator::validate(['id' => 1, 'code' => 'x', 'type' => 'date'], 'whatever');
     }
@@ -92,7 +95,7 @@ final class AttributeValueValidatorTest extends TestCase
     #[Test]
     public function it_requires_required_attributes_to_be_provided(): void
     {
-        $this->expectException(HttpException::class);
+        $this->expectException(RequiredAttributeMissingException::class);
 
         AttributeValueValidator::assertRequiredProvided(
             [['code' => 'color', 'is_required' => true]],

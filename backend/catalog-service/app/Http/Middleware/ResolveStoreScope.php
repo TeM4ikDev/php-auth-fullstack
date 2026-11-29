@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Auth\CatalogActor;
+use App\Exceptions\InsufficientPermissionsException;
+use App\Exceptions\StoreAccessDeniedException;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -17,7 +19,7 @@ final class ResolveStoreScope
         $actor = $request->attributes->get('catalogActor');
 
         if (!$actor instanceof CatalogActor) {
-            abort(403, 'Insufficient permissions.');
+            throw new InsufficientPermissionsException;
         }
 
         $storeId = $request->query('storeId') ?? $request->input('storeId');
@@ -29,7 +31,7 @@ final class ResolveStoreScope
         $storeId = (int) $storeId;
 
         if (!$actor->canAccessStore($storeId)) {
-            abort(403, 'You do not have access to this store.');
+            throw new StoreAccessDeniedException;
         }
 
         $request->attributes->set('storeId', $storeId);

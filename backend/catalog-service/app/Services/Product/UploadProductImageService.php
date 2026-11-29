@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Product;
 
 use App\Dto\Product\ProductImageResponseDto;
+use App\Exceptions\ProductNotFoundException;
 use App\Models\ProductImage;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
 use Illuminate\Support\Facades\Cache;
@@ -26,7 +27,7 @@ final class UploadProductImageService
         string $contents,
     ): ProductImageResponseDto {
         if ($this->products->getById($storeId, $productId) === null) {
-            abort(404, 'Product not found.');
+            throw new ProductNotFoundException;
         }
 
         $objectKey = sprintf('products/%d/%s.%s', $productId, Str::uuid(), $extension);

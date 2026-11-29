@@ -1,5 +1,7 @@
 <?php
 
+use App\Exceptions\AccessDeniedException;
+use App\Exceptions\AuthenticationFailedException;
 use App\Exceptions\BusinessRuleException;
 use App\Exceptions\EntityConflictException;
 use App\Exceptions\EntityNotFoundException;
@@ -27,7 +29,21 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->dontReport([EntityNotFoundException::class, EntityConflictException::class, BusinessRuleException::class]);
+        $exceptions->dontReport([
+            AuthenticationFailedException::class,
+            AccessDeniedException::class,
+            EntityNotFoundException::class,
+            EntityConflictException::class,
+            BusinessRuleException::class,
+        ]);
+
+        $exceptions->render(function (AuthenticationFailedException $e) {
+            return response()->json(['error' => $e->getMessage()], 401);
+        });
+
+        $exceptions->render(function (AccessDeniedException $e) {
+            return response()->json(['error' => $e->getMessage()], 403);
+        });
 
         $exceptions->render(function (EntityNotFoundException $e) {
             return response()->json(['error' => $e->getMessage()], 404);
@@ -46,6 +62,6 @@ return Application::configure(basePath: dirname(__DIR__))
         });
 
         $exceptions->render(function (ValidationException $e, Request $request) {
-            return response()->json(['error' => $e->getMessage()], 422);
+            return response()->json(['error' => $e->getMessage(), 'errors' => $e->errors()], 422);
         });
     })->create();
