@@ -8,8 +8,10 @@ use App\Dto\Category\CategoryDto;
 use App\Dto\Category\CategoryResponseDto;
 use App\Exceptions\CategorySlugTakenException;
 use App\Exceptions\ParentCategoryNotFoundException;
+use App\Exceptions\StoreNotFoundException;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
+use App\Repositories\Interfaces\StoreRepositoryInterface;
 use App\Services\Cache\CatalogCache;
 
 final class CreateCategoryService
@@ -19,10 +21,15 @@ final class CreateCategoryService
         private readonly TransactionManagerInterface $transactionManager,
         private readonly ClosurePathCalculator $closurePaths,
         private readonly CatalogCache $cache,
+        private readonly StoreRepositoryInterface $stores,
     ) {}
 
     public function execute(CategoryDto $dto): CategoryResponseDto
     {
+        if ($this->stores->getById($dto->storeId) === null) {
+            throw new StoreNotFoundException;
+        }
+
         $slug = (string) $dto->slug;
 
         if ($this->categories->existsSlug($dto->storeId, $slug)) {

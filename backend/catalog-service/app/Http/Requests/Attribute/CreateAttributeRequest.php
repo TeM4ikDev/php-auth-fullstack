@@ -18,7 +18,7 @@ final class CreateAttributeRequest extends StoreScopedRequest
             'name' => ['required', 'string', 'max:255'],
             'type' => ['required', 'string', Rule::enum(AttributeType::class)],
             'options' => ['sometimes', 'array'],
-            'options.*' => ['string', 'max:255'],
+            'options.*' => ['string', 'max:255', 'distinct'],
         ];
     }
 
