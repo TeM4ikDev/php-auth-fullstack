@@ -94,6 +94,9 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+      # После нештатной остановки восстановление на bind-mount под Windows идёт больше минуты:
+      # в течение start_period неудачные проверки не засчитываются в retries
+      start_period: 3m
     networks:
       - network2
 

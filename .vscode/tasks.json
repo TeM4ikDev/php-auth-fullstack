@@ -1,0 +1,81 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "infra",
+      "type": "shell",
+      "command": "docker compose up -d",
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "icon": { "id": "server-environment", "color": "terminal.ansiYellow" }
+    },
+    {
+      "label": "auth",
+      "type": "shell",
+      "command": "docker compose logs -f --tail=50 php auth-outbox-relay",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "icon": { "id": "key", "color": "terminal.ansiBlue" }
+    },
+    {
+      "label": "notification",
+      "type": "shell",
+      "command": "docker compose logs -f --tail=50 notification notification-nginx notification-worker",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "icon": { "id": "bell", "color": "terminal.ansiCyan" }
+    },
+    {
+      "label": "catalog",
+      "type": "shell",
+      "command": "docker compose logs -f --tail=50 catalog catalog-nginx catalog-worker catalog-outbox-relay",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "icon": { "id": "package", "color": "terminal.ansiRed" }
+    },
+    {
+      "label": "client",
+      "type": "shell",
+      "command": "npm run dev:docker -- --open",
+      "options": { "cwd": "${workspaceFolder}/client" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "icon": { "id": "device-mobile", "color": "terminal.ansiGreen" }
+    },
+    {
+      "label": "admin",
+      "type": "shell",
+      "command": "npx refine dev --open",
+      "options": { "cwd": "${workspaceFolder}/admin-panel" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "icon": { "id": "shield", "color": "terminal.ansiMagenta" }
+    },
+    {
+      "label": "tabs",
+      "type": "shell",
+      "command": "node scripts/open-tabs.mjs",
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "reveal": "silent" },
+      "icon": { "id": "browser", "color": "terminal.ansiWhite" }
+    },
+    {
+      "label": "dev-processes",
+      "dependsOn": ["auth", "notification", "catalog", "client", "admin", "tabs"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "work",
+      "dependsOn": ["infra", "dev-processes"],
+      "dependsOrder": "sequence",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}

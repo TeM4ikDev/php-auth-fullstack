@@ -34,6 +34,25 @@ Catalog-service использует отдельную базу `catalog` в т
 > MinIO убрал бесплатную раздачу образа `minio/minio` с Docker Hub — для локальной разработки
 > используется S3-совместимый `adobe/s3mock` (сервис в compose всё равно называется `minio`).
 
+## Всё для разработки одной командой
+
+Нужны запущенный Docker, корневой `.env`, `npm install` в `client/` и `admin-panel/`; миграции и
+seed из раздела выше выполняются один раз.
+
+- VS Code: `Ctrl+Shift+B` запускает задачу `work` из `.vscode/tasks.json`. Сначала в терминале
+  `infra` поднимается compose, затем открываются отдельные терминалы: логи `auth`, `notification`,
+  `catalog` и dev-серверы `client` и `admin`.
+- В браузере открываются клиент, админка, Mailhog, Adminer и RabbitMQ. Служебные панели открывает
+  `scripts/open-tabs.mjs`, когда они начинают отвечать; список вкладок задаётся там же.
+- Без VS Code: `npm run work` в корне делает то же самое в одном терминале.
+
+Код PHP-сервисов смонтирован в контейнеры, поэтому правки видны без пересборки. Фоновые процессы
+(`*-worker`, `*-outbox-relay`) читают код при старте: после правок нужен `docker compose restart <сервис>`.
+После изменения зависимостей или `Dockerfile` — `docker compose up -d --build`.
+
+Клиент здесь стартует как `npm run dev:docker` (проксирует `/api` на `http://localhost:8081`,
+см. `client/.env.docker`). Закрытие терминалов не останавливает контейнеры: `docker compose stop`.
+
 ## Полная очистка БД (сброс с нуля)
 
 Данные Postgres и MongoDB — это bind-mount папки на хосте (`backend/auth-service/postgres-data`,

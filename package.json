@@ -1,0 +1,7 @@
+{
+  "name": "php-auth-fullstack",
+  "private": true,
+  "scripts": {
+    "work": "docker compose up -d && npx -y concurrently@9 -n services,client,admin,tabs -c blue,green,magenta,white \"docker compose logs -f --tail=50 php auth-outbox-relay notification notification-nginx notification-worker catalog catalog-nginx catalog-worker catalog-outbox-relay\" \"cd client && npm run dev:docker -- --open\" \"cd admin-panel && npx refine dev --open\" \"node scripts/open-tabs.mjs\""
+  }
+}
