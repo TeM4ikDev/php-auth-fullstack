@@ -6,27 +6,36 @@ import { toast } from "react-toastify";
 
 const EMPTY: ICatalogFacet[] = [];
 
-export const useCatalogFacets = (storeId: number | null, categoryIds: number[]): ICatalogFacet[] => {
-    const [facets, setFacets] = useState<ICatalogFacet[]>(EMPTY);
+interface Loaded {
+    key: string | null;
+    facets: ICatalogFacet[];
+}
+
+export const useCatalogFacets = (storeId: number | null, categoryIds: number[]): { facets: ICatalogFacet[]; isLoading: boolean } => {
+    const [loaded, setLoaded] = useState<Loaded>({ key: null, facets: EMPTY });
     const key = categoryIds.join(",");
+    const requestKey = storeId === null ? null : `${storeId}:${key}`;
 
     useEffect(() => {
-        if (storeId === null) return;
+        if (storeId === null || requestKey === null) return;
 
         let cancelled = false;
 
         catalogService.getFilters(storeId, key ? key.split(",").map(Number) : [])
             .then((next) => {
-                if (!cancelled) setFacets(next);
+                if (!cancelled) setLoaded({ key: requestKey, facets: next });
             })
             .catch((error) => {
-                if (!cancelled) toast.error(getErrorMessage(error, "Failed to load the filters"));
+                if (cancelled) return;
+
+                setLoaded({ key: requestKey, facets: EMPTY });
+                toast.error(getErrorMessage(error, "Failed to load the filters"));
             });
 
         return () => {
             cancelled = true;
         };
-    }, [storeId, key]);
+    }, [storeId, key, requestKey]);
 
-    return facets;
+    return { facets: loaded.facets, isLoading: loaded.key !== requestKey };
 };

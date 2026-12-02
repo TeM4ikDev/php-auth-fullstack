@@ -4,8 +4,9 @@ import { getErrorMessage } from "@/utils/handleError";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
-export const usePriceBounds = (storeId: number | null, categoryIds: number[]): IPriceBounds | null => {
+export const usePriceBounds = (storeId: number | null, categoryIds: number[]): { bounds: IPriceBounds | null; isLoading: boolean } => {
     const [bounds, setBounds] = useState<IPriceBounds | null>(null);
+    const [hasLoaded, setHasLoaded] = useState(false);
     const key = categoryIds.join(",");
 
     useEffect(() => {
@@ -25,9 +26,13 @@ export const usePriceBounds = (storeId: number | null, categoryIds: number[]): I
                         ? null
                         : { lower: Math.floor(lowest / 100), upper: Math.ceil(highest / 100) }
                 );
+                setHasLoaded(true);
             })
             .catch((error) => {
-                if (!cancelled) toast.error(getErrorMessage(error, "Failed to load the price range"));
+                if (cancelled) return;
+
+                setHasLoaded(true);
+                toast.error(getErrorMessage(error, "Failed to load the price range"));
             });
 
         return () => {
@@ -35,5 +40,5 @@ export const usePriceBounds = (storeId: number | null, categoryIds: number[]): I
         };
     }, [storeId, key]);
 
-    return bounds;
+    return { bounds, isLoading: !hasLoaded };
 };

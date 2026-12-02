@@ -5,6 +5,7 @@ import { Chip } from "@/components/ui/Chip";
 import { FilterPanel, type FilterPanelChip } from "@/components/ui/FilterPanel";
 import { FilterRow } from "@/components/ui/FilterRow";
 import { PickerModal } from "@/components/ui/PickerModal";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { Switch } from "@/components/ui/Switch";
 import type { ICatalogFacet, ICatalogFilters, ICategoryNode, IPriceBounds } from "@/types/catalog";
 import { flattenCategories } from "@/utils/categories";
@@ -15,6 +16,21 @@ import { useState, type ReactNode } from "react";
 
 const VISIBLE_FEATURES = 3;
 const MAX_CHIPS_PER_GROUP = 3;
+const FEATURE_SKELETON_ROWS = 4;
+
+const FilterRowSkeleton = ({ className }: { className?: string }) => <Skeleton className={cn("mx-1.5 h-10 rounded-lg", className)} />;
+
+const PriceSkeleton = () => (
+    <div role="status" aria-busy="true" className="flex w-full flex-col gap-3 px-1.5">
+        <Skeleton className="h-4 w-24" />
+        <div className="grid grid-cols-2 gap-2">
+            <Skeleton className="h-11 rounded-xl" />
+            <Skeleton className="h-11 rounded-xl" />
+        </div>
+        <Skeleton className="mx-1 h-6 rounded-full" />
+        <span className="sr-only">Loading the price range</span>
+    </div>
+);
 
 interface Props {
     categories: ICategoryNode[];
@@ -24,6 +40,7 @@ interface Props {
     value: ICatalogFilters;
     onChange: (changes: Partial<ICatalogFilters>) => void;
     onReset: () => void;
+    loading: { categories: boolean; price: boolean; facets: boolean };
 }
 
 interface ChipGroupOptions {
@@ -64,7 +81,7 @@ const priceChipLabel = (min: string, max: string, currency: string): string => {
     return `Price up to ${money(max)}`;
 };
 
-export const CatalogFilters = ({ categories, facets, priceBounds, currency, value, onChange, onReset }: Props) => {
+export const CatalogFilters = ({ categories, facets, priceBounds, currency, value, onChange, onReset, loading }: Props) => {
     const { categoryIds, minPrice, maxPrice, inStock, search, attributes } = value;
     const [isCategoryOpen, setIsCategoryOpen] = useState(false);
     const [showAllFeatures, setShowAllFeatures] = useState(false);
@@ -135,24 +152,33 @@ export const CatalogFilters = ({ categories, facets, priceBounds, currency, valu
             >
                 <div className="flex w-full flex-col divide-y divide-surface-border">
                     <div className="pb-2">
-                        <FilterRow
-                            label="Category"
-                            icon={selectedCategories.length === 1 ? <CategoryIcon slug={selectedCategories[0].slug} /> : <LayoutGrid className="h-4 w-4" />}
-                            value={summarize(selectedCategories.map((item) => item.name))}
-                            active={selectedCategories.length > 0}
-                            onClick={() => setIsCategoryOpen(true)}
-                        />
+                        {loading.categories ? (
+                            <FilterRowSkeleton className="h-12" />
+                        ) : (
+                            <FilterRow
+                                className="min-h-12"
+                                label="Category"
+                                icon={selectedCategories.length === 1 ? <CategoryIcon slug={selectedCategories[0].slug} /> : <LayoutGrid className="h-4 w-4" />}
+                                value={summarize(selectedCategories.map((item) => item.name))}
+                                active={selectedCategories.length > 0}
+                                onClick={() => setIsCategoryOpen(true)}
+                            />
+                        )}
                     </div>
 
                     <div className="py-4">
-                        <PriceFilter
-                            minPrice={minPrice}
-                            maxPrice={maxPrice}
-                            bounds={priceBounds}
-                            currency={currency}
-                            error={rangeError}
-                            onChange={onChange}
-                        />
+                        {loading.price ? (
+                            <PriceSkeleton />
+                        ) : (
+                            <PriceFilter
+                                minPrice={minPrice}
+                                maxPrice={maxPrice}
+                                bounds={priceBounds}
+                                currency={currency}
+                                error={rangeError}
+                                onChange={onChange}
+                            />
+                        )}
                     </div>
 
                     <label className="flex cursor-pointer items-center justify-between gap-2 px-1.5 py-3.5 text-sm text-text-primary">
@@ -163,7 +189,17 @@ export const CatalogFilters = ({ categories, facets, priceBounds, currency, valu
                         <Switch value={inStock} onToggle={() => onChange({ inStock: !inStock })} />
                     </label>
 
-                    {facets.length > 0 && (
+                    {loading.facets && (
+                        <div role="status" aria-busy="true" className="flex flex-col gap-2 pt-3">
+                            <Skeleton className="mx-1.5 h-3 w-28" />
+                            {Array.from({ length: FEATURE_SKELETON_ROWS }, (_, index) => (
+                                <FilterRowSkeleton key={index} />
+                            ))}
+                            <span className="sr-only">Loading product features</span>
+                        </div>
+                    )}
+
+                    {!loading.facets && facets.length > 0 && (
                         <div className="flex flex-col pt-3">
                             <p className="px-1.5 pb-1 text-xs text-text-secondary">Product features</p>
 

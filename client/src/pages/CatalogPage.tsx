@@ -32,7 +32,7 @@ const toMinor = (price: string): number | undefined => (price ? Math.round(Numbe
 
 export const CatalogPage = () => {
     const [store, setStore] = useState<ICatalogStore | null>(null);
-    const [categories, setCategories] = useState<ICategoryNode[]>([]);
+    const [categories, setCategories] = useState<ICategoryNode[] | null>(null);
     const [searchParams] = useSearchParams();
     const [filters, setFilters] = useState<ICatalogFilters>(() => ({
         ...NO_FILTERS,
@@ -53,13 +53,13 @@ export const CatalogPage = () => {
         catalogService.getCategories(storeId).then(setCategories).catch(() => setCategories([]));
     }, [storeId]);
 
-    const facets = useCatalogFacets(storeId, filters.categoryIds);
+    const { facets, isLoading: areFacetsLoading } = useCatalogFacets(storeId, filters.categoryIds);
     const attributes = useMemo(() => pruneAttributes(filters.attributes, facets), [filters.attributes, facets]);
     const search = useDebouncedValue(filters.search.trim(), TYPING_DELAY_MS);
     const minPrice = useDebouncedValue(filters.minPrice, TYPING_DELAY_MS);
     const maxPrice = useDebouncedValue(filters.maxPrice, TYPING_DELAY_MS);
     const isRangeValid = !minPrice || !maxPrice || Number(minPrice) <= Number(maxPrice);
-    const priceBounds = usePriceBounds(storeId, filters.categoryIds);
+    const { bounds: priceBounds, isLoading: arePriceBoundsLoading } = usePriceBounds(storeId, filters.categoryIds);
 
     const { products, total, isLoading, isRefreshing } = useCatalogProducts(storeId, {
         categoryIds: filters.categoryIds,
@@ -85,7 +85,8 @@ export const CatalogPage = () => {
             <div className="grid items-start gap-4 md:grid-cols-[15rem_minmax(0,1fr)] md:gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
                 <aside className="min-w-0 md:sticky md:top-20 md:max-h-[calc(100dvh-6rem)] md:overflow-y-auto md:scrollbar-hide">
                     <CatalogFilters
-                        categories={categories}
+                        categories={categories ?? []}
+                        loading={{ categories: categories === null, price: arePriceBoundsLoading, facets: areFacetsLoading }}
                         facets={facets}
                         priceBounds={priceBounds}
                         currency={store?.currency ?? "USD"}
