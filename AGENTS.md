@@ -15,6 +15,7 @@ narrow it in code (`assert($x instanceof Foo)`), not with a docblock.
 - `backend/auth-service`: plain PHP 8.5, own Kernel/Container/Router, PDO Postgres, Redis sessions/tokens, JWT issuer, outbox → RabbitMQ.
 - `backend/notification-service`: plain PHP 8.5, same skeleton, RabbitMQ consumer (retry + DLQ), MongoDB history, mail via Mailhog.
 - `backend/catalog-service`: Laravel 12, Postgres DB `catalog`, Redis cache, S3-compatible storage, RabbitMQ consumer + outbox relay.
+- `backend/order-service`: Laravel 12, Postgres DB `orders`, Redis idempotency keys, RabbitMQ saga + outbox relay, Stripe test mode, HTTPS only.
 - `client/`: storefront, React 19 + Vite + TypeScript + MobX.
 - `admin-panel/`: admin UI, Refine + Ant Design.
 - `compose.yaml`: the whole stack. There is no API gateway; nginx/Vite proxies route by path prefix.
@@ -124,6 +125,8 @@ docker compose exec php php /var/www/migrate.php        # auth-service migration
 docker compose exec php php /var/www/seed.php           # first admin from ADMIN_EMAIL/ADMIN_PASSWORD
 docker compose exec catalog php /var/www/artisan migrate         # catalog-service migrations
 docker compose exec catalog php /var/www/artisan db:seed         # 1164 demo products; photos from cdn.dummyjson.com; first run takes minutes; safe to rerun
+docker compose exec order php /var/www/artisan migrate           # order-service migrations; see backend/order-service/CLAUDE.md
+docker compose exec catalog php /var/www/artisan catalog:republish-products  # fill order-service's product copy
 docker compose restart <service>                        # workers/relays read code only at start
 ```
 
@@ -138,7 +141,7 @@ docker run --rm -v "${PWD}:/app" -w /app --network php-auth-fullstack_network2 -
 # notification-service
 docker run --rm -v "${PWD}:/app" -w /app --network php-auth-fullstack_network2 -e TEST_MONGO_URI=mongodb://mongo:27017 -e TEST_RABBITMQ_HOST=rabbitmq -e TEST_RABBITMQ_USER=guest -e TEST_RABBITMQ_PASSWORD=guest -e TEST_MAILHOG_HOST=mailhog -e TEST_MAILHOG_URL=http://mailhog:8025 php-auth-fullstack-notification php vendor/bin/phpunit
 
-# catalog-service: see backend/catalog-service/CLAUDE.md
+# catalog-service: see backend/catalog-service/CLAUDE.md; order-service has no tests yet
 ```
 
 Static checks, per PHP service, from the service directory in its image (as above; slow on Windows, minutes):
