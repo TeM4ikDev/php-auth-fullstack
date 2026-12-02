@@ -5,10 +5,13 @@ services:
   nginx:
     build:
       context: ./client
+      args:
+        VITE_STRIPE_PUBLISHABLE_KEY: ${VITE_STRIPE_PUBLISHABLE_KEY:-}
     ports:
       - "8081:80"
     depends_on:
       - php
+      - order-nginx
     networks:
       - network2
 
@@ -89,6 +92,9 @@ services:
       CATALOG_DB: ${CATALOG_DB:-catalog}
       CATALOG_DB_USER: ${CATALOG_DB_USER:-catalog}
       CATALOG_DB_PASSWORD: ${CATALOG_DB_PASSWORD}
+      ORDER_DB: ${ORDER_DB:-orders}
+      ORDER_DB_USER: ${ORDER_DB_USER:-orders}
+      ORDER_DB_PASSWORD: ${ORDER_DB_PASSWORD}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d php_auth"]
       interval: 5s
@@ -351,5 +357,127 @@ services:
     environment: *catalog-env
     depends_on:
       - catalog
+    networks:
+      - network2
+
+  order:
+    build:
+      context: ./backend/order-service
+    volumes:
+      - ./backend/order-service/app:/var/www/app
+      - ./backend/order-service/config:/var/www/config
+      - ./backend/order-service/routes:/var/www/routes
+      - ./backend/order-service/bootstrap/app.php:/var/www/bootstrap/app.php
+      - ./backend/order-service/database:/var/www/database
+      - ./backend/order-service/public:/var/www/public
+    environment: &order-env
+      APP_ENV: local
+      APP_DEBUG: ${APP_DEBUG:-false}
+      LOG_CHANNEL: stack
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${ORDER_DB:-orders}
+      DB_USERNAME: ${ORDER_DB_USER:-orders}
+      DB_PASSWORD: ${ORDER_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      CACHE_STORE: array
+      REDIS_CLIENT: predis
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PREFIX: ""
+      QUEUE_CONNECTION: sync
+      SESSION_DRIVER: array
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER:?set RABBITMQ_USER in .env}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in .env}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      ORDER_PAYMENT_MARGIN_SECONDS: ${ORDER_PAYMENT_MARGIN_SECONDS:-120}
+      ORDER_RESERVATION_TIMEOUT_MINUTES: ${ORDER_RESERVATION_TIMEOUT_MINUTES:-15}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+    networks:
+      - network2
+
+  order-nginx:
+    build:
+      context: ./backend/order-service/nginx
+    ports:
+      - "${ORDER_HTTPS_PORT:-8443}:443"
+      - "${ORDER_HTTP_PORT:-8085}:80"
+    environment:
+      ORDER_PUBLIC_HTTPS_PORT: ${ORDER_HTTPS_PORT:-8443}
+    depends_on:
+      - order
+    networks:
+      - network2
+
+  order-worker:
+    build:
+      context: ./backend/order-service
+    command: ["php", "/var/www/artisan", "order:consume"]
+    restart: unless-stopped
+    volumes:
+      - ./backend/order-service/app:/var/www/app
+      - ./backend/order-service/config:/var/www/config
+      - ./backend/order-service/routes:/var/www/routes
+      - ./backend/order-service/bootstrap/app.php:/var/www/bootstrap/app.php
+      - ./backend/order-service/database:/var/www/database
+    environment: *order-env
+    depends_on:
+      - order
+    networks:
+      - network2
+
+  order-scheduler:
+    build:
+      context: ./backend/order-service
+    command: ["php", "/var/www/artisan", "schedule:work"]
+    restart: unless-stopped
+    volumes:
+      - ./backend/order-service/app:/var/www/app
+      - ./backend/order-service/config:/var/www/config
+      - ./backend/order-service/routes:/var/www/routes
+      - ./backend/order-service/bootstrap/app.php:/var/www/bootstrap/app.php
+      - ./backend/order-service/database:/var/www/database
+    environment: *order-env
+    depends_on:
+      - order
+    networks:
+      - network2
+
+  order-outbox-relay:
+    build:
+      context: ./backend/order-service
+    command: ["php", "/var/www/artisan", "order:outbox-relay"]
+    restart: unless-stopped
+    volumes:
+      - ./backend/order-service/app:/var/www/app
+      - ./backend/order-service/config:/var/www/config
+      - ./backend/order-service/routes:/var/www/routes
+      - ./backend/order-service/bootstrap/app.php:/var/www/bootstrap/app.php
+      - ./backend/order-service/database:/var/www/database
+    environment: *order-env
+    depends_on:
+      - order
+    networks:
+      - network2
+
+  stripe-cli:
+    image: stripe/stripe-cli:latest
+    profiles: ["stripe"]
+    command: ["listen", "--events", "payment_intent.succeeded,payment_intent.payment_failed", "--forward-to", "https://order-nginx/webhooks/stripe", "--skip-verify"]
+    restart: unless-stopped
+    environment:
+      STRIPE_API_KEY: ${STRIPE_SECRET_KEY:-}
+    depends_on:
+      - order-nginx
     networks:
       - network2

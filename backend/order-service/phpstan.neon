@@ -1,0 +1,22 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+    - vendor/phpstan/phpstan-deprecation-rules/rules.neon
+
+parameters:
+    level: 6
+
+    paths:
+        - app
+
+    checkModelProperties: true
+    noUnnecessaryCollectionCall: true
+    reportUnmatchedIgnoredErrors: false
+
+    ignoreErrors:
+        - '#Dynamic call to static method Illuminate\\Database\\Eloquent\\Builder#'
+        - '#Dynamic call to static method Illuminate\\Database\\Eloquent\\Relations\\#'
+        -
+            identifier: missingType.iterableValue
+        -
+            identifier: missingType.generics

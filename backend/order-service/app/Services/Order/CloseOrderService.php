@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Order;
+
+use App\Dto\Order\CloseOrderDto;
+use App\Dto\Outbox\OutboxEventDto;
+use App\Enums\CloseReason;
+use App\Enums\OrderStatus;
+use App\Exceptions\InvalidStatusTransitionException;
+use App\Repositories\Interfaces\OrderRepositoryInterface;
+use App\Repositories\Interfaces\OutboxRepositoryInterface;
+
+final class CloseOrderService
+{
+    public function __construct(
+        private readonly OrderRepositoryInterface $orders,
+        private readonly OutboxRepositoryInterface $outbox,
+    ) {}
+
+    public function execute(CloseOrderDto $data): void
+    {
+        $order = $data->order;
+
+        if (! $order->status->canTransitionTo($data->status)) {
+            throw new InvalidStatusTransitionException($order->status, $data->status);
+        }
+
+        $this->orders->close($order->id, $data->status, $data->reason);
+
+        if ($data->reason !== CloseReason::InsufficientStock) {
+            $this->outbox->record(OutboxEventDto::stockReleaseRequested($order->id, $data->reason));
+        }
+
+        $this->outbox->record($data->status === OrderStatus::PaymentFailed
+            ? OutboxEventDto::orderPaymentFailed($order, $data->reason)
+            : OutboxEventDto::orderCancelled($order, $data->reason));
+    }
+}

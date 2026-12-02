@@ -1,0 +1,54 @@
+# order-service (Laravel 12)
+
+Same `app/` layout and rules as [catalog-service](../catalog-service/CLAUDE.md). Differences are listed here.
+
+```
+app/
+├── Services/Order/        create, read, cancel, expire, CloseOrderService, OrderAccessPolicy
+├── Services/Saga/         one step per class: stock reserved, rejected, payment confirmed or declined
+├── Services/Payment/      PaymentGatewayInterface → StripePaymentGateway, webhook handling
+├── Services/Product/      local product snapshot
+└── Services/Messaging/    copy of catalog's publisher, retry, relay; own ConsumedMessageHandler
+```
+
+## Rules of the saga
+
+- Statuses change only along `OrderStatus::canTransitionTo()`, and only on a row locked with `lockById`.
+- An order is closed (`cancelled`, `payment_failed`) only through `CloseOrderService`, inside a transaction:
+  it writes the compensation (`stock.release_requested`) and the order event to the outbox.
+- `paid` and `confirmed` happen together on the Stripe webhook. A payment for a closed order is refunded.
+- Stripe is called outside database transactions, with idempotency keys `order-<id>` and `refund-<intent>`.
+  Only classes in `Services/Payment` know about the SDK.
+- Postgres is the source of truth. Redis holds only the `Idempotency-Key` of order creation.
+- Prices and names come from `product_snapshots`, never from the request or a call to catalog.
+
+## Events
+
+Publishes `order.created`, `order.paid`, `order.confirmed`, `order.cancelled`, `order.payment_failed`,
+`stock.release_requested`. Consumes `product.created|updated|deleted`, `stock.reserved`,
+`stock.reservation_failed`.
+
+## Running
+
+`order-nginx` serves HTTPS (`https://localhost:8443`) with a certificate generated at image build.
+`/webhooks/stripe` has no JWT; it is verified by the Stripe signature. The worker, relay and scheduler load code at
+start: restart them after changes. `stripe-cli` starts only with `--profile stripe`.
+
+The database is created on a fresh Postgres data dir. On an existing one create it once from the repo root:
+
+```bash
+docker compose exec postgres sh /docker-entrypoint-initdb.d/20-order-db.sh
+docker compose exec order php /var/www/artisan migrate
+docker compose exec catalog php /var/www/artisan catalog:republish-products
+```
+
+Run the republish after `order-worker` has started once, so that its queue is bound.
+
+## Checks
+
+```powershell
+docker run --rm -v "${PWD}:/app" -w /app php-auth-fullstack-order composer stan
+docker run --rm -v "${PWD}:/app" -w /app php-auth-fullstack-order composer deptrac
+```
+
+There are no automated tests yet.
