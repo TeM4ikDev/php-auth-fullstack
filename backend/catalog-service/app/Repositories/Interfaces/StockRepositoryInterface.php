@@ -22,6 +22,10 @@ interface StockRepositoryInterface
 
     public function hasCommittedReservations(string $orderId): bool;
 
+    public function markOrderReleased(string $orderId): void;
+
+    public function isOrderReleased(string $orderId): bool;
+
     public function createReservations(array $reservations): void;
 
     public function lockReservationsByOrderId(string $orderId): array;

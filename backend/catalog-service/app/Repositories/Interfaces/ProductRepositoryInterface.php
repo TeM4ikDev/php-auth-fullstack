@@ -28,4 +28,6 @@ interface ProductRepositoryInterface
     public function softDelete(int $storeId, int $id): bool;
 
     public function getStoreIdsByIds(array $ids): array;
+
+    public function getBatchAfterId(int $afterId, int $limit): array;
 }

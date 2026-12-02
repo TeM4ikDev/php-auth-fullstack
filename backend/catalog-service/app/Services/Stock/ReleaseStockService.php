@@ -24,6 +24,8 @@ final class ReleaseStockService
     public function execute(string $orderId): void
     {
         $this->transactionManager->transaction(function () use ($orderId): void {
+            $this->stock->markOrderReleased($orderId);
+
             foreach ($this->stock->lockReservationsByOrderId($orderId) as $reservation) {
                 $this->release($reservation);
             }

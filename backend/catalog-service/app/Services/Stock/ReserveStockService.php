@@ -21,8 +21,6 @@ use DateTimeImmutable;
 
 final class ReserveStockService
 {
-    private const RESERVATION_TTL_MINUTES = 30;
-
     private const SHORTAGE_REASON = 'insufficient_stock';
 
     public function __construct(
@@ -32,6 +30,7 @@ final class ReserveStockService
         private readonly OutboxRepositoryInterface $outbox,
         private readonly StockShortageFinder $shortageFinder,
         private readonly CatalogCache $cache,
+        private readonly ReservationConfig $config,
     ) {}
 
     public function execute(string $orderId, int $storeId, array $items): void
@@ -43,6 +42,10 @@ final class ReserveStockService
         $items = $this->mergeByProduct($items);
 
         $this->transactionManager->transaction(function () use ($orderId, $storeId, $items): void {
+            if ($this->stock->isOrderReleased($orderId)) {
+                return;
+            }
+
             $productIds = array_map(static fn (OrderItemDto $item): int => $item->productId, $items);
             sort($productIds);
 
@@ -129,7 +132,7 @@ final class ReserveStockService
 
     private function reserve(string $orderId, int $storeId, array $items, array $stockByProductId): void
     {
-        $expiresAt = (new DateTimeImmutable('+'.self::RESERVATION_TTL_MINUTES.' minutes'))->format('Y-m-d H:i:s');
+        $expiresAt = (new DateTimeImmutable('+'.$this->config->ttlMinutes.' minutes'))->format('Y-m-d H:i:s');
         $reservations = [];
 
         foreach ($items as $item) {

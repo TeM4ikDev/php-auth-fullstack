@@ -42,6 +42,7 @@ use App\Services\Product\AttributeValues\BooleanValueValidator;
 use App\Services\Product\AttributeValues\NumberValueValidator;
 use App\Services\Product\AttributeValues\OptionValueValidator;
 use App\Services\Product\AttributeValues\TextValueValidator;
+use App\Services\Stock\ReservationConfig;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -52,6 +53,7 @@ class AppServiceProvider extends ServiceProvider
         $this->registerRepositories();
         $this->registerMessaging();
         $this->registerAttributeValidation();
+        $this->registerStock();
     }
 
     public function boot(): void
@@ -118,6 +120,14 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->singleton(EventPublisherInterface::class, AmqpEventPublisher::class);
         $this->app->bind(RetryPublisherInterface::class, RetryPublisher::class);
+    }
+
+    private function registerStock(): void
+    {
+        $this->app->singleton(
+            ReservationConfig::class,
+            static fn (): ReservationConfig => new ReservationConfig((int) config('catalog.reservation_ttl_minutes')),
+        );
     }
 
     private function registerAttributeValidation(): void

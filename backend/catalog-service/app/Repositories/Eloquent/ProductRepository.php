@@ -145,6 +145,18 @@ final class ProductRepository implements ProductRepositoryInterface
         return Product::query()->whereIn('id', $ids)->pluck('store_id', 'id')->map(static fn ($id): int => (int) $id)->all();
     }
 
+    public function getBatchAfterId(int $afterId, int $limit): array
+    {
+        return Product::query()
+            ->where('id', '>', $afterId)
+            ->orderBy('id')
+            ->limit($limit)
+            ->with(self::EAGER)
+            ->get()
+            ->map(ProductResponseDto::fromModel(...))
+            ->all();
+    }
+
     private function replaceAttributeValues(int $productId, array $attributeValues): void
     {
         ProductAttributeValue::query()->where('product_id', $productId)->delete();

@@ -4,7 +4,8 @@ The `app/` layout follows the reference repo. Put new files where this tree says
 
 ```
 app/
-├── Console/Commands/      ConsumeCommand (decode envelope → dispatch event), OutboxRelayCommand, ReleaseExpiredCommand
+├── Console/Commands/      ConsumeCommand (decode envelope → dispatch event), OutboxRelayCommand, ReleaseExpiredCommand,
+│                          RepublishProductsCommand (product.updated for every product, to fill a new consumer's copy)
 ├── Dto/<Entity>/          XxxDto (input, toArray() → snake_case), XxxFiltersDto, XxxResponseDto::fromModel()
 │   └── Auth/              JwtClaimsDto → TokenPayloadDto, CatalogActorDto
 ├── Enums/ Models/
@@ -43,6 +44,8 @@ The scheduler, worker and relay load code at start: restart them after changes.
 - Public endpoints that take `storeId` call `PublicStoreGuard::assertVisible()` first.
 - Reservations go `reserved` → `committed` (`order.paid`) | `released` | `expired`. Inside a listener's transaction,
   flush caches with `TransactionManagerInterface::afterCommit()`.
+- A release is remembered in `released_orders`, so an `order.created` that arrives later reserves nothing.
+  The reservation lifetime comes from `config/catalog.php`.
 - `PATCH` keeps a field that was not sent; an explicit `null` clears it. The DTO records which one happened.
 - `S3Client`, `AMQPMessage` defaults and other SDK clients are built in `AppServiceProvider` from `config/*`
   and injected. Product images go through `Services/Media/ProductImageStorage` (the `media` disk).

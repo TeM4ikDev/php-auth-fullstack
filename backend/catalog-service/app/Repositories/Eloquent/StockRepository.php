@@ -9,6 +9,7 @@ use App\Dto\Stock\SetStockDto;
 use App\Dto\Stock\StockReservationResponseDto;
 use App\Dto\Stock\StockResponseDto;
 use App\Enums\ReservationStatus;
+use App\Models\ReleasedOrder;
 use App\Models\Stock;
 use App\Models\StockReservation;
 use App\Repositories\Interfaces\StockRepositoryInterface;
@@ -86,6 +87,16 @@ final class StockRepository implements StockRepositoryInterface
             ->where('order_id', $orderId)
             ->where('status', ReservationStatus::Committed->value)
             ->exists();
+    }
+
+    public function markOrderReleased(string $orderId): void
+    {
+        ReleasedOrder::query()->insertOrIgnore(['order_id' => $orderId, 'released_at' => now()]);
+    }
+
+    public function isOrderReleased(string $orderId): bool
+    {
+        return ReleasedOrder::query()->whereKey($orderId)->exists();
     }
 
     public function createReservations(array $reservations): void
