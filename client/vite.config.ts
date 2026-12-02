@@ -20,6 +20,11 @@ export default defineConfig(({ mode }) => {
           target: env.VITE_CATALOG_PROXY_TARGET || 'http://localhost:8084',
           changeOrigin: true,
         },
+        '/api/orders': {
+          target: env.VITE_ORDER_PROXY_TARGET || 'https://localhost:8443',
+          changeOrigin: true,
+          secure: false,
+        },
         '/media': {
           target: env.VITE_CATALOG_PROXY_TARGET || 'http://localhost:8084',
           changeOrigin: true,

@@ -30,7 +30,8 @@ src/
 - Every endpoint path comes from `types/pagesConfig.ts` (`apiConfig`). No hard-coded URLs in services.
 - Show API errors through `utils/handleError.ts` (`getErrorMessage`). It reads `error`; field-level `errors` handling belongs there too.
 - Tokens are stored only through `utils/localstorage.ts`.
-- Dev proxy (`vite.config.ts`): `/api/catalog` and `/media` → catalog-service (8084), `/api` → auth nginx.
+- Dev proxy (`vite.config.ts`): `/api/catalog` and `/media` → catalog-service (8084), `/api/orders` → order-service
+  (HTTPS, self-signed, `https://localhost:8443`; in Docker `order-nginx`), `/api` → auth nginx.
   Keep the specific prefixes before `/api`.
 - `npm run dev:docker` uses `.env.docker` (proxy to `http://localhost:8081`).
 - Reuse `components/ui` before creating a new primitive. The UI kit is shared with the FlipFortuneMiniApp project.
