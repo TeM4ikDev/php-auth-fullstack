@@ -47,8 +47,8 @@ Run the republish after `order-worker` has started once, so that its queue is bo
 ## Checks
 
 ```powershell
-docker run --rm -v "${PWD}:/app" -w /app php-auth-fullstack-order composer stan
-docker run --rm -v "${PWD}:/app" -w /app php-auth-fullstack-order composer deptrac
+docker run --rm -v "${PWD}:/app" -w /app nordshelf-order composer stan
+docker run --rm -v "${PWD}:/app" -w /app nordshelf-order composer deptrac
 ```
 
 There are no automated tests yet.

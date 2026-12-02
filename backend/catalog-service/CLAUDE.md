@@ -64,14 +64,14 @@ The scheduler, worker and relay load code at start: restart them after changes.
 `composer stan | lint:check | deptrac` in the same image as the tests:
 
 ```powershell
-docker run --rm -v "${PWD}:/app" -w /app php-auth-fullstack-catalog composer stan
+docker run --rm -v "${PWD}:/app" -w /app nordshelf-catalog composer stan
 ```
 
 Formatting is Pint only (`preset: laravel`). Don't add PHP CS Fixer here: the two undo each other's changes.
 
 ## Tests
 
-Run from `backend/catalog-service` in PowerShell, using the `php-auth-fullstack-catalog` image with the local `vendor/`.
+Run from `backend/catalog-service` in PowerShell, using the `nordshelf-catalog` image with the local `vendor/`.
 Feature and Integration use their own database, `catalog_test`, and migrate it themselves. It is created on a fresh
 Postgres data dir; on an existing one create it once from the repo root:
 
@@ -81,7 +81,7 @@ docker compose exec postgres sh -c 'createdb -U "$POSTGRES_USER" -O catalog cata
 
 ```powershell
 # Unit: no infrastructure
-docker run --rm -v "${PWD}:/app" -w /app php-auth-fullstack-catalog php vendor/bin/phpunit --testsuite Unit
+docker run --rm -v "${PWD}:/app" -w /app nordshelf-catalog php vendor/bin/phpunit --testsuite Unit
 # Feature (Postgres) / Integration (Postgres, Redis, RabbitMQ, S3): add --testsuite Feature|Integration or omit for all
-docker run --rm -v "${PWD}:/app" -w /app --network php-auth-fullstack_network2 -e TEST_DB_HOST=postgres -e TEST_DB_PORT=5432 -e TEST_DB_PASSWORD=<CATALOG_DB_PASSWORD> -e TEST_REDIS_HOST=redis -e TEST_RABBITMQ_HOST=rabbitmq -e TEST_MINIO_ENDPOINT=http://minio:9090 php-auth-fullstack-catalog php vendor/bin/phpunit --testsuite Feature
+docker run --rm -v "${PWD}:/app" -w /app --network nordshelf_network2 -e TEST_DB_HOST=postgres -e TEST_DB_PORT=5432 -e TEST_DB_PASSWORD=<CATALOG_DB_PASSWORD> -e TEST_REDIS_HOST=redis -e TEST_RABBITMQ_HOST=rabbitmq -e TEST_MINIO_ENDPOINT=http://minio:9090 nordshelf-catalog php vendor/bin/phpunit --testsuite Feature
 ```

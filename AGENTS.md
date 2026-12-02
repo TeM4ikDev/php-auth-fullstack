@@ -135,11 +135,11 @@ In PowerShell, write each command on one line.
 
 ```bash
 # auth-service: Unit, then all (needs Postgres + RabbitMQ)
-docker run --rm -v "${PWD}:/app" -w /app php-auth-fullstack-php php vendor/bin/phpunit --testsuite Unit
-docker run --rm -v "${PWD}:/app" -w /app --network php-auth-fullstack_network2 -e TEST_DB_HOST=postgres -e TEST_DB_PORT=5432 -e TEST_DB_PASSWORD=<POSTGRES_PASSWORD> -e TEST_RABBITMQ_HOST=rabbitmq -e TEST_RABBITMQ_USER=guest -e TEST_RABBITMQ_PASSWORD=guest php-auth-fullstack-php php vendor/bin/phpunit
+docker run --rm -v "${PWD}:/app" -w /app nordshelf-php php vendor/bin/phpunit --testsuite Unit
+docker run --rm -v "${PWD}:/app" -w /app --network nordshelf_network2 -e TEST_DB_HOST=postgres -e TEST_DB_PORT=5432 -e TEST_DB_PASSWORD=<POSTGRES_PASSWORD> -e TEST_RABBITMQ_HOST=rabbitmq -e TEST_RABBITMQ_USER=guest -e TEST_RABBITMQ_PASSWORD=guest nordshelf-php php vendor/bin/phpunit
 
 # notification-service
-docker run --rm -v "${PWD}:/app" -w /app --network php-auth-fullstack_network2 -e TEST_MONGO_URI=mongodb://mongo:27017 -e TEST_RABBITMQ_HOST=rabbitmq -e TEST_RABBITMQ_USER=guest -e TEST_RABBITMQ_PASSWORD=guest -e TEST_MAILHOG_HOST=mailhog -e TEST_MAILHOG_URL=http://mailhog:8025 php-auth-fullstack-notification php vendor/bin/phpunit
+docker run --rm -v "${PWD}:/app" -w /app --network nordshelf_network2 -e TEST_MONGO_URI=mongodb://mongo:27017 -e TEST_RABBITMQ_HOST=rabbitmq -e TEST_RABBITMQ_USER=guest -e TEST_RABBITMQ_PASSWORD=guest -e TEST_MAILHOG_HOST=mailhog -e TEST_MAILHOG_URL=http://mailhog:8025 nordshelf-notification php vendor/bin/phpunit
 
 # catalog-service: see backend/catalog-service/CLAUDE.md; order-service has no tests yet
 ```
@@ -150,7 +150,7 @@ Static checks, per PHP service, from the service directory in its image (as abov
 docker run --rm -v "${PWD}:/app" -w /app <service image> composer stan      # PHPStan level 6 + baseline
 docker run --rm -v "${PWD}:/app" -w /app <service image> composer cs:check  # auth, notification: PHP CS Fixer, dry run
 docker run --rm -v "${PWD}:/app" -w /app <service image> composer deptrac   # layer rules
-docker run --rm -v "${PWD}:/app" -w /app php-auth-fullstack-catalog composer lint:check  # catalog: Pint, dry run
+docker run --rm -v "${PWD}:/app" -w /app nordshelf-catalog composer lint:check  # catalog: Pint, dry run
 ```
 
 New code must pass `stan` without adding to `phpstan-baseline.neon`. `cs` and `lint` rewrite files; run them
