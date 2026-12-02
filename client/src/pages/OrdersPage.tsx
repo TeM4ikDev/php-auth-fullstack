@@ -1,3 +1,4 @@
+import { OrderThumbnails } from "@/components/orders/OrderThumbnails";
 import { OrderStatusBadge } from "@/components/orders/OrderStatusBadge";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { Button } from "@/components/ui/Button";
@@ -58,7 +59,10 @@ const OrderRow = ({ order, showCustomer }: { order: IOrder; showCustomer: boolea
                     {showCustomer && `, ${order.userEmail}`}
                 </span>
             </div>
-            <span className="text-xl font-black tabular-nums sm:text-right">{formatPrice(order.totalMinor, order.currency)}</span>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:flex-col sm:flex-nowrap sm:items-end sm:justify-center">
+                <OrderThumbnails order={order} />
+                <span className="text-xl font-black tabular-nums">{formatPrice(order.totalMinor, order.currency)}</span>
+            </div>
         </Link>
     </li>
 );

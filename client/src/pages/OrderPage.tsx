@@ -3,6 +3,7 @@ import { CancelOrderButton } from "@/components/orders/CancelOrderButton";
 import { OrderItems } from "@/components/orders/OrderItems";
 import { OrderStatusBadge } from "@/components/orders/OrderStatusBadge";
 import { Button } from "@/components/ui/Button";
+import { useOrderProducts } from "@/hooks/useOrderProducts";
 import { useOrderPolling } from "@/hooks/useOrderPolling";
 import { useStore } from "@/store/root.store";
 import { UserRoles } from "@/types";
@@ -18,13 +19,14 @@ export const OrderPage = observer(() => {
     const { cartStore, userStore: { user } } = useStore();
     const { order, error, isLoading, reload } = useOrderPolling(id, false);
 
+    const products = useOrderProducts(order?.storeId, order?.items.map((item) => item.productId) ?? []);
     const isOwner = !!order && String(order.userId) === user?.id;
     const isAdmin = user?.role === UserRoles.Admin;
 
     const orderAgain = () => {
         if (!order) return;
 
-        cartStore.replaceWithOrder(order.storeId, order.currency, order.items);
+        cartStore.replaceWithOrder(order.storeId, order.currency, order.items, products);
         navigate(RoutesConfig.CART.path);
     };
 
@@ -58,7 +60,7 @@ export const OrderPage = observer(() => {
                         {failure && <p className="text-sm font-normal text-error-soft">{failure}</p>}
                     </header>
 
-                    <OrderItems order={order} />
+                    <OrderItems order={order} products={products} />
 
                     <div className="flex flex-wrap items-center gap-3">
                         {isOwner && order.status === OrderStatuses.PaymentPending && (

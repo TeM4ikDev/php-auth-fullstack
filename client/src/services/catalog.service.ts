@@ -8,6 +8,7 @@ const attrParams = (attr?: Record<string, string[]>): Record<string, string[]> =
 
 class CatalogService {
     private instance = apiConfig.catalog.baseInstance;
+    private lookups = new Map<string, Promise<IProductSummary | null>>();
 
     async getStores(): Promise<ICatalogStore[]> {
         const { data } = await this.instance.get<ListResponse<ICatalogStore>>(apiConfig.catalog.stores);
@@ -51,6 +52,22 @@ class CatalogService {
             params: { storeId },
         });
         return data.data;
+    }
+
+    findProduct(storeId: number, id: number): Promise<IProductSummary | null> {
+        const key = `${storeId}:${id}`;
+        const cached = this.lookups.get(key);
+
+        if (cached) return cached;
+
+        const lookup = this.getProduct(storeId, String(id)).catch(() => {
+            this.lookups.delete(key);
+
+            return null;
+        });
+        this.lookups.set(key, lookup);
+
+        return lookup;
     }
 }
 

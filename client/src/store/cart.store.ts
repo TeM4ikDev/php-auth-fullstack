@@ -1,3 +1,4 @@
+import type { OrderProducts } from "@/hooks/useOrderProducts";
 import type { ICartItem, ICartProduct } from "@/types/cart";
 import type { ICreateOrderPayload, IOrderItem } from "@/types/order";
 import { loadCart, saveCart } from "@/utils/cartStorage";
@@ -81,16 +82,16 @@ class CartStore {
         this.items = [];
     }
 
-    replaceWithOrder(storeId: number, currency: string, items: IOrderItem[]): void {
+    replaceWithOrder(storeId: number, currency: string, items: IOrderItem[], products: OrderProducts = {}): void {
         this.items = items.slice(0, MAX_DISTINCT_PRODUCTS).map((item) => ({
             productId: item.productId,
             storeId,
-            slug: String(item.productId),
+            slug: products[item.productId]?.slug ?? String(item.productId),
             name: item.name,
             priceMinor: item.priceMinor,
             currency,
             quantity: clampQuantity(item.quantity),
-            image: null,
+            image: products[item.productId]?.images[0] ?? null,
         }));
     }
 
