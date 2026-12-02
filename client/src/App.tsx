@@ -5,10 +5,14 @@ import { NavFooter } from "@/components/layout/NavFooter";
 import NotFound from "@/components/layout/NotFound";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 import { ScrollTopButton } from "@/components/layout/ScrollTopButton";
+import { CartPage } from "@/pages/CartPage";
 import { useWindowScroll } from "@/hooks/useWindowScroll";
 import { CatalogPage } from "@/pages/CatalogPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { MainPage } from "@/pages/MainPage";
+import { OrderPage } from "@/pages/OrderPage";
+import { OrderPayPage } from "@/pages/OrderPayPage";
+import { OrdersPage } from "@/pages/OrdersPage";
 import { ProductPage } from "@/pages/ProductPage";
 import { ProfilePage } from "@/pages/ProfilePage";
 import { RegisterPage } from "@/pages/RegisterPage";
@@ -40,6 +44,23 @@ const AppContent = observer(() => {
                         <Route path={RoutesConfig.VERIFY_EMAIL.path} element={<VerifyEmailPage />} />
                         <Route path={RoutesConfig.CATALOG.path} element={<CatalogPage />} />
                         <Route path={RoutesConfig.PRODUCT.path} element={<ProductPage />} />
+                        <Route path={RoutesConfig.CART.path} element={<CartPage />} />
+
+                        {[
+                            { path: RoutesConfig.ORDERS.path, page: <OrdersPage /> },
+                            { path: RoutesConfig.ORDER.path, page: <OrderPage /> },
+                            { path: RoutesConfig.ORDER_PAY.path, page: <OrderPayPage /> },
+                        ].map(({ path, page }) => (
+                            <Route
+                                key={path}
+                                path={path}
+                                element={
+                                    <ProtectedRoute allowedRoles={[UserRoles.Customer, UserRoles.Analyst, UserRoles.Admin]}>
+                                        {page}
+                                    </ProtectedRoute>
+                                }
+                            />
+                        ))}
 
                         <Route
                             path={RoutesConfig.PROFILE.path}

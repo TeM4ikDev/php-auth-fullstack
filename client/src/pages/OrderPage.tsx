@@ -1,0 +1,74 @@
+import { PageContainer } from "@/components/layout/PageContainer";
+import { CancelOrderButton } from "@/components/orders/CancelOrderButton";
+import { OrderItems } from "@/components/orders/OrderItems";
+import { OrderStatusBadge } from "@/components/orders/OrderStatusBadge";
+import { Button } from "@/components/ui/Button";
+import { useOrderPolling } from "@/hooks/useOrderPolling";
+import { useStore } from "@/store/root.store";
+import { UserRoles } from "@/types";
+import { OrderStatuses } from "@/types/order";
+import { RoutesConfig } from "@/types/pagesConfig";
+import { describeFailure, isAbandoned, isCancellable, isTransient, shortOrderId } from "@/utils/orders";
+import { observer } from "mobx-react-lite";
+import { useNavigate, useParams } from "react-router-dom";
+
+export const OrderPage = observer(() => {
+    const { id } = useParams<{ id: string }>();
+    const navigate = useNavigate();
+    const { cartStore, userStore: { user } } = useStore();
+    const { order, error, isLoading, reload } = useOrderPolling(id, false);
+
+    const isOwner = !!order && String(order.userId) === user?.id;
+    const isAdmin = user?.role === UserRoles.Admin;
+
+    const orderAgain = () => {
+        if (!order) return;
+
+        cartStore.replaceWithOrder(order.storeId, order.currency, order.items);
+        navigate(RoutesConfig.CART.path);
+    };
+
+    const failure = order ? describeFailure(order) : null;
+
+    return (
+        <PageContainer returnPage loading={isLoading && !error} itemsStart className="mx-auto max-w-2xl gap-6">
+            {error && !order && (
+                <div className="flex flex-col items-start gap-3">
+                    <p role="alert" className="text-sm font-normal text-text-secondary">
+                        {error}
+                    </p>
+                    <Button text="Try again" color="secondary" widthMin onClick={reload} />
+                </div>
+            )}
+
+            {order && (
+                <>
+                    <header className="flex flex-col gap-3">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                            <h1 className="text-3xl font-black tabular-nums md:text-4xl">Order {shortOrderId(order.id)}</h1>
+                            <OrderStatusBadge status={order.status} />
+                        </div>
+                        <p className="text-sm font-normal text-text-secondary">
+                            Placed {new Date(order.createdAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
+                            {!isOwner && `, ${order.userEmail}`}
+                        </p>
+                        {isTransient(order.status) && (
+                            <p className="text-sm font-normal text-text-secondary">We are reserving the items. This page updates by itself.</p>
+                        )}
+                        {failure && <p className="text-sm font-normal text-error-soft">{failure}</p>}
+                    </header>
+
+                    <OrderItems order={order} />
+
+                    <div className="flex flex-wrap items-center gap-3">
+                        {isOwner && order.status === OrderStatuses.PaymentPending && (
+                            <Button text="Pay now" widthMin href={RoutesConfig.ORDER_PAY.path.replace(":id", order.id)} />
+                        )}
+                        {(isOwner || isAdmin) && isCancellable(order.status) && <CancelOrderButton orderId={order.id} onCancelled={reload} />}
+                        {isOwner && isAbandoned(order.status) && <Button text="Order again" color="secondary" widthMin onClick={orderAgain} />}
+                    </div>
+                </>
+            )}
+        </PageContainer>
+    );
+});

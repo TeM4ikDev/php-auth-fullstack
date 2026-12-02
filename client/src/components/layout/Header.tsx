@@ -1,3 +1,4 @@
+import { CartButton } from "@/components/cart/CartButton";
 import { Logo } from "@/components/layout/Logo";
 import { ProfileHeader } from "@/components/layout/ProfileHeader";
 import { Button } from "@/components/ui/Button";
@@ -52,6 +53,7 @@ export const Header = observer(() => {
                 </nav>
 
                 <div className="ml-auto flex min-w-0 items-center gap-3">
+                    <CartButton />
                     {isLoading ? (
                         <HeaderSkeleton />
                     ) : isAuth ? (

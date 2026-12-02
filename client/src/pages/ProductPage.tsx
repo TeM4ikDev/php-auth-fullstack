@@ -1,3 +1,4 @@
+import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { AttributeIcon } from "@/components/catalog/AttributeIcon";
 import { CategoryBreadcrumbs } from "@/components/catalog/CategoryBreadcrumbs";
 import { ProductImage } from "@/components/catalog/ProductImage";
@@ -63,6 +64,8 @@ export const ProductPage = () => {
                     <span className="w-fit rounded-xl border border-surface-border-strong bg-surface-raised px-4 py-2 text-3xl font-black tabular-nums text-text-primary">
                         {formatPrice(product.priceMinor, product.currency)}
                     </span>
+
+                    <AddToCartButton product={product} variant="full" />
 
                     {product.description && <p className="text-base leading-7 font-normal text-text-secondary">{product.description}</p>}
 
