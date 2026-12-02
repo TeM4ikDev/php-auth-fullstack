@@ -26,7 +26,46 @@ final class NotificationService implements NotificationSenderInterface
                 'Welcome!',
                 sprintf("Hi %s,\n\nYour account has been created successfully.", $dto->payload['name'] ?? 'there'),
             ],
+            'order.confirmed' => ['Your order is confirmed', $this->confirmedBody($dto->payload)],
+            'order.cancelled' => ['Your order was cancelled', $this->cancelledBody($dto->payload)],
             default => [$dto->event, json_encode($dto->payload, JSON_UNESCAPED_UNICODE)],
         };
+    }
+
+    private function confirmedBody(array $payload): string
+    {
+        $lines = array_map(
+            fn (array $item): string => sprintf(
+                '%s x %d: %s',
+                $item['name'] ?? 'Product',
+                $item['quantity'] ?? 0,
+                $this->money(($item['priceMinor'] ?? 0) * ($item['quantity'] ?? 0), $payload),
+            ),
+            (array) ($payload['items'] ?? []),
+        );
+
+        return sprintf(
+            "We received the payment for your order %s.\n\n%s\n\nTotal: %s",
+            $payload['orderId'] ?? '',
+            implode("\n", $lines),
+            $this->money($payload['totalMinor'] ?? 0, $payload),
+        );
+    }
+
+    private function cancelledBody(array $payload): string
+    {
+        $reason = match ($payload['reason'] ?? null) {
+            'insufficient_stock' => 'Some items are out of stock.',
+            'reservation_timeout' => 'We could not reserve the items in time.',
+            'order_cancelled' => 'It was cancelled at your request.',
+            default => 'It will not be processed.',
+        };
+
+        return sprintf("Your order %s was cancelled. %s\n\nYou have not been charged.", $payload['orderId'] ?? '', $reason);
+    }
+
+    private function money(int $minor, array $payload): string
+    {
+        return number_format($minor / 100, 2, '.', ' ') . ' ' . strtoupper((string) ($payload['currency'] ?? ''));
     }
 }
