@@ -1,12 +1,13 @@
-import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
+import { PlusOutlined } from "@ant-design/icons";
 import { List, useModalForm } from "@refinedev/antd";
 import { useDelete, useList } from "@refinedev/core";
-import { Button, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Tree, Typography } from "antd";
-import type { DataNode } from "antd/es/tree";
+import { Button, Card, Empty, Form, Input, InputNumber, Modal, Select, Space, Typography } from "antd";
 import { useContext } from "react";
 import { StoreSwitcher } from "../../components";
 import { StoreScopeContext } from "../../contexts/store-scope/context";
 import type { ICategory } from "../../types/catalog";
+import { sortByPosition } from "../../utils";
+import { CategoryGroup } from "./CategoryGroup";
 
 const { Text } = Typography;
 
@@ -53,26 +54,6 @@ export const CategoryList = () => {
     createModal.formProps.form?.setFieldsValue({ parentId, position: 0 });
   };
 
-  const toTreeData = (nodes: ICategory[]): DataNode[] =>
-    nodes
-      .slice()
-      .sort((a, b) => a.position - b.position)
-      .map((node) => ({
-        key: node.id,
-        title: (
-          <Space>
-            <Text>{node.name}</Text>
-            <Text type="secondary">{node.slug}</Text>
-            <Button size="small" type="text" icon={<PlusOutlined />} onClick={() => openCreate(node.id)} title="Add subcategory" />
-            <Button size="small" type="text" icon={<EditOutlined />} onClick={() => editModal.show(node.id)} title="Edit" />
-            <Popconfirm title="Delete this category?" onConfirm={() => removeCategory(node.id)}>
-              <Button size="small" type="text" danger icon={<DeleteOutlined />} title="Delete" />
-            </Popconfirm>
-          </Space>
-        ),
-        children: toTreeData(node.children ?? []),
-      }));
-
   if (storeId == null) {
     return (
       <List title="Categories">
@@ -91,9 +72,22 @@ export const CategoryList = () => {
         </Button>
       }
     >
-      <StoreSwitcher />
-      {!isLoading && tree.length === 0 && <Text type="secondary">No categories yet in this store.</Text>}
-      <Tree treeData={toTreeData(tree)} defaultExpandAll showLine style={{ marginTop: 16 }} />
+      <Space direction="vertical" size="large" style={{ width: "100%" }}>
+        <StoreSwitcher />
+        {isLoading ? (
+          <Card loading />
+        ) : tree.length === 0 ? (
+          <Card>
+            <Empty description="No categories yet. Add the first root category." />
+          </Card>
+        ) : (
+          <div className="category-grid">
+            {sortByPosition(tree).map((node) => (
+              <CategoryGroup key={node.id} node={node} onAdd={openCreate} onEdit={editModal.show} onRemove={removeCategory} />
+            ))}
+          </div>
+        )}
+      </Space>
 
       <Modal {...createModal.modalProps} title="Create category">
         <Form {...createModal.formProps} layout="vertical">

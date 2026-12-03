@@ -1,6 +1,7 @@
 import { Create, useForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
-import { Form, Input, InputNumber, Select, Switch } from "antd";
+import { Col, Form, Input, InputNumber, Row, Select, Space, Switch } from "antd";
+import { FormCard } from "../../components/form-card";
 import { useContext, useEffect, useState } from "react";
 import { StoreScopeContext } from "../../contexts/store-scope/context";
 import { getCategoryAttributes } from "../../providers/catalog";
@@ -47,12 +48,20 @@ export const ProductCreate = () => {
   return (
     <Create saveButtonProps={saveButtonProps}>
       <Form {...formProps} layout="vertical" onFinish={handleFinish}>
+        <Space direction="vertical" size="large" style={{ width: "100%" }}>
+          <FormCard title="General">
+            <Row gutter={16}>
+              <Col span={24}>
         <Form.Item label="Category" name="categoryId" rules={[{ required: true }]}>
           <Select options={categories.map((category) => ({ label: category.name, value: category.id }))} onChange={onCategoryChange} />
         </Form.Item>
+              </Col>
+              <Col xs={24} md={12}>
         <Form.Item label="SKU" name="sku" rules={[{ required: true }]}>
           <Input />
         </Form.Item>
+              </Col>
+              <Col xs={24} md={12}>
         <Form.Item
           label="Slug"
           name="slug"
@@ -60,19 +69,29 @@ export const ProductCreate = () => {
         >
           <Input />
         </Form.Item>
+              </Col>
+              <Col span={24}>
         <Form.Item label="Name" name="name" rules={[{ required: true }]}>
           <Input />
         </Form.Item>
         <Form.Item label="Description" name="description">
           <Input.TextArea rows={3} />
         </Form.Item>
+              </Col>
+              <Col xs={24} md={12}>
         <Form.Item label={`Price (${store?.currency ?? ""})`} name="price" rules={[{ required: true }]}>
           <InputNumber min={0} step={0.01} style={{ width: "100%" }} />
         </Form.Item>
+              </Col>
+            </Row>
+          </FormCard>
 
+          {categoryAttributes.length > 0 && (
+            <FormCard title="Attributes">
+              <Row gutter={16}>
         {categoryAttributes.map((attribute) => (
+          <Col key={attribute.attributeId} xs={24} md={12}>
           <Form.Item
-            key={attribute.attributeId}
             label={attribute.name}
             name={["attributeValues", attribute.code]}
             rules={attribute.isRequired ? [{ required: true }] : []}
@@ -88,7 +107,12 @@ export const ProductCreate = () => {
               <Input />
             )}
           </Form.Item>
+          </Col>
         ))}
+              </Row>
+            </FormCard>
+          )}
+        </Space>
       </Form>
     </Create>
   );

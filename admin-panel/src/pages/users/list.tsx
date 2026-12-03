@@ -8,6 +8,7 @@ import { formatDate } from "../../utils";
 import { BanButton } from "./BanButton";
 import { RoleTag, StatusTag, UserTags } from "./tags";
 import { UserDrawer } from "./UserDrawer";
+import { Panel } from "../../components/panel";
 
 const { Text } = Typography;
 
@@ -31,19 +32,22 @@ export const UserList = () => {
 
   return (
     <List>
-      <Form {...searchFormProps} style={{ marginBottom: 16 }}>
-        <Form.Item name="search" noStyle>
-          <Input.Search
-            placeholder="Search by name, email or phone"
-            allowClear
-            onSearch={() => searchFormProps.form?.submit()}
-            style={{ maxWidth: 360 }}
-          />
-        </Form.Item>
-      </Form>
-
+      <Panel
+        toolbar={
+          <Form {...searchFormProps} style={{ width: "100%", maxWidth: 360 }}>
+            <Form.Item name="search" noStyle>
+              <Input.Search
+                placeholder="Search by name, email or phone"
+                allowClear
+                onSearch={() => searchFormProps.form?.submit()}
+              />
+            </Form.Item>
+          </Form>
+        }
+      >
       {isMobile ? (
         <AntdList<IUser>
+          style={{ padding: "0 20px 12px" }}
           loading={tableProps.loading}
           dataSource={[...(tableProps.dataSource ?? [])]}
           pagination={{
@@ -92,6 +96,7 @@ export const UserList = () => {
           <Table.Column<IUser> title="" render={(_, user) => actions(user)} />
         </Table>
       )}
+      </Panel>
 
       <UserDrawer userId={selectedId} onClose={() => setSelectedId(null)} />
     </List>

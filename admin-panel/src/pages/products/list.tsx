@@ -1,11 +1,14 @@
-import { DeleteButton, EditButton, List, useTable } from "@refinedev/antd";
+import { DeleteButton, List, useTable } from "@refinedev/antd";
 import type { CrudFilters, HttpError } from "@refinedev/core";
 import { PictureOutlined } from "@ant-design/icons";
-import { Image, Input, Select, Space, Table, Tag, Typography } from "antd";
+import { Image, Input, Select, Table, Tag, Typography } from "antd";
 import { useContext, useEffect, useState } from "react";
 import { StoreSwitcher } from "../../components";
+import { Panel } from "../../components/panel";
 import { StoreScopeContext } from "../../contexts/store-scope/context";
 import { request } from "../../providers/http";
+import { clickableRow } from "../../utils";
+import { ProductDrawer } from "./ProductDrawer";
 import { ProductStatusOptions, type ICategory, type IProduct } from "../../types/catalog";
 
 const { Text } = Typography;
@@ -21,22 +24,11 @@ const Thumbnail = ({ src, name }: { src?: string; name: string }) =>
       alt={name}
       width={THUMB_SIZE}
       height={THUMB_SIZE}
-      preview={{ mask: null }}
-      style={{ objectFit: "contain", borderRadius: 8, background: "rgba(255, 255, 255, 0.04)", padding: 3 }}
+      preview={false}
+      style={{ objectFit: "contain", borderRadius: 10, background: "var(--admin-tile)", padding: 3 }}
     />
   ) : (
-    <span
-      aria-hidden
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
-        width: THUMB_SIZE,
-        height: THUMB_SIZE,
-        borderRadius: 8,
-        background: "rgba(255, 255, 255, 0.04)",
-      }}
-    >
+    <span aria-hidden className="thumb" style={{ width: THUMB_SIZE, height: THUMB_SIZE }}>
       <PictureOutlined style={{ opacity: 0.35 }} />
     </span>
   );
@@ -53,6 +45,7 @@ export const ProductList = () => {
   const { storeId } = useContext(StoreScopeContext);
   const [categories, setCategories] = useState<ICategory[]>([]);
   const [filterState, setFilterState] = useState<FilterState>({});
+  const [selected, setSelected] = useState<IProduct | null>(null);
 
   useEffect(() => {
     if (storeId == null) return;
@@ -93,8 +86,10 @@ export const ProductList = () => {
 
   return (
     <List>
-      <StoreSwitcher />
-      <Space style={{ marginBottom: 16 }} wrap>
+      <Panel
+        toolbar={
+          <>
+        <StoreSwitcher />
         <Input.Search
           allowClear
           placeholder="Search by name, SKU or ID"
@@ -115,16 +110,28 @@ export const ProductList = () => {
           options={ProductStatusOptions}
           onChange={(value) => applyFilters({ ...filterState, status: value })}
         />
-      </Space>
-      <Table {...tableProps} rowKey="id" scroll={{ x: true }}>
+          </>
+        }
+      >
+      <Table<IProduct> {...tableProps} rowKey="id" scroll={{ x: true }} onRow={(record) => clickableRow(() => setSelected(record))}>
         <Table.Column
           dataIndex="images"
           title=""
           width={THUMB_SIZE + 24}
           render={(images: string[] | undefined, record: IProduct) => <Thumbnail src={images?.[0]} name={record.name} />}
         />
-        <Table.Column dataIndex="sku" title="SKU" />
-        <Table.Column dataIndex="name" title="Name" />
+        <Table.Column
+          dataIndex="name"
+          title="Product"
+          render={(name: string, record: IProduct) => (
+            <div className="cell-stack" style={{ minWidth: 220 }}>
+              <Text strong>{name}</Text>
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                {record.sku}
+              </Text>
+            </div>
+          )}
+        />
         <Table.Column dataIndex="categoryId" title="Category" render={(value: number) => categoryName(value)} />
         <Table.Column
           dataIndex="priceMinor"
@@ -133,11 +140,10 @@ export const ProductList = () => {
         />
         <Table.Column dataIndex="status" title="Status" render={(value: string) => <Tag color={statusColor(value)}>{value}</Tag>} />
         <Table.Column
-          title="Actions"
-          dataIndex="actions"
+          title=""
+          width={64}
           render={(_, record: IProduct) => (
-            <Space>
-              <EditButton hideText size="small" recordItemId={record.id} meta={{ storeId, dataProviderName: "catalog" }} />
+            <span onClick={(event) => event.stopPropagation()}>
               <DeleteButton
                 hideText
                 size="small"
@@ -145,10 +151,19 @@ export const ProductList = () => {
                 resource="products"
                 meta={{ storeId, dataProviderName: "catalog" }}
               />
-            </Space>
+            </span>
           )}
         />
       </Table>
+      </Panel>
+
+      <ProductDrawer
+        product={selected}
+        storeId={storeId}
+        categoryName={selected ? categoryName(selected.categoryId) : ""}
+        statusColor={statusColor(selected?.status ?? "")}
+        onClose={() => setSelected(null)}
+      />
     </List>
   );
 };

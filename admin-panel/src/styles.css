@@ -1,0 +1,142 @@
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+.ant-table-thead > tr > th {
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.ant-table-thead > tr > th::before {
+  display: none;
+}
+
+.ant-table-tbody > tr:last-child > td {
+  border-bottom: 0;
+}
+
+.ant-table-pagination.ant-pagination {
+  margin: 16px 20px;
+}
+
+.panel {
+  overflow: hidden;
+}
+
+.panel-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.panel-empty {
+  padding: 40px 20px;
+}
+
+.form-card {
+  max-width: 760px;
+}
+
+.cell-stack {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.4;
+}
+
+.thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--admin-tile);
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.category-card {
+  overflow: hidden;
+}
+
+.category-head,
+.category-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
+}
+
+.category-head {
+  padding-block: 16px;
+}
+
+.category-list {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  border-top: 1px solid var(--admin-border);
+}
+
+.category-row {
+  transition: background 0.15s;
+}
+
+.category-row:hover {
+  background: var(--admin-tile);
+}
+
+.category-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--admin-tile);
+}
+
+.category-icon-root {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgb(59 130 246 / 0.16);
+  color: #3b82f6;
+}
+
+.category-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.category-slug {
+  font-size: 12px;
+}
+
+.category-actions {
+  display: flex;
+  flex-shrink: 0;
+  opacity: 0.45;
+  transition: opacity 0.15s;
+}
+
+.category-head:hover .category-actions,
+.category-row:hover .category-actions,
+.category-actions:focus-within {
+  opacity: 1;
+}
+
+.ant-layout.login-screen {
+  background: radial-gradient(circle at 18% 20%, rgb(59 130 246 / 0.22), transparent 38%),
+    radial-gradient(circle at 82% 78%, rgb(59 130 246 / 0.14), transparent 42%), var(--admin-layout);
+}

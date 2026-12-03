@@ -7,6 +7,7 @@ export const Login = () => {
       type="login"
       registerLink={false}
       forgotPasswordLink={false}
+      wrapperProps={{ className: "login-screen" }}
       title={<ThemedTitle collapsed={false} text={PROJECT_NAME} icon={<Logo />} />}
     />
   );

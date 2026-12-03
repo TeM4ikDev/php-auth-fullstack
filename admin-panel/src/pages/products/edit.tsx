@@ -1,10 +1,11 @@
 import { Edit, useForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
-import { AutoComplete, Button, Card, Col, Form, Input, InputNumber, Row, Select, Space, Statistic, Switch, Typography, message } from "antd";
+import { Button, Card, Col, Form, Input, InputNumber, Row, Select, Space, Statistic, Switch, Typography, message } from "antd";
 import { useContext, useEffect, useState } from "react";
 import { StoreScopeContext } from "../../contexts/store-scope/context";
 import { PriceHistory } from "../../components/price-history";
 import { ProductImages } from "../../components/product-images";
+import { SuggestInput } from "../../components/suggest-input";
 import { getAttributeSuggestions, getCategoryAttributes, getProductStock, setProductStock } from "../../providers/catalog";
 import { request } from "../../providers/http";
 import {
@@ -166,11 +167,7 @@ export const ProductEdit = () => {
                             ) : attribute.type === AttributeTypes.Bool ? (
                               <Switch />
                             ) : (
-                              <AutoComplete
-                                allowClear
-                                options={(suggestions[attribute.code] ?? []).map((value) => ({ value }))}
-                                filterOption={(input, option) => String(option?.value ?? "").toLowerCase().includes(input.toLowerCase())}
-                              />
+                              <SuggestInput values={suggestions[attribute.code] ?? []} />
                             )}
                           </Form.Item>
                         </Col>
