@@ -55,6 +55,7 @@ export interface IOrder {
     stage: OrderStage;
     nextStage: OrderStage | null;
     trackingNumber: string | null;
+    refundStatus: "pending" | "refunded" | null;
     history: IOrderHistoryEntry[];
 }
 

@@ -46,7 +46,7 @@ const FAILURE_MESSAGES: Record<string, string> = {
 };
 
 const TRANSIENT: OrderStatus[] = [OrderStatuses.Created, OrderStatuses.StockReserved, OrderStatuses.Paid];
-const CANCELLABLE: OrderStatus[] = [OrderStatuses.Created, OrderStatuses.StockReserved, OrderStatuses.PaymentPending];
+const CANCELLABLE: OrderStatus[] = [OrderStatuses.Created, OrderStatuses.StockReserved, OrderStatuses.PaymentPending, OrderStatuses.Confirmed];
 const ABANDONED: OrderStatus[] = [OrderStatuses.Cancelled, OrderStatuses.PaymentFailed];
 
 export const isTransient = (status: OrderStatus): boolean => TRANSIENT.includes(status);
@@ -59,6 +59,14 @@ export const describeFailure = (order: IOrder): string | null => {
     if (!order.failureReason) return null;
 
     return FAILURE_MESSAGES[order.failureReason] ?? order.failureReason;
+};
+
+export const describeRefund = (order: IOrder): string | null => {
+    if (!order.refundStatus) return null;
+
+    return order.refundStatus === "refunded"
+        ? "Your money was refunded. Your bank may need a few days to show it."
+        : "Your refund is being processed.";
 };
 
 export const shortOrderId = (id: string): string => id.slice(0, 8);

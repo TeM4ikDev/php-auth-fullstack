@@ -5,10 +5,11 @@ import { useState } from "react";
 
 interface Props {
     orderId: string;
+    isPaid?: boolean;
     onCancelled: () => void;
 }
 
-export const CancelOrderButton = ({ orderId, onCancelled }: Props) => {
+export const CancelOrderButton = ({ orderId, isPaid = false, onCancelled }: Props) => {
     const [isOpen, setIsOpen] = useState(false);
     const { cancel, isCancelling } = useCancelOrder(() => {
         setIsOpen(false);
@@ -23,7 +24,11 @@ export const CancelOrderButton = ({ orderId, onCancelled }: Props) => {
                 isOpen={isOpen}
                 setIsOpen={setIsOpen}
                 title="Cancel this order?"
-                description="The reserved items go back on the shelf. This cannot be undone."
+                description={
+                    isPaid
+                        ? "Your payment will be refunded in full. This cannot be undone."
+                        : "The reserved items go back on the shelf. This cannot be undone."
+                }
             >
                 <Button text="Cancel order" color="danger" loading={isCancelling} onClick={() => cancel(orderId)} />
                 <Button text="Keep order" color="ghost" onClick={() => setIsOpen(false)} />

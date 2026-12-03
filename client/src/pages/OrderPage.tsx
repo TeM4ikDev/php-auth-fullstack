@@ -11,7 +11,7 @@ import { useStore } from "@/store/root.store";
 import { UserRoles } from "@/types";
 import { OrderStatuses } from "@/types/order";
 import { RoutesConfig } from "@/types/pagesConfig";
-import { describeFailure, isAbandoned, isCancellable, isTransient, shortOrderId } from "@/utils/orders";
+import { describeFailure, describeRefund, isAbandoned, isCancellable, isTransient, shortOrderId } from "@/utils/orders";
 import { observer } from "mobx-react-lite";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -33,6 +33,7 @@ export const OrderPage = observer(() => {
     };
 
     const failure = order ? describeFailure(order) : null;
+    const refund = order ? describeRefund(order) : null;
 
     return (
         <PageContainer returnPage loading={isLoading && !error} itemsStart className="mx-auto max-w-2xl gap-6">
@@ -60,6 +61,7 @@ export const OrderPage = observer(() => {
                             <p className="text-sm font-normal text-text-secondary">We are reserving the items. This page updates by itself.</p>
                         )}
                         {failure && <p className="text-sm font-normal text-error-soft">{failure}</p>}
+                        {refund && <p className="text-sm font-normal text-text-secondary">{refund}</p>}
                     </header>
 
                     {order.trackingNumber && <TrackingNumber value={order.trackingNumber} />}
@@ -72,7 +74,7 @@ export const OrderPage = observer(() => {
                         {isOwner && order.status === OrderStatuses.PaymentPending && (
                             <Button text="Pay now" widthMin href={RoutesConfig.ORDER_PAY.path.replace(":id", order.id)} />
                         )}
-                        {(isOwner || isAdmin) && isCancellable(order.status) && <CancelOrderButton orderId={order.id} onCancelled={reload} />}
+                        {(isOwner || isAdmin) && isCancellable(order.status) && <CancelOrderButton orderId={order.id} isPaid={order.status === OrderStatuses.Confirmed} onCancelled={reload} />}
                         {isOwner && isAbandoned(order.status) && <Button text="Order again" color="secondary" widthMin onClick={orderAgain} />}
                     </div>
                 </>
