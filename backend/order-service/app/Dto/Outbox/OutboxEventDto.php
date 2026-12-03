@@ -47,6 +47,11 @@ final readonly class OutboxEventDto
         ]);
     }
 
+    public static function orderCompleted(OrderResponseDto $order): self
+    {
+        return new self(EventType::OrderCompleted, self::orderPayload($order));
+    }
+
     public static function orderCancelled(OrderResponseDto $order, CloseReason $reason): self
     {
         return new self(EventType::OrderCancelled, self::orderPayload($order) + ['reason' => $reason->value]);

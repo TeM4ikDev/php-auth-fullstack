@@ -6,15 +6,19 @@ namespace App\Services\Order;
 
 use App\Dto\Order\ChangeOrderStatusDto;
 use App\Dto\Order\OrderResponseDto;
+use App\Dto\Outbox\OutboxEventDto;
+use App\Enums\OrderStatus;
 use App\Exceptions\InvalidStatusTransitionException;
 use App\Exceptions\OrderNotFoundException;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Repositories\Interfaces\OrderRepositoryInterface;
+use App\Repositories\Interfaces\OutboxRepositoryInterface;
 
 final class ChangeOrderStatusService
 {
     public function __construct(
         private readonly OrderRepositoryInterface $orders,
+        private readonly OutboxRepositoryInterface $outbox,
         private readonly TransactionManagerInterface $transactionManager,
         private readonly OrderAccessPolicy $policy,
     ) {}
@@ -31,6 +35,10 @@ final class ChangeOrderStatusService
             }
 
             $this->orders->setStatus($order->id, $data->status);
+
+            if ($data->status === OrderStatus::Completed) {
+                $this->outbox->record(OutboxEventDto::orderCompleted($order));
+            }
         });
 
         $order = $this->orders->getById($data->orderId) ?? throw new OrderNotFoundException;

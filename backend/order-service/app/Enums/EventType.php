@@ -9,6 +9,7 @@ enum EventType: string
     case OrderCreated = 'order.created';
     case OrderPaid = 'order.paid';
     case OrderConfirmed = 'order.confirmed';
+    case OrderCompleted = 'order.completed';
     case OrderCancelled = 'order.cancelled';
     case OrderPaymentFailed = 'order.payment_failed';
     case StockReleaseRequested = 'stock.release_requested';

@@ -24,8 +24,8 @@ app/
 
 ## Events
 
-Publishes `order.created`, `order.paid`, `order.confirmed`, `order.cancelled`, `order.payment_failed`,
-`stock.release_requested`. Consumes `product.created|updated|deleted`, `stock.reserved`,
+Publishes `order.created`, `order.paid`, `order.confirmed`, `order.completed`, `order.cancelled`,
+`order.payment_failed`, `stock.release_requested`. Consumes `product.created|updated|deleted`, `stock.reserved`,
 `stock.reservation_failed`.
 
 ## Running
