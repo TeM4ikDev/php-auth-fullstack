@@ -44,6 +44,15 @@ The scheduler, worker and relay load code at start: restart them after changes.
 - Public endpoints that take `storeId` call `PublicStoreGuard::assertVisible()` first.
 - Reservations go `reserved` → `committed` (`order.paid`) | `released` | `expired`. Inside a listener's transaction,
   flush caches with `TransactionManagerInterface::afterCommit()`.
+- Every price is recorded in `product_price_histories`: on create and on an update that changes it, in the same
+  transaction. `GET /api/catalog/products/{idOrSlug}/price-history?storeId=&days=` is public and returns the change
+  points of the window, starting with the price that was valid at its start. `DemoPriceHistorySeeder` fills a year of
+  demo history for products that have only the first point.
+- Admins read the history of any product (`GET catalog/admin/products/{id}/price-history`) and change a price with
+  `PUT catalog/admin/products/{id}/price`, which writes the history point and `product.updated` like a full update.
+  `PATCH` and `DELETE catalog/admin/products/{id}/price-history/{pointId}` correct or remove a record. Touching the
+  newest record also moves the product price (and publishes `product.updated`); the last remaining record cannot be deleted.
+- Product search (`search`, admin and storefront) matches the name, the SKU and, for digits only, the product ID.
 - A release is remembered in `released_orders`, so an `order.created` that arrives later reserves nothing.
   The reservation lifetime comes from `config/catalog.php`.
 - `PATCH` keeps a field that was not sent; an explicit `null` clears it. The DTO records which one happened.

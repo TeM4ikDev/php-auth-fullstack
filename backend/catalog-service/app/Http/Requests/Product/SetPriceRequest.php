@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Requests\Product;
+
+use App\Dto\Product\SetPriceDto;
+use App\Http\Requests\StoreScopedRequest;
+
+final class SetPriceRequest extends StoreScopedRequest
+{
+    private const MAX_PRICE_MINOR = 2147483647;
+
+    public function rules(): array
+    {
+        return [
+            'priceMinor' => ['required', 'integer', 'min:0', 'max:'.self::MAX_PRICE_MINOR],
+        ];
+    }
+
+    public function toDto(): SetPriceDto
+    {
+        return new SetPriceDto(
+            storeId: $this->storeId(),
+            productId: (int) $this->route('id'),
+            priceMinor: (int) $this->validated('priceMinor'),
+        );
+    }
+}

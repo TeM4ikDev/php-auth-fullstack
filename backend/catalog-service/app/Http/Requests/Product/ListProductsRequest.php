@@ -15,11 +15,14 @@ final class ListProductsRequest extends StoreScopedRequest
 
     private const MAX_PER_PAGE = 100;
 
+    private const MAX_SEARCH_LENGTH = 100;
+
     public function rules(): array
     {
         return [
             'categoryId' => ['sometimes', 'integer', 'min:1'],
             'status' => ['sometimes', 'string', Rule::enum(ProductStatus::class)],
+            'search' => ['sometimes', 'nullable', 'string', 'max:'.self::MAX_SEARCH_LENGTH],
             'page' => ['sometimes', 'integer', 'min:1'],
             'perPage' => ['sometimes', 'integer', 'min:1', 'max:'.self::MAX_PER_PAGE],
         ];
@@ -33,6 +36,7 @@ final class ListProductsRequest extends StoreScopedRequest
             storeId: $this->storeId(),
             categoryIds: $this->filled('categoryId') ? [(int) $this->input('categoryId')] : [],
             status: $this->input('status'),
+            search: $this->filled('search') ? $this->string('search')->trim()->toString() : null,
             page: (int) ($this->input('page') ?? 1),
             perPage: max(1, $perPage),
         );

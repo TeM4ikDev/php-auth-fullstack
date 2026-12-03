@@ -9,6 +9,7 @@ use App\Infrastructure\Persistence\EloquentTransactionManager;
 use App\Repositories\Eloquent\AttributeRepository;
 use App\Repositories\Eloquent\CategoryRepository;
 use App\Repositories\Eloquent\OutboxRepository;
+use App\Repositories\Eloquent\PriceHistoryRepository;
 use App\Repositories\Eloquent\ProcessedEventRepository;
 use App\Repositories\Eloquent\ProductFacetRepository;
 use App\Repositories\Eloquent\ProductImageRepository;
@@ -19,6 +20,7 @@ use App\Repositories\Eloquent\StoreUserRepository;
 use App\Repositories\Interfaces\AttributeRepositoryInterface;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
 use App\Repositories\Interfaces\OutboxRepositoryInterface;
+use App\Repositories\Interfaces\PriceHistoryRepositoryInterface;
 use App\Repositories\Interfaces\ProcessedEventRepositoryInterface;
 use App\Repositories\Interfaces\ProductFacetRepositoryInterface;
 use App\Repositories\Interfaces\ProductImageRepositoryInterface;
@@ -84,6 +86,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ProductFacetRepositoryInterface::class, ProductFacetRepository::class);
         $this->app->bind(StockRepositoryInterface::class, StockRepository::class);
         $this->app->bind(OutboxRepositoryInterface::class, OutboxRepository::class);
+        $this->app->bind(PriceHistoryRepositoryInterface::class, PriceHistoryRepository::class);
         $this->app->bind(ProcessedEventRepositoryInterface::class, ProcessedEventRepository::class);
     }
 

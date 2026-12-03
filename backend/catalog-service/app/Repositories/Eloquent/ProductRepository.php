@@ -133,6 +133,19 @@ final class ProductRepository implements ProductRepositoryInterface
         return ProductResponseDto::fromModel($product->refresh()->load(self::EAGER));
     }
 
+    public function updatePrice(int $storeId, int $id, int $priceMinor): ?ProductResponseDto
+    {
+        $product = Product::query()->where('store_id', $storeId)->where('id', $id)->first();
+
+        if ($product === null) {
+            return null;
+        }
+
+        $product->update(['price_minor' => $priceMinor]);
+
+        return ProductResponseDto::fromModel($product->refresh()->load(self::EAGER));
+    }
+
     public function softDelete(int $storeId, int $id): bool
     {
         $product = Product::query()->where('store_id', $storeId)->where('id', $id)->first();

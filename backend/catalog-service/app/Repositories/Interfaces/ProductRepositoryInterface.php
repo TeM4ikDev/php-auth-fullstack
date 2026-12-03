@@ -27,6 +27,8 @@ interface ProductRepositoryInterface
 
     public function softDelete(int $storeId, int $id): bool;
 
+    public function updatePrice(int $storeId, int $id, int $priceMinor): ?ProductResponseDto;
+
     public function getStoreIdsByIds(array $ids): array;
 
     public function getBatchAfterId(int $afterId, int $limit): array;

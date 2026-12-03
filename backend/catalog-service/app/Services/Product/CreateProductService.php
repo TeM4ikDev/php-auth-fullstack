@@ -13,6 +13,7 @@ use App\Exceptions\SkuTakenException;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
 use App\Repositories\Interfaces\OutboxRepositoryInterface;
+use App\Repositories\Interfaces\PriceHistoryRepositoryInterface;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
 use App\Services\Cache\CatalogCache;
 use App\Services\Product\AttributeValues\AttributeValueResolver;
@@ -26,6 +27,7 @@ final class CreateProductService
         private readonly OutboxRepositoryInterface $outbox,
         private readonly AttributeValueResolver $attributeValues,
         private readonly CatalogCache $cache,
+        private readonly PriceHistoryRepositoryInterface $priceHistory,
     ) {}
 
     public function execute(ProductDto $dto): ProductResponseDto
@@ -49,6 +51,7 @@ final class CreateProductService
         $product = $this->transactionManager->transaction(function () use ($dto, $values): ProductResponseDto {
             $product = $this->products->create($dto, $values);
             $this->outbox->record(OutboxEventDto::productCreated($product));
+            $this->priceHistory->record($product->id, $product->priceMinor);
 
             return $product;
         });

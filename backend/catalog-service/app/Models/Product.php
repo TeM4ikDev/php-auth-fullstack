@@ -39,6 +39,11 @@ final class Product extends Model
         return $this->hasMany(ProductImage::class)->orderBy('position');
     }
 
+    public function priceHistory(): HasMany
+    {
+        return $this->hasMany(ProductPriceHistory::class);
+    }
+
     public function stock(): HasOne
     {
         return $this->hasOne(Stock::class);
