@@ -57,6 +57,9 @@ docker run --rm -v "${PWD}:/app" -w /app nordshelf-order composer deptrac
 
 ```powershell
 docker run --rm -v "${PWD}:/app" -w /app nordshelf-order php vendor/bin/phpunit
+docker run --rm -v "${PWD}:/app" -w /app --network nordshelf_network2 -e TEST_DB_HOST=postgres -e TEST_DB_PASSWORD=<ORDER_DB_PASSWORD> -e TEST_REDIS_HOST=redis -e TEST_RABBITMQ_HOST=rabbitmq -e TEST_STRIPE_SECRET_KEY=<sk_test_...> nordshelf-order php vendor/bin/phpunit
 ```
 
-Only the delivery stages have tests so far.
+The first command runs the unit and feature tests; the integration tests skip. The second needs Postgres (database
+`orders_test`, rebuilt on every run), Redis and RabbitMQ; they use their own exchange `order_test_events`. The
+Stripe test runs only with a test key: it creates a payment intent in that test account and cancels it.
