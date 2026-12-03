@@ -39,7 +39,7 @@ The database is created on a fresh Postgres data dir. On an existing one create 
 ```bash
 docker compose exec postgres sh /docker-entrypoint-initdb.d/20-order-db.sh
 docker compose exec order php /var/www/artisan migrate
-docker compose exec catalog php /var/www/artisan catalog:republish-products
+docker compose exec catalog php /var/www/artisan catalog:republish
 ```
 
 Run the republish after `order-worker` has started once, so that its queue is bound.

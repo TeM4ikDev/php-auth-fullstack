@@ -5,7 +5,7 @@ The `app/` layout follows the reference repo. Put new files where this tree says
 ```
 app/
 ├── Console/Commands/      ConsumeCommand (decode envelope → dispatch event), OutboxRelayCommand, ReleaseExpiredCommand,
-│                          RepublishProductsCommand (product.updated for every product, to fill a new consumer's copy)
+│                          RepublishCatalogCommand (stores, categories, products and stock, to fill a new consumer's copy)
 ├── Dto/<Entity>/          XxxDto (input, toArray() → snake_case), XxxFiltersDto, XxxResponseDto::fromModel()
 │   └── Auth/              JwtClaimsDto → TokenPayloadDto, CatalogActorDto
 ├── Enums/ Models/
@@ -52,7 +52,10 @@ The scheduler, worker and relay load code at start: restart them after changes.
   `PUT catalog/admin/products/{id}/price`, which writes the history point and `product.updated` like a full update.
   `PATCH` and `DELETE catalog/admin/products/{id}/price-history/{pointId}` correct or remove a record. Touching the
   newest record also moves the product price (and publishes `product.updated`); the last remaining record cannot be deleted.
-- Product search (`search`, admin and storefront) matches the name, the SKU and, for digits only, the product ID.
+- Storefront search, facets and price filters live in search-service. The public product list only filters by category.
+  Admin search (`search`) matches the name, the SKU and, for digits only, the product ID.
+- Everything search-service indexes is published: `product.*` (image changes included), `stock.changed`, `category.*`,
+  `store.updated`.
 - A release is remembered in `released_orders`, so an `order.created` that arrives later reserves nothing.
   The reservation lifetime comes from `config/catalog.php`.
 - `PATCH` keeps a field that was not sent; an explicit `null` clears it. The DTO records which one happened.

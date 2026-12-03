@@ -128,5 +128,5 @@ Stripe keys go into the root `.env` (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET
 ```bash
 docker compose --profile stripe up -d --build
 docker compose exec order php /var/www/artisan migrate
-docker compose exec catalog php /var/www/artisan catalog:republish-products
+docker compose exec catalog php /var/www/artisan catalog:republish
 ```
