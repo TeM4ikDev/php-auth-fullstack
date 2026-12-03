@@ -69,7 +69,7 @@ export const CartPage = observer(() => {
                     ))}
                 </ul>
 
-                <Block className="gap-4 p-5 lg:sticky lg:top-20">
+                <Block className="gap-4 p-5 lg:sticky lg:top-32">
                     <div className="flex items-baseline justify-between gap-3">
                         <span className="text-sm text-text-secondary">Estimated total, {count} items</span>
                         <span className="text-2xl font-black tabular-nums">{formatPrice(totalMinor, currency)}</span>

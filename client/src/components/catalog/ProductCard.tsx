@@ -1,4 +1,5 @@
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
+import { FavoriteButton } from "@/components/catalog/FavoriteButton";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { ShelfItem } from "@/components/ui/ShelfItem";
 import type { IProductSummary } from "@/types/catalog";
@@ -38,6 +39,7 @@ export const ProductCard = ({ product }: Props) => {
                     <ProductImage src={images[0]} alt={name} sku={sku} className="aspect-4/5 rounded-t-xl" />
                 </ShelfItem>
             </Link>
+            <FavoriteButton product={product} className="absolute top-2 left-3 md:top-3 md:left-5" />
             <AddToCartButton product={product} variant="icon" className="absolute top-2 right-3 md:top-3 md:right-5" />
         </div>
     );

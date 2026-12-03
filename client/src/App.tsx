@@ -8,6 +8,7 @@ import NotFound from "@/components/layout/NotFound";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 import { ScrollTopButton } from "@/components/layout/ScrollTopButton";
 import { CartPage } from "@/pages/CartPage";
+import { FavoritesPage } from "@/pages/FavoritesPage";
 import { useWindowScroll } from "@/hooks/useWindowScroll";
 import { AssistantPage } from "@/pages/AssistantPage";
 import { CatalogPage } from "@/pages/CatalogPage";
@@ -51,6 +52,7 @@ const AppContent = observer(() => {
                         <Route path={RoutesConfig.CATALOG.path} element={<CatalogPage />} />
                         <Route path={RoutesConfig.PRODUCT.path} element={<ProductPage />} />
                         <Route path={RoutesConfig.CART.path} element={<CartPage />} />
+                        <Route path={RoutesConfig.FAVORITES.path} element={<FavoritesPage />} />
 
                         {[
                             { path: RoutesConfig.ORDERS.path, page: <OrdersPage /> },

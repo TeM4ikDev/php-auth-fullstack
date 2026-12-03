@@ -3,11 +3,13 @@ import { AttributeIcon } from "@/components/catalog/AttributeIcon";
 import { CategoryBreadcrumbs } from "@/components/catalog/CategoryBreadcrumbs";
 import { ProductImage } from "@/components/catalog/ProductImage";
 import { PriceHistoryChart } from "@/components/catalog/PriceHistoryChart";
+import { RecentlyViewed } from "@/components/catalog/RecentlyViewed";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { useProduct } from "@/hooks/useProduct";
+import { useStore } from "@/store/root.store";
 import { cn } from "@/utils/cn";
 import { formatPrice } from "@/utils/price";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
 const attributeLabel = (code: string): string => (code.charAt(0).toUpperCase() + code.slice(1)).replaceAll("_", " ");
@@ -17,6 +19,13 @@ export const ProductPage = () => {
     const { product, categoryPath, isLoading } = useProduct(slug);
     const [gallery, setGallery] = useState({ slug, index: 0 });
     const activeImage = gallery.slug === slug ? gallery.index : 0;
+    const { viewedStore } = useStore();
+    const productId = product?.id;
+    const storeId = product?.storeId;
+
+    useEffect(() => {
+        if (productId !== undefined && storeId !== undefined) viewedStore.add(productId, storeId);
+    }, [viewedStore, productId, storeId]);
 
     return (
         <PageContainer returnPage loading={isLoading} itemsStart className="gap-4">
@@ -87,6 +96,7 @@ export const ProductPage = () => {
                 </div>
             )}
             {product && <PriceHistoryChart storeId={product.storeId} productId={product.id} />}
+            {product && <RecentlyViewed excludeId={product.id} />}
         </PageContainer>
     );
 };

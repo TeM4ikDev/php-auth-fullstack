@@ -28,6 +28,7 @@ const routes = {
     ORDER: { path: '/orders/:id', label: 'Order' },
     ORDER_PAY: { path: '/orders/:id/pay', label: 'Payment' },
     CART: { path: '/cart', label: 'Cart' },
+    FAVORITES: { path: '/favorites', label: 'Favorites' },
     ASSISTANT: { path: '/assistant', label: 'Assistant', showInHeader: true, needsAuth: true, icon: Sparkles },
     NOT_FOUND: { path: '/404', label: 'Page not found', disabled: true },
 } satisfies Routes;

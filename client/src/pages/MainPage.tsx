@@ -4,8 +4,9 @@ import { CountUp } from "@/components/home/CountUp";
 import { HeroShelf } from "@/components/home/HeroShelf";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { PriceStrip } from "@/components/home/PriceStrip";
+import { PromoBanner } from "@/components/home/PromoBanner";
 import { Questions } from "@/components/home/Questions";
-import { UnderTheHood } from "@/components/home/UnderTheHood";
+import { RecentlyViewed } from "@/components/catalog/RecentlyViewed";
 import { BackgroundCanvas } from "@/components/layout/BackgroundCanvas";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { Button } from "@/components/ui/Button";
@@ -15,6 +16,7 @@ import { MotionConfig } from "framer-motion";
 import { observer } from "mobx-react-lite";
 
 const HERO_SIZE = 3;
+const SHOW_PROMO_BANNER: boolean = false;
 
 export const MainPage = observer(() => {
     const { userStore: { isAuth } } = useStore();
@@ -24,6 +26,8 @@ export const MainPage = observer(() => {
     return (
         <MotionConfig reducedMotion="user">
             <PageContainer itemsStart className="gap-16 md:gap-24">
+                {SHOW_PROMO_BANNER && (isLoading || categories.length > 0) && <PromoBanner storeId={storeId} categories={categories} />}
+
                 <section className="relative isolate grid items-center gap-10 py-6 md:min-h-[min(38rem,calc(100dvh-9rem))] md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.3fr)] md:gap-8 lg:gap-10">
                     <div
                         aria-hidden
@@ -65,6 +69,8 @@ export const MainPage = observer(() => {
                     </div>
                 </section>
 
+                <RecentlyViewed />
+
                 {stripProducts.length > 0 && <PriceStrip products={stripProducts} />}
 
                 {storeId !== null && categories.length > 0 && <CategoryShelf storeId={storeId} categories={categories} />}
@@ -72,7 +78,6 @@ export const MainPage = observer(() => {
                 {total > 0 && <CatalogNumbers total={total} inStock={inStockTotal} categories={categories.length} />}
 
                 <HowItWorks />
-                <UnderTheHood />
                 <Questions />
 
                 <section className="flex flex-col items-start gap-4 rounded-2xl bg-paper px-6 py-10 text-ink md:flex-row md:items-center md:justify-between md:px-10">

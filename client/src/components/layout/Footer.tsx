@@ -26,6 +26,7 @@ const SUPPORT_LINKS: FooterLink[] = [
 const SHOP_LINKS: FooterLink[] = [
     { label: RoutesConfig.CATALOG.label, to: RoutesConfig.CATALOG.path },
     { label: "Cart", to: RoutesConfig.CART.path },
+    { label: RoutesConfig.FAVORITES.label, to: RoutesConfig.FAVORITES.path },
     { label: RoutesConfig.ORDERS.label, to: RoutesConfig.ORDERS.path },
 ];
 
