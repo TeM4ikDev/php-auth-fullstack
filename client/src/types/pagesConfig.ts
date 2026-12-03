@@ -1,5 +1,5 @@
 import { createAxiosInstance } from "@/api/axios.api";
-import { HomeIcon, Receipt, Store, UserIcon } from "lucide-react";
+import { HomeIcon, Receipt, Sparkles, Store, UserIcon } from "lucide-react";
 import type { ElementType } from "react";
 
 export type Route = {
@@ -28,6 +28,7 @@ const routes = {
     ORDER: { path: '/orders/:id', label: 'Order' },
     ORDER_PAY: { path: '/orders/:id/pay', label: 'Payment' },
     CART: { path: '/cart', label: 'Cart' },
+    ASSISTANT: { path: '/assistant', label: 'Assistant', showInHeader: true, needsAuth: true, icon: Sparkles },
     NOT_FOUND: { path: '/404', label: 'Page not found', disabled: true },
 } satisfies Routes;
 
@@ -76,6 +77,12 @@ class ApiConfig {
     orders = {
         baseInstance: createAxiosInstance(''),
         root: 'orders',
+    };
+
+    assistant = {
+        baseInstance: createAxiosInstance(''),
+        chat: 'recommendations/chat',
+        conversations: 'recommendations/conversations',
     };
 }
 

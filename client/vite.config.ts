@@ -30,6 +30,11 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
           secure: false,
         },
+        '/api/recommendations': {
+          target: env.VITE_RECOMMENDATION_PROXY_TARGET || 'https://localhost:8448',
+          changeOrigin: true,
+          secure: false,
+        },
         '/media': {
           target: env.VITE_CATALOG_PROXY_TARGET || 'http://localhost:8084',
           changeOrigin: true,

@@ -16,6 +16,7 @@ import {
     setTokenToLocalStorage,
 } from "@/utils/localstorage";
 import { makeAutoObservable, runInAction } from "mobx";
+import assistantStore from "./assistant.store";
 
 class UserStore {
     user: IUser | null = null;
@@ -90,6 +91,7 @@ class UserStore {
 
     logout() {
         removeTokenFromLocalStorage();
+        assistantStore.clear();
         this.isAuth = false;
         this.user = null;
         this.isLoading = false;

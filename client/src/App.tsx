@@ -1,3 +1,4 @@
+import { AssistantButton } from "@/components/assistant/AssistantButton";
 import { Footer } from "@/components/layout/Footer";
 import { BackgroundCanvas } from "@/components/layout/BackgroundCanvas";
 import { Header } from "@/components/layout/Header";
@@ -8,6 +9,7 @@ import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 import { ScrollTopButton } from "@/components/layout/ScrollTopButton";
 import { CartPage } from "@/pages/CartPage";
 import { useWindowScroll } from "@/hooks/useWindowScroll";
+import { AssistantPage } from "@/pages/AssistantPage";
 import { CatalogPage } from "@/pages/CatalogPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { MainPage } from "@/pages/MainPage";
@@ -35,7 +37,7 @@ const AppContent = observer(() => {
             </div>
             <Header />
 
-            <main className="flex flex-1 flex-col">
+            <main className="flex min-h-[calc(100dvh-4rem)] flex-1 shrink-0 flex-col">
                 {isLoading ? (
                     <div className="flex flex-1 items-center justify-center">
                         <Loader />
@@ -54,6 +56,7 @@ const AppContent = observer(() => {
                             { path: RoutesConfig.ORDERS.path, page: <OrdersPage /> },
                             { path: RoutesConfig.ORDER.path, page: <OrderPage /> },
                             { path: RoutesConfig.ORDER_PAY.path, page: <OrderPayPage /> },
+                            { path: RoutesConfig.ASSISTANT.path, page: <AssistantPage /> },
                         ].map(({ path, page }) => (
                             <Route
                                 key={path}
@@ -84,6 +87,7 @@ const AppContent = observer(() => {
 
             <Footer />
             <NavFooter />
+            <AssistantButton />
             <ScrollTopButton visible={showScrollTop} onClick={scrollToTop} />
         </div>
     );
