@@ -4,6 +4,7 @@ import { UserRoles } from "../types";
 
 const RESOURCE_ROLES: Record<string, string[]> = {
   users: [UserRoles.Admin],
+  orders: [UserRoles.Admin, UserRoles.Analyst],
   notifications: [UserRoles.Admin, UserRoles.Analyst],
   analytics: [UserRoles.Admin, UserRoles.Analyst],
   stores: [UserRoles.Admin],

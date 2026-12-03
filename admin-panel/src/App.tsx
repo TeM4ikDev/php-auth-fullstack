@@ -7,6 +7,7 @@ import {
   BarChartOutlined,
   BellOutlined,
   ShopOutlined,
+  ShoppingCartOutlined,
   ShoppingOutlined,
   TagsOutlined,
   TeamOutlined,
@@ -31,6 +32,7 @@ import { AttributeCreate, AttributeEdit, AttributeList } from "./pages/attribute
 import { CategoryList } from "./pages/categories";
 import { Login } from "./pages/login";
 import { NotificationList } from "./pages/notifications";
+import { OrderList } from "./pages/orders";
 import { ProductCreate, ProductEdit, ProductList } from "./pages/products";
 import { StoreCreate, StoreEdit, StoreList } from "./pages/stores";
 import { UserEdit, UserList } from "./pages/users";
@@ -38,6 +40,7 @@ import { accessControlProvider } from "./providers/accessControl";
 import { authProvider } from "./providers/auth";
 import { catalogDataProvider } from "./providers/catalog";
 import { dataProvider, notificationsDataProvider } from "./providers/data";
+import { ordersDataProvider } from "./providers/orders";
 
 const IndexRedirect = () => {
   const { data, isLoading } = useCan({ resource: "users", action: "list" });
@@ -57,7 +60,12 @@ function App() {
           <AntdApp>
             <DevtoolsProvider>
               <Refine
-                dataProvider={{ default: dataProvider, notifications: notificationsDataProvider, catalog: catalogDataProvider }}
+                dataProvider={{
+                  default: dataProvider,
+                  notifications: notificationsDataProvider,
+                  catalog: catalogDataProvider,
+                  orders: ordersDataProvider,
+                }}
                 notificationProvider={useNotificationProvider}
                 routerProvider={routerProvider}
                 authProvider={authProvider}
@@ -70,6 +78,14 @@ function App() {
                     meta: {
                       canDelete: false,
                       icon: <TeamOutlined />,
+                    },
+                  },
+                  {
+                    name: "orders",
+                    list: "/orders",
+                    meta: {
+                      dataProviderName: "orders",
+                      icon: <ShoppingCartOutlined />,
                     },
                   },
                   {
@@ -179,6 +195,16 @@ function App() {
                       }
                     >
                       <Route index element={<AnalyticsDashboard />} />
+                    </Route>
+                    <Route
+                      path="/orders"
+                      element={
+                        <CanAccess resource="orders" action="list" fallback={<ErrorComponent />}>
+                          <Outlet />
+                        </CanAccess>
+                      }
+                    >
+                      <Route index element={<OrderList />} />
                     </Route>
                     <Route path="/notifications">
                       <Route index element={<NotificationList />} />
