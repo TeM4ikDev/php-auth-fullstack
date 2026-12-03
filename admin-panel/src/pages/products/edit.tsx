@@ -1,11 +1,11 @@
 import { Edit, useForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
-import { Button, Card, Col, Form, Input, InputNumber, Row, Select, Space, Statistic, Switch, Typography, message } from "antd";
+import { AutoComplete, Button, Card, Col, Form, Input, InputNumber, Row, Select, Space, Statistic, Switch, Typography, message } from "antd";
 import { useContext, useEffect, useState } from "react";
 import { StoreScopeContext } from "../../contexts/store-scope/context";
 import { PriceHistory } from "../../components/price-history";
 import { ProductImages } from "../../components/product-images";
-import { getCategoryAttributes, getProductStock, setProductStock } from "../../providers/catalog";
+import { getAttributeSuggestions, getCategoryAttributes, getProductStock, setProductStock } from "../../providers/catalog";
 import { request } from "../../providers/http";
 import {
   AttributeTypes,
@@ -27,6 +27,7 @@ export const ProductEdit = () => {
 
   const [category, setCategory] = useState<ICategory | null>(null);
   const [categoryAttributes, setCategoryAttributes] = useState<ICategoryAttribute[]>([]);
+  const [suggestions, setSuggestions] = useState<Record<string, string[]>>({});
   const [stock, setStock] = useState<IStock | null>(null);
   const [stockInput, setStockInput] = useState(0);
   const [savingStock, setSavingStock] = useState(false);
@@ -45,12 +46,37 @@ export const ProductEdit = () => {
     });
 
     getCategoryAttributes(storeId, record.categoryId).then(({ data }) => setCategoryAttributes(data));
+    getAttributeSuggestions(storeId, record.categoryId)
+      .then(setSuggestions)
+      .catch(() => setSuggestions({}));
     getProductStock(storeId, record.id).then(({ data }) => {
       setStock(data);
       setStockInput(data.quantity);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [record?.id, storeId]);
+
+  useEffect(() => {
+    if (!record) return;
+
+    formProps.form?.setFieldsValue({ attributeValues: record.attributes });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [record?.id, record?.attributes, categoryAttributes]);
+
+  const attributeFields: ICategoryAttribute[] = [
+    ...categoryAttributes,
+    ...Object.entries(record?.attributes ?? {})
+      .filter(([code]) => !categoryAttributes.some((attribute) => attribute.code === code))
+      .map(([code, value], index) => ({
+        attributeId: -(index + 1),
+        code,
+        name: code,
+        type: typeof value === "number" ? AttributeTypes.Number : typeof value === "boolean" ? AttributeTypes.Bool : AttributeTypes.String,
+        options: [],
+        isRequired: false,
+        position: categoryAttributes.length + index,
+      })),
+  ];
 
   const handleFinish = (values: Record<string, unknown>) => {
     const { price, ...rest } = values;
@@ -120,10 +146,12 @@ export const ProductEdit = () => {
                   </Row>
                 </Card>
 
-                {categoryAttributes.length > 0 && (
-                  <Card title="Attributes">
+                <Card title="Attributes">
+                  {attributeFields.length === 0 ? (
+                    <Text type="secondary">This product has no attributes and its category has none assigned.</Text>
+                  ) : (
                     <Row gutter={16}>
-                      {categoryAttributes.map((attribute) => (
+                      {attributeFields.map((attribute) => (
                         <Col key={attribute.attributeId} xs={24} md={12}>
                           <Form.Item
                             label={attribute.name}
@@ -138,14 +166,18 @@ export const ProductEdit = () => {
                             ) : attribute.type === AttributeTypes.Bool ? (
                               <Switch />
                             ) : (
-                              <Input />
+                              <AutoComplete
+                                allowClear
+                                options={(suggestions[attribute.code] ?? []).map((value) => ({ value }))}
+                                filterOption={(input, option) => String(option?.value ?? "").toLowerCase().includes(input.toLowerCase())}
+                              />
                             )}
                           </Form.Item>
                         </Col>
                       ))}
                     </Row>
-                  </Card>
-                )}
+                  )}
+                </Card>
               </Space>
             </Form>
 

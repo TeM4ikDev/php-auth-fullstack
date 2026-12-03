@@ -1,7 +1,7 @@
 import type { BaseRecord, CrudFilters, DataProvider } from "@refinedev/core";
 import { API_URL } from "./constants";
 import { HttpError, request, uploadFile } from "./http";
-import type { ICategory, ICategoryAttribute, IPriceHistory, IProduct, IProductImage, IStock } from "../types/catalog";
+import type { IAttributeFacet, ICategory, ICategoryAttribute, IPriceHistory, IProduct, IProductImage, IStock } from "../types/catalog";
 
 type ListResponse<TData> = { data: TData[]; total: number };
 type TreeResponse<TData> = { data: TData[] };
@@ -145,6 +145,14 @@ export const assignAttributeToCategory = (
     body: { attributeId, isRequired, position },
     query: { storeId },
   });
+
+export const getAttributeSuggestions = async (storeId: number, categoryId: number): Promise<Record<string, string[]>> => {
+  const { data } = await request<{ data: IAttributeFacet[] }>("catalog/filters", {
+    query: { storeId, "categoryIds[0]": categoryId },
+  });
+
+  return Object.fromEntries(data.map((facet) => [facet.code, facet.values.map((entry) => entry.value)]));
+};
 
 export const getProductStock = (storeId: number, productId: number | string) =>
   request<{ data: IStock }>(`catalog/admin/products/${productId}/stock`, { query: { storeId } });

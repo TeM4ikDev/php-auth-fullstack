@@ -87,6 +87,12 @@ export interface IProduct {
   images: string[];
 }
 
+export interface IAttributeFacet {
+  code: string;
+  name: string;
+  values: { value: string; count: number }[];
+}
+
 export interface IPricePoint {
   id: number | null;
   priceMinor: number;
