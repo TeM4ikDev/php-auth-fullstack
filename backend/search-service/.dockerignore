@@ -1,0 +1,4 @@
+nginx
+load
+*_test.go
+.env

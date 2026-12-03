@@ -14,6 +14,7 @@ services:
     depends_on:
       - php
       - order-nginx
+      - search-nginx
     networks:
       - network2
 
@@ -483,3 +484,70 @@ services:
       - order-nginx
     networks:
       - network2
+
+  opensearch:
+    image: opensearchproject/opensearch:2.18.0
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    networks:
+      - network2
+
+  search:
+    build:
+      context: ./backend/search-service
+    command: ["search"]
+    restart: unless-stopped
+    environment: &search-env
+      OPENSEARCH_URL: http://opensearch:9200
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER:?set RABBITMQ_USER in .env}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in .env}
+    depends_on:
+      opensearch:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+    networks:
+      - network2
+
+  search-indexer:
+    build:
+      context: ./backend/search-service
+    command: ["indexer"]
+    restart: unless-stopped
+    environment: *search-env
+    depends_on:
+      opensearch:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+    networks:
+      - network2
+
+  search-nginx:
+    build:
+      context: ./backend/search-service/nginx
+    ports:
+      - "${SEARCH_HTTPS_PORT:-8444}:443"
+      - "${SEARCH_HTTP_PORT:-8086}:80"
+    environment:
+      SEARCH_PUBLIC_HTTPS_PORT: ${SEARCH_HTTPS_PORT:-8444}
+    depends_on:
+      - search
+    networks:
+      - network2
+
+volumes:
+  opensearch-data:
