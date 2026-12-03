@@ -1,19 +1,28 @@
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
-import { OrderStatuses, type OrderStatus } from "@/types/order";
-import { STATUS_LABELS } from "@/utils/orders";
+import { OrderStages, OrderStatuses, type IOrder, type OrderStage } from "@/types/order";
+import { STAGE_LABELS, STATUS_LABELS } from "@/utils/orders";
 
-const TONES: Record<OrderStatus, BadgeTone> = {
-    [OrderStatuses.Created]: "process",
-    [OrderStatuses.StockReserved]: "process",
-    [OrderStatuses.PaymentPending]: "warning",
-    [OrderStatuses.Paid]: "success",
-    [OrderStatuses.Confirmed]: "success",
-    [OrderStatuses.Shipped]: "brand",
-    [OrderStatuses.Completed]: "success",
-    [OrderStatuses.Cancelled]: "neutral",
-    [OrderStatuses.PaymentFailed]: "error",
+const TONES: Record<OrderStage, BadgeTone> = {
+    [OrderStages.Placed]: "warning",
+    [OrderStages.Paid]: "success",
+    [OrderStages.Packing]: "brand",
+    [OrderStages.Shipped]: "brand",
+    [OrderStages.InTransit]: "brand",
+    [OrderStages.OutForDelivery]: "brand",
+    [OrderStages.Delivered]: "success",
+    [OrderStages.Cancelled]: "neutral",
+    [OrderStages.PaymentFailed]: "error",
 };
 
-export const OrderStatusBadge = ({ status }: { status: OrderStatus }) => (
-    <Badge text={STATUS_LABELS[status]} tone={TONES[status]} className="text-xs" />
-);
+export const OrderStatusBadge = ({ order }: { order: IOrder }) => {
+    const isPlaced = order.stage === OrderStages.Placed;
+    const isReserving = isPlaced && order.status !== OrderStatuses.PaymentPending;
+
+    return (
+        <Badge
+            text={isPlaced ? STATUS_LABELS[order.status] : STAGE_LABELS[order.stage]}
+            tone={isReserving ? "process" : TONES[order.stage]}
+            className="text-xs"
+        />
+    );
+};

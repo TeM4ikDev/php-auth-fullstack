@@ -1,4 +1,30 @@
-import { OrderStatuses, type IOrder, type OrderStatus } from "@/types/order";
+import { OrderStages, OrderStatuses, type IOrder, type OrderStage, type OrderStatus } from "@/types/order";
+
+export const STAGE_LABELS: Record<OrderStage, string> = {
+    [OrderStages.Placed]: "Placed",
+    [OrderStages.Paid]: "Paid",
+    [OrderStages.Packing]: "Packing",
+    [OrderStages.Shipped]: "Shipped",
+    [OrderStages.InTransit]: "In transit",
+    [OrderStages.OutForDelivery]: "Out for delivery",
+    [OrderStages.Delivered]: "Delivered",
+    [OrderStages.Cancelled]: "Cancelled",
+    [OrderStages.PaymentFailed]: "Payment failed",
+};
+
+export const DELIVERY_PATH: OrderStage[] = [
+    OrderStages.Placed,
+    OrderStages.Paid,
+    OrderStages.Packing,
+    OrderStages.Shipped,
+    OrderStages.InTransit,
+    OrderStages.OutForDelivery,
+    OrderStages.Delivered,
+];
+
+const MOVING: OrderStage[] = [OrderStages.Paid, OrderStages.Packing, OrderStages.Shipped, OrderStages.InTransit, OrderStages.OutForDelivery];
+
+export const isMoving = (stage: OrderStage): boolean => MOVING.includes(stage);
 
 export const STATUS_LABELS: Record<OrderStatus, string> = {
     [OrderStatuses.Created]: "Reserving items",

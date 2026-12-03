@@ -15,7 +15,7 @@ export const OrderThumbnails = ({ order }: { order: IOrder }) => {
                 const image = products[item.productId]?.images[0];
 
                 return (
-                    <span key={item.productId} className="bg-spotlight flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-surface-border">
+                    <span key={item.productId} className="bg-spotlight flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-t-xl">
                         {image ? (
                             <img src={image} alt="" loading="lazy" className="h-full w-full object-contain p-1" />
                         ) : (

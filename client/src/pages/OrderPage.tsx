@@ -2,6 +2,8 @@ import { PageContainer } from "@/components/layout/PageContainer";
 import { CancelOrderButton } from "@/components/orders/CancelOrderButton";
 import { OrderItems } from "@/components/orders/OrderItems";
 import { OrderStatusBadge } from "@/components/orders/OrderStatusBadge";
+import { OrderTimeline } from "@/components/orders/OrderTimeline";
+import { TrackingNumber } from "@/components/orders/TrackingNumber";
 import { Button } from "@/components/ui/Button";
 import { useOrderProducts } from "@/hooks/useOrderProducts";
 import { useOrderPolling } from "@/hooks/useOrderPolling";
@@ -48,7 +50,7 @@ export const OrderPage = observer(() => {
                     <header className="flex flex-col gap-3">
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                             <h1 className="text-3xl font-black tabular-nums md:text-4xl">Order {shortOrderId(order.id)}</h1>
-                            <OrderStatusBadge status={order.status} />
+                            <OrderStatusBadge order={order} />
                         </div>
                         <p className="text-sm font-normal text-text-secondary">
                             Placed {new Date(order.createdAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
@@ -59,6 +61,10 @@ export const OrderPage = observer(() => {
                         )}
                         {failure && <p className="text-sm font-normal text-error-soft">{failure}</p>}
                     </header>
+
+                    {order.trackingNumber && <TrackingNumber value={order.trackingNumber} />}
+
+                    <OrderTimeline order={order} />
 
                     <OrderItems order={order} products={products} />
 

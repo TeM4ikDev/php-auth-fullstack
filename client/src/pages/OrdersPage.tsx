@@ -1,5 +1,4 @@
-import { OrderThumbnails } from "@/components/orders/OrderThumbnails";
-import { OrderStatusBadge } from "@/components/orders/OrderStatusBadge";
+import { OrderCard } from "@/components/orders/OrderCard";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { Button } from "@/components/ui/Button";
 import { Chip, ChipGroup } from "@/components/ui/Chip";
@@ -8,18 +7,17 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useCanOrder } from "@/hooks/useCanOrder";
 import { useOrders } from "@/hooks/useOrders";
 import { useStore } from "@/store/root.store";
-import { OrderStatuses, type IOrder, type OrderStatus } from "@/types/order";
-import { RoutesConfig } from "@/types/pagesConfig";
+import { OrderStatuses, type OrderStatus } from "@/types/order";
 import { cn } from "@/utils/cn";
-import { shortOrderId } from "@/utils/orders";
-import { formatPrice } from "@/utils/price";
 import { Receipt } from "lucide-react";
+import { motion } from "framer-motion";
 import { observer } from "mobx-react-lite";
 import { useState } from "react";
-import { Link } from "react-router-dom";
 
 const PER_PAGE = 10;
-const SKELETON_COUNT = 5;
+const SKELETON_COUNT = 3;
+const STAGGER_LIMIT = 5;
+const STAGGER_S = 0.06;
 
 const FILTERS: { label: string; status: OrderStatus | undefined }[] = [
     { label: "All", status: undefined },
@@ -30,42 +28,6 @@ const FILTERS: { label: string; status: OrderStatus | undefined }[] = [
     { label: "Cancelled", status: OrderStatuses.Cancelled },
     { label: "Payment failed", status: OrderStatuses.PaymentFailed },
 ];
-
-const formatDate = (iso: string): string =>
-    new Date(iso).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
-
-const itemsSummary = (order: IOrder): string => {
-    const [first, ...rest] = order.items;
-
-    if (!first) return "No items";
-
-    return rest.length === 0 ? first.name : `${first.name} and ${rest.length} more`;
-};
-
-const OrderRow = ({ order, showCustomer }: { order: IOrder; showCustomer: boolean }) => (
-    <li>
-        <Link
-            to={RoutesConfig.ORDER.path.replace(":id", order.id)}
-            className="grid gap-x-6 gap-y-2 rounded-2xl border border-surface-border bg-surface-raised p-4 transition-colors hover:border-primary sm:grid-cols-[1fr_auto] sm:items-center"
-        >
-            <div className="flex min-w-0 flex-col gap-1">
-                <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className="tabular-nums">Order {shortOrderId(order.id)}</span>
-                    <OrderStatusBadge status={order.status} />
-                </span>
-                <span className="truncate text-sm font-normal text-text-secondary">{itemsSummary(order)}</span>
-                <span className="text-xs font-normal text-text-secondary">
-                    {formatDate(order.createdAt)}
-                    {showCustomer && `, ${order.userEmail}`}
-                </span>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:flex-col sm:flex-nowrap sm:items-end sm:justify-center">
-                <OrderThumbnails order={order} />
-                <span className="text-xl font-black tabular-nums">{formatPrice(order.totalMinor, order.currency)}</span>
-            </div>
-        </Link>
-    </li>
-);
 
 export const OrdersPage = observer(() => {
     const { userStore: { user } } = useStore();
@@ -82,7 +44,16 @@ export const OrdersPage = observer(() => {
     };
 
     return (
-        <PageContainer title={showCustomer ? "All orders" : "Your orders"} itemsStart className="mx-auto max-w-3xl gap-5">
+        <PageContainer itemsStart className="mx-auto max-w-3xl gap-5">
+            <header className="flex flex-wrap items-end justify-between gap-3">
+                <h1 className="text-3xl font-black md:text-4xl">{showCustomer ? "All orders" : "Your orders"}</h1>
+                {!isLoading && total > 0 && (
+                    <span className="text-sm text-text-secondary tabular-nums">
+                        {total} {total === 1 ? "order" : "orders"}
+                    </span>
+                )}
+            </header>
+
             <ChipGroup className="w-full py-1">
                 {FILTERS.map((filter) => (
                     <Chip key={filter.label} text={filter.label} active={status === filter.status} onClick={() => selectStatus(filter.status)} />
@@ -90,10 +61,10 @@ export const OrdersPage = observer(() => {
             </ChipGroup>
 
             {isLoading ? (
-                <ul className="flex flex-col gap-3">
+                <ul className="flex flex-col gap-4">
                     {Array.from({ length: SKELETON_COUNT }, (_, index) => (
                         <li key={index}>
-                            <Skeleton className="h-24 w-full rounded-2xl" />
+                            <Skeleton className="h-64 w-full rounded-2xl" />
                         </li>
                     ))}
                 </ul>
@@ -105,9 +76,16 @@ export const OrdersPage = observer(() => {
                     action={canOrder && !status ? <Button text="Open the catalog" routeKey="CATALOG" widthMin /> : undefined}
                 />
             ) : (
-                <ul className={cn("flex flex-col gap-3 transition-opacity", isRefreshing && "opacity-50")}>
-                    {orders.map((order) => (
-                        <OrderRow key={order.id} order={order} showCustomer={showCustomer} />
+                <ul className={cn("flex flex-col gap-4 transition-opacity", isRefreshing && "opacity-50")}>
+                    {orders.map((order, index) => (
+                        <motion.li
+                            key={order.id}
+                            initial={{ opacity: 0, y: 16 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.3, delay: Math.min(index, STAGGER_LIMIT) * STAGGER_S, ease: "easeOut" }}
+                        >
+                            <OrderCard order={order} showCustomer={showCustomer} canPay={String(order.userId) === user?.id} />
+                        </motion.li>
                     ))}
                 </ul>
             )}

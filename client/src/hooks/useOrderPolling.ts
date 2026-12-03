@@ -1,11 +1,12 @@
 import { orderService } from "@/services/order.service";
-import { OrderStatuses, type IOrder, type OrderStatus } from "@/types/order";
+import { OrderStatuses, type IOrder } from "@/types/order";
 import { getErrorMessage } from "@/utils/handleError";
-import { isTransient } from "@/utils/orders";
+import { isMoving, isTransient } from "@/utils/orders";
 import { useEffect, useState } from "react";
 
 const FAST_MS = 1500;
 const SLOW_MS = 5000;
+const DELIVERY_MS = 7000;
 const STALL_MS = 30_000;
 const CONFIRMATION_STALL_MS = 60_000;
 
@@ -16,9 +17,10 @@ interface Snapshot {
     stalled: boolean;
 }
 
-const nextDelay = (status: OrderStatus, awaitingConfirmation: boolean): number | null => {
+const nextDelay = ({ status, stage }: IOrder, awaitingConfirmation: boolean): number | null => {
     if (isTransient(status)) return FAST_MS;
     if (status === OrderStatuses.PaymentPending) return awaitingConfirmation ? FAST_MS : SLOW_MS;
+    if (isMoving(stage)) return DELIVERY_MS;
 
     return null;
 };
@@ -40,7 +42,7 @@ export const useOrderPolling = (id: string | undefined, awaitingConfirmation: bo
                 const order = await orderService.get(id);
                 if (cancelled) return;
 
-                const delay = nextDelay(order.status, awaitingConfirmation);
+                const delay = nextDelay(order, awaitingConfirmation);
                 const stalled = delay === FAST_MS && Date.now() - startedAt > stallAfter;
                 setSnapshot({ id, order, error: null, stalled });
 
