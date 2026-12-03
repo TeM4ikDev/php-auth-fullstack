@@ -1,28 +1,84 @@
 import { Logo } from "@/components/layout/Logo";
-import { useRoutes } from "@/hooks/useRoutes";
+import { useStore } from "@/store/root.store";
+import { RoutesConfig } from "@/types/pagesConfig";
+import { observer } from "mobx-react-lite";
 import { Link } from "react-router-dom";
 
-export const Footer = () => {
-    const { headerRoutes } = useRoutes();
+interface FooterLink {
+    label: string;
+    to: string;
+}
+
+const LEGAL_LINKS: FooterLink[] = [
+    { label: "Terms of Use", to: "/terms" },
+    { label: "Privacy Policy", to: "/privacy" },
+    { label: "Cookie Policy", to: "/cookies" },
+    { label: "Refund Policy", to: "/refunds" },
+];
+
+const SUPPORT_LINKS: FooterLink[] = [
+    { label: "Delivery", to: "/delivery" },
+    { label: "Returns", to: "/returns" },
+    { label: "Payment methods", to: "/payment" },
+    { label: "Contact us", to: "/contact" },
+];
+
+const SHOP_LINKS: FooterLink[] = [
+    { label: RoutesConfig.CATALOG.label, to: RoutesConfig.CATALOG.path },
+    { label: "Cart", to: RoutesConfig.CART.path },
+    { label: RoutesConfig.ORDERS.label, to: RoutesConfig.ORDERS.path },
+];
+
+const GUEST_LINKS: FooterLink[] = [
+    { label: RoutesConfig.LOGIN.label, to: RoutesConfig.LOGIN.path },
+    { label: RoutesConfig.REGISTER.label, to: RoutesConfig.REGISTER.path },
+];
+
+const MEMBER_LINKS: FooterLink[] = [
+    { label: RoutesConfig.PROFILE.label, to: RoutesConfig.PROFILE.path },
+    { label: RoutesConfig.ORDERS.label, to: RoutesConfig.ORDERS.path },
+];
+
+const FooterColumn = ({ title, links }: { title: string; links: FooterLink[] }) => (
+    <nav aria-label={title} className="flex min-w-0 flex-col gap-3">
+        <h2 className="text-sm text-text-primary">{title}</h2>
+        <ul className="flex flex-col gap-2.5">
+            {links.map(({ label, to }) => (
+                <li key={label}>
+                    <Link to={to} className="text-sm font-normal text-text-secondary transition-colors hover:text-text-primary">
+                        {label}
+                    </Link>
+                </li>
+            ))}
+        </ul>
+    </nav>
+);
+
+export const Footer = observer(() => {
+    const { userStore: { isAuth } } = useStore();
 
     return (
-        <footer className="w-full border-t border-surface-border">
-            <div className="mx-auto flex w-full max-w-6xl flex-col items-center gap-4 px-4 py-8 text-center md:flex-row md:justify-between md:px-6 md:text-left">
-                <div className="flex flex-col items-center gap-2 md:items-start">
-                    <Logo />
-                    <p className="text-xs font-normal text-text-secondary">
-                        An educational project. No real orders or payments are processed.
-                    </p>
+        <footer className="w-full border-t border-surface-border bg-surface/60 backdrop-blur-sm">
+            <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-10 md:px-6 md:py-14">
+                <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
+                    <div className="flex max-w-xs flex-col items-start gap-4 sm:col-span-2 lg:col-span-1">
+                        <Logo />
+                        <p className="text-sm font-normal leading-6 text-text-secondary">
+                            Phones, laptops, clothes and more in one catalog, with clear prices and fast checkout.
+                        </p>
+                    </div>
+
+                    <FooterColumn title="Shop" links={SHOP_LINKS} />
+                    <FooterColumn title="Account" links={isAuth ? MEMBER_LINKS : GUEST_LINKS} />
+                    <FooterColumn title="Support" links={SUPPORT_LINKS} />
+                    <FooterColumn title="Legal" links={LEGAL_LINKS} />
                 </div>
 
-                <nav className="flex gap-5 text-sm text-text-secondary">
-                    {headerRoutes.map(({ path, label }) => (
-                        <Link key={path} to={path} className="hover:text-text-primary">
-                            {label}
-                        </Link>
-                    ))}
-                </nav>
+                <div className="flex flex-col gap-3 border-t border-surface-border pt-6 text-xs font-normal text-text-secondary sm:flex-row sm:items-center sm:justify-between">
+                    <p>© {new Date().getFullYear()} Nordshelf. All rights reserved.</p>
+                    <p>Secure payments by Stripe</p>
+                </div>
             </div>
         </footer>
     );
-};
+});

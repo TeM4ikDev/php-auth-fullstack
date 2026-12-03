@@ -17,6 +17,7 @@ export const CartButton = observer(() => {
             <Button
                 color="secondary"
                 routeKey="CART"
+                className="!h-10 !w-10 rounded-full !p-0"
                 ariaLabel={count > 0 ? `Cart, ${count} items` : "Cart"}
                 icon={<ShoppingCart className="h-4 w-4" />}
             />
