@@ -2,6 +2,6 @@
   "name": "nordshelf",
   "private": true,
   "scripts": {
-    "work": "docker compose up -d && npx -y concurrently@9 -n services,client,admin,tabs -c blue,green,magenta,white \"docker compose logs -f --tail=50 php auth-outbox-relay notification notification-nginx notification-worker catalog catalog-nginx catalog-worker catalog-outbox-relay\" \"cd client && npm run dev:docker -- --open\" \"cd admin-panel && npx refine dev --open\" \"node scripts/open-tabs.mjs\""
+    "work": "docker compose up -d && npx -y concurrently@9 -n services,client,admin,tabs -c blue,green,magenta,white \"docker compose logs -f --tail=50 php auth-outbox-relay notification notification-nginx notification-worker catalog catalog-nginx catalog-worker catalog-outbox-relay order order-nginx order-worker order-scheduler order-outbox-relay search search-indexer search-nginx analytics analytics-worker analytics-nginx recommendation recommendation-worker recommendation-scheduler recommendation-nginx embeddings\" \"cd client && npm run dev:docker -- --open\" \"cd admin-panel && npx refine dev --open\" \"node scripts/open-tabs.mjs\""
   }
 }

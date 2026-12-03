@@ -37,6 +37,42 @@
       "icon": { "id": "package", "color": "terminal.ansiRed" }
     },
     {
+      "label": "order",
+      "type": "shell",
+      "command": "docker compose logs -f --tail=50 order order-nginx order-worker order-scheduler order-outbox-relay",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "icon": { "id": "credit-card", "color": "terminal.ansiBrightYellow" }
+    },
+    {
+      "label": "search",
+      "type": "shell",
+      "command": "docker compose logs -f --tail=50 search search-indexer search-nginx",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "icon": { "id": "search", "color": "terminal.ansiBrightBlue" }
+    },
+    {
+      "label": "analytics",
+      "type": "shell",
+      "command": "docker compose logs -f --tail=50 analytics analytics-worker analytics-nginx",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "icon": { "id": "graph", "color": "terminal.ansiBrightCyan" }
+    },
+    {
+      "label": "recommendation",
+      "type": "shell",
+      "command": "docker compose logs -f --tail=50 recommendation recommendation-worker recommendation-scheduler recommendation-nginx embeddings",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "icon": { "id": "sparkle", "color": "terminal.ansiBrightMagenta" }
+    },
+    {
       "label": "client",
       "type": "shell",
       "command": "npm run dev:docker -- --open",
@@ -66,7 +102,7 @@
     },
     {
       "label": "dev-processes",
-      "dependsOn": ["auth", "notification", "catalog", "client", "admin", "tabs"],
+      "dependsOn": ["auth", "notification", "catalog", "order", "search", "analytics", "recommendation", "client", "admin", "tabs"],
       "dependsOrder": "parallel",
       "problemMatcher": []
     },
