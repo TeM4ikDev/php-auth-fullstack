@@ -15,6 +15,7 @@ services:
       - php
       - order-nginx
       - search-nginx
+      - recommendation-nginx
     networks:
       - network2
 
@@ -642,6 +643,132 @@ services:
     networks:
       - network2
 
+  embeddings:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8
+    command: ["--model-id", "intfloat/multilingual-e5-small", "--auto-truncate", "--max-batch-tokens", "2048", "--max-client-batch-size", "16", "--tokenization-workers", "2"]
+    mem_limit: 1500m
+    restart: unless-stopped
+    volumes:
+      - embeddings-data:/data
+    networks:
+      - network2
+
+  recommendation-db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${RECOMMENDATION_DB:-recommendations}
+      POSTGRES_USER: ${RECOMMENDATION_DB_USER:-recommendations}
+      POSTGRES_PASSWORD: ${RECOMMENDATION_DB_PASSWORD:?set RECOMMENDATION_DB_PASSWORD in .env}
+    volumes:
+      - recommendation-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - network2
+
+  recommendation:
+    build:
+      context: ./backend/recommendation-service
+    volumes:
+      - ./backend/recommendation-service/app:/var/www/app
+      - ./backend/recommendation-service/config:/var/www/config
+      - ./backend/recommendation-service/routes:/var/www/routes
+      - ./backend/recommendation-service/bootstrap/app.php:/var/www/bootstrap/app.php
+      - ./backend/recommendation-service/database:/var/www/database
+      - ./backend/recommendation-service/public:/var/www/public
+    environment: &recommendation-env
+      APP_ENV: local
+      APP_DEBUG: ${APP_DEBUG:-false}
+      LOG_CHANNEL: stack
+      DB_CONNECTION: pgsql
+      DB_HOST: recommendation-db
+      DB_PORT: 5432
+      DB_DATABASE: ${RECOMMENDATION_DB:-recommendations}
+      DB_USERNAME: ${RECOMMENDATION_DB_USER:-recommendations}
+      DB_PASSWORD: ${RECOMMENDATION_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      CACHE_STORE: redis
+      REDIS_CLIENT: predis
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PREFIX: ""
+      QUEUE_CONNECTION: sync
+      SESSION_DRIVER: array
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER:?set RABBITMQ_USER in .env}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in .env}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-flash}
+      DEEPSEEK_REASONING: ${DEEPSEEK_REASONING:-none}
+      EMBEDDINGS_URL: http://embeddings:80
+      CATALOG_URL: http://catalog-nginx:80
+      RECOMMENDATION_RELEVANCE_THRESHOLD: ${RECOMMENDATION_RELEVANCE_THRESHOLD:-0.8}
+      RECOMMENDATION_MESSAGES_PER_MINUTE: ${RECOMMENDATION_MESSAGES_PER_MINUTE:-10}
+    depends_on:
+      recommendation-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+      embeddings:
+        condition: service_started
+    networks:
+      - network2
+
+  recommendation-worker:
+    build:
+      context: ./backend/recommendation-service
+    command: ["php", "/var/www/artisan", "recommendation:consume"]
+    restart: unless-stopped
+    volumes:
+      - ./backend/recommendation-service/app:/var/www/app
+      - ./backend/recommendation-service/config:/var/www/config
+      - ./backend/recommendation-service/routes:/var/www/routes
+      - ./backend/recommendation-service/bootstrap/app.php:/var/www/bootstrap/app.php
+      - ./backend/recommendation-service/database:/var/www/database
+    environment: *recommendation-env
+    depends_on:
+      - recommendation
+    networks:
+      - network2
+
+  recommendation-scheduler:
+    build:
+      context: ./backend/recommendation-service
+    command: ["php", "/var/www/artisan", "schedule:work"]
+    restart: unless-stopped
+    volumes:
+      - ./backend/recommendation-service/app:/var/www/app
+      - ./backend/recommendation-service/config:/var/www/config
+      - ./backend/recommendation-service/routes:/var/www/routes
+      - ./backend/recommendation-service/bootstrap/app.php:/var/www/bootstrap/app.php
+      - ./backend/recommendation-service/database:/var/www/database
+    environment: *recommendation-env
+    depends_on:
+      - recommendation
+    networks:
+      - network2
+
+  recommendation-nginx:
+    build:
+      context: ./backend/recommendation-service/nginx
+    ports:
+      - "${RECOMMENDATION_HTTPS_PORT:-8448}:443"
+      - "${RECOMMENDATION_HTTP_PORT:-8088}:80"
+    environment:
+      RECOMMENDATION_PUBLIC_HTTPS_PORT: ${RECOMMENDATION_HTTPS_PORT:-8448}
+    depends_on:
+      - recommendation
+    networks:
+      - network2
+
 volumes:
   opensearch-data:
+  embeddings-data:
+  recommendation-db-data:
   clickhouse-data:
