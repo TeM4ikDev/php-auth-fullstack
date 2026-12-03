@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use App\Dto\Report\DeliverySpeedDto;
 use App\Dto\Report\FunnelDto;
 use App\Dto\Report\OrderCountDto;
 use App\Dto\Report\ReportPeriodDto;
@@ -34,8 +35,9 @@ final class OrderReportServiceTest extends TestCase
         $repository->shouldReceive('funnel')->andReturn(new FunnelDto(8, 4, 1, 2, 1));
         $repository->shouldReceive('revenueByPeriod')->andReturn([
             new RevenueDto('2026-12-01', 'USD', 1, 1000),
-            new RevenueDto('2026-12-03', 'USD', 3, 2000),
+            new RevenueDto('2026-12-03', 'USD', 3, 2000, 1, 500),
         ]);
+        $repository->shouldReceive('deliverySpeed')->andReturn(new DeliverySpeedDto);
         $repository->shouldReceive('countByPeriodAndType')->andReturn([
             new OrderCountDto('2026-12-01', EventType::OrderCreated, 5),
             new OrderCountDto('2026-12-03', EventType::OrderPaid, 3),
@@ -47,6 +49,7 @@ final class OrderReportServiceTest extends TestCase
         self::assertSame(0.25, $report->conversion->paidToCompleted);
         self::assertSame(3000, $report->revenue[0]->totalMinor);
         self::assertSame(750, $report->revenue[0]->averageMinor);
+        self::assertSame(2500, $report->revenue[0]->netMinor);
         self::assertSame(['2026-12-01', '2026-12-02', '2026-12-03'], array_column($report->series, 'period'));
         self::assertSame([5, 0, 0], array_column($report->series, 'created'));
         self::assertSame([], $report->series[1]->revenue);

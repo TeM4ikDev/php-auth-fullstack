@@ -28,7 +28,17 @@ final class AmqpEventPublisher
 
         $channel->exchange_declare($this->config->exchange, 'topic', false, true, false);
 
-        $message = new AMQPMessage(
+        $channel->basic_publish($this->message($routingKey, $payload), $this->config->exchange, $routingKey);
+    }
+
+    public function publishToQueue(string $queue, string $routingKey, array $payload): void
+    {
+        $this->channel()->basic_publish($this->message($routingKey, $payload), '', $queue);
+    }
+
+    private function message(string $routingKey, array $payload): AMQPMessage
+    {
+        return new AMQPMessage(
             json_encode($payload, JSON_THROW_ON_ERROR),
             [
                 'content_type' => 'application/json',
@@ -40,8 +50,6 @@ final class AmqpEventPublisher
                 ]),
             ],
         );
-
-        $channel->basic_publish($message, $this->config->exchange, $routingKey);
     }
 
     private function channel(): AMQPChannel

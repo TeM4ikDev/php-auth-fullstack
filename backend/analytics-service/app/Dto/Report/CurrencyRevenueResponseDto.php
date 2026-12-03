@@ -11,5 +11,8 @@ final readonly class CurrencyRevenueResponseDto
         public int $paidOrders,
         public int $totalMinor,
         public int $averageMinor,
+        public int $refundedOrders,
+        public int $refundedMinor,
+        public int $netMinor,
     ) {}
 }

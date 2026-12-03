@@ -13,4 +13,11 @@ enum EventType: string
     case OrderCancelled = 'order.cancelled';
     case OrderPaymentFailed = 'order.payment_failed';
     case SearchPerformed = 'search.performed';
+    case OrderConfirmed = 'order.confirmed';
+    case OrderShipped = 'order.shipped';
+    case OrderRefunded = 'order.refunded';
+    case StockChanged = 'stock.changed';
+    case ProductCreated = 'product.created';
+    case ProductUpdated = 'product.updated';
+    case ProductDeleted = 'product.deleted';
 }

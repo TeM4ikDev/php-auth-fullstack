@@ -9,4 +9,6 @@ use App\Dto\Messaging\EventEnvelopeDto;
 interface EventPublisherInterface
 {
     public function publish(EventEnvelopeDto $envelope): void;
+
+    public function publishToQueue(string $queue, EventEnvelopeDto $envelope): void;
 }

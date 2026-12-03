@@ -23,6 +23,7 @@ final class OrderReportResource extends JsonResource
             'conversion' => $report->conversion,
             'revenue' => $report->revenue,
             'series' => $report->series,
+            'delivery' => $report->delivery,
         ];
     }
 }

@@ -7,10 +7,12 @@ namespace App\Providers;
 use App\Dto\ClickHouse\ClickHouseConfigDto;
 use App\Repositories\ClickHouse\ClickHouseClient;
 use App\Repositories\ClickHouse\OrderEventRepository;
+use App\Repositories\ClickHouse\ProductRepository;
 use App\Repositories\ClickHouse\RegistrationRepository;
 use App\Repositories\ClickHouse\SchemaRepository;
 use App\Repositories\ClickHouse\SearchQueryRepository;
 use App\Repositories\Interfaces\OrderEventRepositoryInterface;
+use App\Repositories\Interfaces\ProductRepositoryInterface;
 use App\Repositories\Interfaces\RegistrationRepositoryInterface;
 use App\Repositories\Interfaces\SchemaRepositoryInterface;
 use App\Repositories\Interfaces\SearchQueryRepositoryInterface;
@@ -71,6 +73,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(RegistrationRepositoryInterface::class, RegistrationRepository::class);
         $this->app->bind(OrderEventRepositoryInterface::class, OrderEventRepository::class);
         $this->app->bind(SearchQueryRepositoryInterface::class, SearchQueryRepository::class);
+        $this->app->bind(ProductRepositoryInterface::class, ProductRepository::class);
     }
 
     private function registerMessaging(): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories\Eloquent;
 
 use App\Dto\Outbox\OutboxEventDto;
+use App\Enums\EventType;
 use App\Dto\Outbox\OutboxMessageResponseDto;
 use App\Models\OutboxEvent;
 use App\Repositories\Interfaces\OutboxRepositoryInterface;
@@ -31,6 +32,18 @@ final class OutboxRepository implements OutboxRepositoryInterface
             ->orderBy('id')
             ->limit($limit)
             ->lockForUpdate()
+            ->get()
+            ->map(OutboxMessageResponseDto::fromModel(...))
+            ->all();
+    }
+
+    public function getByTypes(array $types, int $afterId, int $limit): array
+    {
+        return OutboxEvent::query()
+            ->whereIn('routing_key', array_map(static fn (EventType $type): string => $type->value, $types))
+            ->where('id', '>', $afterId)
+            ->orderBy('id')
+            ->limit($limit)
             ->get()
             ->map(OutboxMessageResponseDto::fromModel(...))
             ->all();

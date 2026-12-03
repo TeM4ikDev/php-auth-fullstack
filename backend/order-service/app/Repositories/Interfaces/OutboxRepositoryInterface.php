@@ -13,6 +13,8 @@ interface OutboxRepositoryInterface
 
     public function lockUnpublished(int $limit): array;
 
+    public function getByTypes(array $types, int $afterId, int $limit): array;
+
     public function markPublished(int $id): void;
 
     public function markFailed(int $id, string $error, DateTimeInterface $nextAttemptAt): void;

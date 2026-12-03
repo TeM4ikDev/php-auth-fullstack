@@ -12,5 +12,6 @@ final readonly class FunnelDto
         public int $completed,
         public int $cancelled,
         public int $paymentFailed,
+        public int $refunded = 0,
     ) {}
 }

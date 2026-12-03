@@ -35,6 +35,7 @@ final class OrderReportService
             $this->conversion($funnel),
             $this->totals($revenue),
             $this->series($keys, $this->orderEvents->countByPeriodAndType($period), $revenue),
+            $this->orderEvents->deliverySpeed($period),
         );
     }
 
@@ -61,6 +62,8 @@ final class OrderReportService
             assert($row instanceof RevenueDto);
             $byCurrency[$row->currency]['orders'] = ($byCurrency[$row->currency]['orders'] ?? 0) + $row->orders;
             $byCurrency[$row->currency]['total'] = ($byCurrency[$row->currency]['total'] ?? 0) + $row->totalMinor;
+            $byCurrency[$row->currency]['refundedOrders'] = ($byCurrency[$row->currency]['refundedOrders'] ?? 0) + $row->refundedOrders;
+            $byCurrency[$row->currency]['refunded'] = ($byCurrency[$row->currency]['refunded'] ?? 0) + $row->refundedMinor;
         }
 
         $totals = [];
@@ -71,6 +74,9 @@ final class OrderReportService
                 $sum['orders'],
                 $sum['total'],
                 (int) round($sum['total'] / max(1, $sum['orders'])),
+                $sum['refundedOrders'],
+                $sum['refunded'],
+                $sum['total'] - $sum['refunded'],
             );
         }
 
@@ -88,7 +94,7 @@ final class OrderReportService
         $money = [];
 
         foreach ($revenue as $row) {
-            $money[$row->period][] = ['currency' => $row->currency, 'totalMinor' => $row->totalMinor];
+            $money[$row->period][] = ['currency' => $row->currency, 'totalMinor' => $row->totalMinor, 'refundedMinor' => $row->refundedMinor];
         }
 
         return array_map(

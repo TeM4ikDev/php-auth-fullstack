@@ -12,6 +12,16 @@ final class InMemoryOutboxRepository implements OutboxRepositoryInterface
 
     private int $nextId = 1;
 
+    public function findByRoutingKey(string $routingKey, int $afterId, int $limit): array
+    {
+        $found = array_filter(
+            $this->rows,
+            static fn (array $row): bool => $row['routing_key'] === $routingKey && $row['id'] > $afterId,
+        );
+
+        return array_slice(array_values($found), 0, $limit);
+    }
+
     public function append(string $eventId, string $routingKey, array $payload): void
     {
         $this->rows[] = [

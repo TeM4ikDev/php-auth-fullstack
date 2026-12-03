@@ -39,6 +39,19 @@ final class PdoOutboxRepository implements OutboxRepositoryInterface
         return $statement->fetchAll();
     }
 
+    public function findByRoutingKey(string $routingKey, int $afterId, int $limit): array
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT ' . self::COLUMNS . ' FROM outbox_events WHERE routing_key = :routing_key AND id > :after ORDER BY id ASC LIMIT :limit',
+        );
+        $statement->bindValue('routing_key', $routingKey);
+        $statement->bindValue('after', $afterId, PDO::PARAM_INT);
+        $statement->bindValue('limit', $limit, PDO::PARAM_INT);
+        $statement->execute();
+
+        return $statement->fetchAll();
+    }
+
     public function markPublished(int $id): void
     {
         $statement = $this->pdo->prepare('UPDATE outbox_events SET published_at = NOW() WHERE id = :id');

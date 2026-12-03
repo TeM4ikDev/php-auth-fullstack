@@ -28,6 +28,33 @@ final class SchemaRepository implements SchemaRepositoryInterface
         ) ENGINE = ReplacingMergeTree ORDER BY (occurred_at, event_id)
         SQL,
         <<<'SQL'
+        CREATE TABLE IF NOT EXISTS order_items (
+            event_id String,
+            order_id String,
+            product_id UInt64,
+            name String,
+            quantity UInt64,
+            price_minor UInt64,
+            currency LowCardinality(String),
+            occurred_at DateTime64(6, 'UTC')
+        ) ENGINE = ReplacingMergeTree ORDER BY (occurred_at, event_id, product_id)
+        SQL,
+        <<<'SQL'
+        CREATE TABLE IF NOT EXISTS stock_levels (
+            product_id UInt64,
+            available UInt64,
+            version DateTime64(6, 'UTC')
+        ) ENGINE = ReplacingMergeTree(version) ORDER BY product_id
+        SQL,
+        <<<'SQL'
+        CREATE TABLE IF NOT EXISTS catalog_products (
+            product_id UInt64,
+            name String,
+            removed UInt8,
+            version DateTime64(6, 'UTC')
+        ) ENGINE = ReplacingMergeTree(version) ORDER BY product_id
+        SQL,
+        <<<'SQL'
         CREATE TABLE IF NOT EXISTS search_queries (
             event_id String,
             query String,

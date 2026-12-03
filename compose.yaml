@@ -30,6 +30,7 @@ services:
       - ./backend/auth-service/public:/var/www/public_html
       - ./backend/auth-service/migrate.php:/var/www/migrate.php
       - ./backend/auth-service/seed.php:/var/www/seed.php
+      - ./backend/auth-service/replay.php:/var/www/replay.php
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       JWT_SECRET: ${JWT_SECRET}

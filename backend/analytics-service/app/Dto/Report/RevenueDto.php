@@ -11,5 +11,7 @@ final readonly class RevenueDto
         public string $currency,
         public int $orders,
         public int $totalMinor,
+        public int $refundedOrders = 0,
+        public int $refundedMinor = 0,
     ) {}
 }

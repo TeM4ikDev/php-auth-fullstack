@@ -10,6 +10,8 @@ interface OutboxRepositoryInterface
 
     public function findUnpublishedForUpdate(int $limit): array;
 
+    public function findByRoutingKey(string $routingKey, int $afterId, int $limit): array;
+
     public function markPublished(int $id): void;
 
     public function markFailed(int $id, int $attempts, string $error): void;

@@ -24,8 +24,18 @@ final class AmqpEventPublisher implements EventPublisherInterface
 
     public function publish(EventEnvelopeDto $envelope): void
     {
+        $this->channel()->exchange_declare($this->config->exchange, 'topic', false, true, false);
+        $this->send($this->config->exchange, $envelope->type, $envelope);
+    }
+
+    public function publishToQueue(string $queue, EventEnvelopeDto $envelope): void
+    {
+        $this->send('', $queue, $envelope);
+    }
+
+    private function send(string $exchange, string $routingKey, EventEnvelopeDto $envelope): void
+    {
         $channel = $this->channel();
-        $channel->exchange_declare($this->config->exchange, 'topic', false, true, false);
 
         $message = $this->messages->create(
             json_encode($envelope->toArray(), JSON_THROW_ON_ERROR),
@@ -33,7 +43,7 @@ final class AmqpEventPublisher implements EventPublisherInterface
         );
 
         try {
-            $channel->basic_publish($message, $this->config->exchange, $envelope->type);
+            $channel->basic_publish($message, $exchange, $routingKey);
             $this->confirms->await($channel);
         } catch (Throwable $e) {
             $this->channel = null;

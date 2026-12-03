@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Dto\Report\ReportPeriodDto;
+use App\Dto\Report\SalesWindowDto;
 use App\Dto\Report\SearchReportQueryDto;
+use App\Repositories\Interfaces\ProductRepositoryInterface;
 use App\Enums\ReportInterval;
 use App\Repositories\Interfaces\SchemaRepositoryInterface;
 use App\Services\Messaging\ConsumedMessageHandler;
@@ -71,6 +73,12 @@ final class EventIngestionTest extends TestCase
         $this->consume('e4', 'search.performed', ['query' => ' Phone ', 'storeId' => 1, 'filters' => [], 'total' => 4], '2026-12-02T12:00:00.123456789Z');
         $this->consume('e5', 'search.performed', ['query' => 'unicorn', 'storeId' => 1, 'filters' => [], 'total' => 0], '2026-12-02T12:05:00Z');
 
+        $items = $order + ['items' => [['productId' => 5, 'name' => 'Sofa', 'priceMinor' => 1250, 'quantity' => 2]]];
+        $this->consume('e6', 'order.confirmed', $items, '2026-12-02 11:00:01+00');
+        $this->consume('e7', 'order.shipped', $order, '2026-12-02 13:00:00+00');
+        $this->consume('e8', 'stock.changed', ['productId' => 5, 'available' => 4], '2026-12-02 11:00:02+00');
+        $this->consume('e9', 'product.updated', ['id' => 5, 'name' => 'Sofa', 'status' => 'active'], '2026-12-02 11:00:03+00');
+
         $period = new ReportPeriodDto(new DateTimeImmutable('2026-12-01'), new DateTimeImmutable('2026-12-02'), ReportInterval::Day);
         $users = $this->app->make(UserReportService::class)->execute($period);
         $orders = $this->app->make(OrderReportService::class)->execute($period);
@@ -80,6 +88,18 @@ final class EventIngestionTest extends TestCase
         self::assertSame(1, $orders->funnel->created);
         self::assertSame(1, $orders->funnel->paid);
         self::assertSame(2500, $orders->revenue[0]->totalMinor);
+        self::assertSame(2.0, $orders->delivery->hoursToShip);
+
+        $window = new SalesWindowDto(new DateTimeImmutable('2026-12-01'), 30, 10);
+        $products = $this->app->make(ProductRepositoryInterface::class);
+        self::assertSame(2500, $products->topSellers($period, 10)[0]->revenueMinor);
+        self::assertSame(60.0, $products->runningOut($window)[0]->daysLeft);
+
+        $this->consume('e10', 'order.refunded', $order, '2026-12-02 14:00:00+00');
+        $after = $this->app->make(OrderReportService::class)->execute($period);
+        self::assertSame(0, $after->revenue[0]->netMinor);
+        self::assertSame(1, $after->funnel->refunded);
+        self::assertSame([], $products->topSellers($period, 10));
         self::assertSame(2, $search->searches);
         self::assertSame(1, $search->withoutResults);
         self::assertSame(['phone', 'unicorn'], array_column($search->topQueries, 'query'));

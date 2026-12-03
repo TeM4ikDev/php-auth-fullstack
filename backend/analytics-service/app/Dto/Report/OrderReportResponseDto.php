@@ -12,5 +12,6 @@ final readonly class OrderReportResponseDto
         public ConversionResponseDto $conversion,
         public array $revenue,
         public array $series,
+        public DeliverySpeedDto $delivery,
     ) {}
 }

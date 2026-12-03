@@ -35,7 +35,19 @@ default), `interval` (`day|week|month`); `search` also takes `limit` (up to 100)
   currency from `order.paid` with the average order, `series` by event date.
 - `search`: `searches`, `withoutResults`, `withoutResultsShare`, `series`, `topQueries`, `queriesWithoutResults`.
 
-Figures start at the moment the queue is first bound; older events are not replayed.
+`GET /api/analytics/products`: `topProducts` (from `order.confirmed` items, refunded orders excluded) and
+`runningOut` (current stock divided by the daily sales of the last 30 days). Orders add `delivery` (hours from paid to
+shipped and to delivered) and revenue has `refundedMinor` and `netMinor`.
+
+Figures start when the queue is first bound. Older events are filled in once the worker has started:
+
+```bash
+docker compose exec order php /var/www/artisan order:replay-events      # past orders, only into the analytics queue
+docker compose exec php php /var/www/replay.php                         # past registrations
+docker compose exec catalog php /var/www/artisan catalog:republish      # product names and stock
+```
+
+Replaying is safe to repeat: the events keep their ids and times. Searches have no outbox and cannot be replayed.
 
 ## Running
 
