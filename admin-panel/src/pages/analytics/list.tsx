@@ -1,6 +1,7 @@
 import { Flex, Segmented, Typography } from "antd";
 import { useMemo, useState } from "react";
 import { OrdersReport } from "../../components/analytics/orders-report";
+import { ProductsReport } from "../../components/analytics/products-report";
 import { SearchReport } from "../../components/analytics/search-report";
 import { UsersReport } from "../../components/analytics/users-report";
 import type { IReportRange, ReportInterval } from "../../types/analytics";
@@ -41,6 +42,7 @@ export const AnalyticsDashboard = () => {
       </Flex>
       <UsersReport range={range} />
       <OrdersReport range={range} />
+      <ProductsReport range={range} />
       <SearchReport range={range} />
     </Flex>
   );

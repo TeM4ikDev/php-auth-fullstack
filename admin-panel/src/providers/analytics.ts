@@ -1,4 +1,4 @@
-import type { IOrderReport, IReportRange, ISearchReport, IUserReport } from "../types/analytics";
+import type { IOrderReport, IProductReport, IReportRange, ISearchReport, IUserReport } from "../types/analytics";
 import { request } from "./http";
 
 const read = async <T>(report: string, range: IReportRange): Promise<T> => {
@@ -14,3 +14,5 @@ export const getUserReport = (range: IReportRange) => read<IUserReport>("users",
 export const getOrderReport = (range: IReportRange) => read<IOrderReport>("orders", range);
 
 export const getSearchReport = (range: IReportRange) => read<ISearchReport>("search", range);
+
+export const getProductReport = (range: IReportRange) => read<IProductReport>("products", range);

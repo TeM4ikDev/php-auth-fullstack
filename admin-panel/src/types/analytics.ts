@@ -18,6 +18,7 @@ export interface IOrderFunnel {
   completed: number;
   cancelled: number;
   paymentFailed: number;
+  refunded?: number;
 }
 
 export interface IOrderReport extends IReportRange {
@@ -28,8 +29,23 @@ export interface IOrderReport extends IReportRange {
     createdToCompleted: number | null;
     createdToCancelled: number | null;
   };
-  revenue: { currency: string; paidOrders: number; totalMinor: number; averageMinor: number }[];
-  series: (IOrderFunnel & { period: string; revenue: { currency: string; totalMinor: number }[] })[];
+  revenue: {
+    currency: string;
+    paidOrders: number;
+    totalMinor: number;
+    averageMinor: number;
+    refundedOrders: number;
+    refundedMinor: number;
+    netMinor: number;
+  }[];
+  series: (IOrderFunnel & { period: string; revenue: { currency: string; totalMinor: number; refundedMinor: number }[] })[];
+  delivery: { shippedOrders: number; hoursToShip: number | null; deliveredOrders: number; hoursToDeliver: number | null };
+}
+
+export interface IProductReport {
+  topProducts: { productId: number; name: string; currency: string; units: number; revenueMinor: number }[];
+  salesWindowDays: number;
+  runningOut: { productId: number; name: string; available: number; soldLastDays: number; daysLeft: number }[];
 }
 
 export interface IQueryStat {

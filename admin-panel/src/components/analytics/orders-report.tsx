@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { useReport } from "../../hooks/useReport";
 import { getOrderReport } from "../../providers/analytics";
 import type { IReportRange } from "../../types/analytics";
-import { formatCount, formatMoney, formatShare } from "./format";
+import { formatCount, formatHours, formatMoney, formatShare } from "./format";
 import { ReportCard } from "./report-card";
 import { TimeChart } from "./time-chart";
 
@@ -40,9 +40,14 @@ export const OrdersReport = ({ range }: { range: IReportRange }) => {
       periods: report?.series.map((point) => point.period) ?? [],
       lines: [
         {
-          label: "Revenue",
+          label: "Net revenue",
           color: "#1677ff",
-          values: report?.series.map((point) => (point.revenue.find((entry) => entry.currency === currency)?.totalMinor ?? 0) / 100) ?? [],
+          values:
+            report?.series.map((point) => {
+              const day = point.revenue.find((entry) => entry.currency === currency);
+
+              return ((day?.totalMinor ?? 0) - (day?.refundedMinor ?? 0)) / 100;
+            }) ?? [],
         },
       ],
     }),
@@ -70,9 +75,16 @@ export const OrdersReport = ({ range }: { range: IReportRange }) => {
               </div>
             );
           })}
-          <Text type="secondary">
-            Paid to completed: {formatShare(report?.conversion.paidToCompleted ?? null)}
-          </Text>
+          <Flex vertical>
+            <Text type="secondary">Paid to completed: {formatShare(report?.conversion.paidToCompleted ?? null)}</Text>
+            <Text type="secondary">Refunded orders: {formatCount(report?.funnel.refunded ?? 0)}</Text>
+            <Text type="secondary">
+              Paid to shipped: {formatHours(report?.delivery.hoursToShip ?? null)} ({formatCount(report?.delivery.shippedOrders ?? 0)} orders)
+            </Text>
+            <Text type="secondary">
+              Shipped to delivered: {formatHours(report?.delivery.hoursToDeliver ?? null)} ({formatCount(report?.delivery.deliveredOrders ?? 0)} orders)
+            </Text>
+          </Flex>
         </Col>
         <Col xs={24} lg={14}>
           <TimeChart periods={counts.periods} lines={counts.lines} formatValue={formatCount} />
@@ -88,7 +100,13 @@ export const OrdersReport = ({ range }: { range: IReportRange }) => {
         {revenue && currency ? (
           <>
             <Col xs={24} md={8}>
-              <Statistic title="Revenue" value={formatMoney(revenue.totalMinor, currency)} />
+              <Statistic title="Net revenue" value={formatMoney(revenue.netMinor, currency)} />
+            </Col>
+            <Col xs={12} md={8}>
+              <Statistic title="Gross revenue" value={formatMoney(revenue.totalMinor, currency)} />
+            </Col>
+            <Col xs={12} md={8}>
+              <Statistic title="Refunded" value={formatMoney(revenue.refundedMinor, currency)} />
             </Col>
             <Col xs={12} md={8}>
               <Statistic title="Paid orders" value={formatCount(revenue.paidOrders)} />
