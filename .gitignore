@@ -3,4 +3,7 @@
 client/dist/
 backend/auth-service/postgres-data/
 
-
+.env
+.env.*
+!.env.example
+!client/.env.docker
