@@ -20,7 +20,6 @@ final class PublicStoreVisibilityTest extends RealDatabaseTestCase
         $urls = [
             "/api/catalog/products?storeId={$storeId}",
             "/api/catalog/categories?storeId={$storeId}",
-            "/api/catalog/filters?storeId={$storeId}",
         ];
 
         foreach ($urls as $url) {

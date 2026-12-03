@@ -14,7 +14,6 @@ use App\Http\Controllers\Api\Products\ListProductImagesController;
 use App\Http\Controllers\Api\Products\ListProductsController;
 use App\Http\Controllers\Api\Products\Public\GetPriceHistoryController;
 use App\Http\Controllers\Api\Products\Public\GetProductController;
-use App\Http\Controllers\Api\Products\Public\ListProductFacetsController;
 use App\Http\Controllers\Api\Products\Public\ListProductsController as PublicListProductsController;
 use App\Http\Controllers\Api\Products\SetProductPriceController;
 use App\Http\Controllers\Api\Products\SetStockController;
@@ -22,7 +21,6 @@ use App\Http\Controllers\Api\Products\UpdateProductController;
 use App\Http\Controllers\Api\Products\UploadProductImageController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/catalog/filters', ListProductFacetsController::class);
 Route::get('/catalog/products', PublicListProductsController::class);
 Route::get('/catalog/products/{idOrSlug}', GetProductController::class);
 Route::get('/catalog/products/{idOrSlug}/price-history', GetPriceHistoryController::class);

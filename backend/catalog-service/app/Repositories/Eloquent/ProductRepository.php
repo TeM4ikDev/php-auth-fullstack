@@ -8,18 +8,14 @@ use App\Dto\PaginatedResponseDto;
 use App\Dto\Product\ProductDto;
 use App\Dto\Product\ProductFiltersDto;
 use App\Dto\Product\ProductResponseDto;
-use App\Enums\ProductSort;
 use App\Enums\ProductStatus;
 use App\Models\Product;
 use App\Models\ProductAttributeValue;
 use App\Models\Stock;
-use App\Repositories\Eloquent\ProductFilters\AttributeFilter;
 use App\Repositories\Eloquent\ProductFilters\CategoryFilter;
-use App\Repositories\Eloquent\ProductFilters\PriceFilter;
 use App\Repositories\Eloquent\ProductFilters\ProductQuery;
 use App\Repositories\Eloquent\ProductFilters\SearchFilter;
 use App\Repositories\Eloquent\ProductFilters\StatusFilter;
-use App\Repositories\Eloquent\ProductFilters\StockFilter;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pipeline\Pipeline;
@@ -30,11 +26,8 @@ final class ProductRepository implements ProductRepositoryInterface
 
     private const FILTERS = [
         StatusFilter::class,
-        PriceFilter::class,
         CategoryFilter::class,
         SearchFilter::class,
-        StockFilter::class,
-        AttributeFilter::class,
     ];
 
     public function __construct(private readonly Pipeline $pipeline) {}
@@ -45,22 +38,12 @@ final class ProductRepository implements ProductRepositoryInterface
 
         $this->pipeline->send($query)->through(self::FILTERS)->thenReturn();
 
-        $paginator = $this->applySort($query->builder, $filters->sort)
+        $paginator = $query->builder
+            ->orderBy('id')
             ->with(self::EAGER)
             ->paginate($filters->perPage, ['*'], 'page', $filters->page);
 
         return PaginatedResponseDto::fromPaginator($paginator, ProductResponseDto::fromModel(...));
-    }
-
-    private function applySort(Builder $query, ProductSort $sort): Builder
-    {
-        return match ($sort) {
-            ProductSort::Oldest => $query->orderBy('id'),
-            ProductSort::Newest => $query->orderByDesc('id'),
-            ProductSort::PriceAsc => $query->orderBy('price_minor')->orderBy('id'),
-            ProductSort::PriceDesc => $query->orderByDesc('price_minor')->orderBy('id'),
-            ProductSort::Name => $query->orderBy('name')->orderBy('id'),
-        };
     }
 
     public function getById(int $storeId, int $id): ?ProductResponseDto

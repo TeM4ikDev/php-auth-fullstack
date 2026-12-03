@@ -147,8 +147,8 @@ export const assignAttributeToCategory = (
   });
 
 export const getAttributeSuggestions = async (storeId: number, categoryId: number): Promise<Record<string, string[]>> => {
-  const { data } = await request<{ data: IAttributeFacet[] }>("catalog/filters", {
-    query: { storeId, "categoryIds[0]": categoryId },
+  const { data } = await request<{ data: IAttributeFacet[] }>(`catalog/admin/categories/${categoryId}/attribute-values`, {
+    query: { storeId },
   });
 
   return Object.fromEntries(data.map((facet) => [facet.code, facet.values.map((entry) => entry.value)]));

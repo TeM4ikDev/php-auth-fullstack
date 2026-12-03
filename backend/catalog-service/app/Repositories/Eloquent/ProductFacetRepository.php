@@ -39,7 +39,7 @@ final class ProductFacetRepository implements ProductFacetRepositoryInterface
             ->join('attributes', 'attributes.id', '=', 'product_attribute_values.attribute_id')
             ->leftJoin('attribute_options', 'attribute_options.id', '=', 'product_attribute_values.option_id')
             ->where('products.store_id', $filter->storeId)
-            ->where('products.status', $filter->status)
+            ->when($filter->status !== null, static fn (Builder $query) => $query->where('products.status', $filter->status))
             ->whereNull('products.deleted_at')
             ->whereIn('attributes.type', self::FILTERABLE_TYPES)
             ->when($filter->categoryIds !== [], static fn (Builder $query) => $query->whereIn(

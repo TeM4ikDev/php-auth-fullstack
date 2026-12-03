@@ -9,6 +9,6 @@ final readonly class ProductFacetsFilterDto
     public function __construct(
         public int $storeId,
         public array $categoryIds,
-        public string $status,
+        public ?string $status = null,
     ) {}
 }

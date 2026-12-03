@@ -32,18 +32,6 @@ final class ProductRepositoryTest extends RealDatabaseTestCase
     }
 
     #[Test]
-    public function it_filters_by_price_range(): void
-    {
-        $this->seedProduct(priceMinor: 500);
-        $this->seedProduct(priceMinor: 1500);
-        $this->seedProduct(priceMinor: 2500);
-
-        $result = $this->repository->getList(new ProductFiltersDto(storeId: $this->storeId, minPriceMinor: 1000, maxPriceMinor: 2000));
-
-        self::assertSame(1, $result->total);
-    }
-
-    #[Test]
     public function it_excludes_soft_deleted_and_other_store_products(): void
     {
         $this->seedProduct(priceMinor: 500);
@@ -101,21 +89,6 @@ final class ProductRepositoryTest extends RealDatabaseTestCase
         $onlyChild = $this->repository->getList(new ProductFiltersDto(storeId: $this->storeId, categoryIds: [$child->id]));
         self::assertSame(1, $onlyChild->total);
         self::assertSame($inSubtree->id, $onlyChild->items[0]->id);
-    }
-
-    #[Test]
-    public function it_filters_by_stock_availability(): void
-    {
-        $a = $this->seedProduct(priceMinor: 500);
-        $b = $this->seedProduct(priceMinor: 500);
-        Stock::query()->where('product_id', $a->id)->update(['quantity' => 5, 'reserved' => 0]);
-        Stock::query()->where('product_id', $b->id)->update(['quantity' => 5, 'reserved' => 5]);
-
-        $inStock = $this->repository->getList(new ProductFiltersDto(storeId: $this->storeId, inStock: true));
-        $outOfStock = $this->repository->getList(new ProductFiltersDto(storeId: $this->storeId, inStock: false));
-
-        self::assertSame([$a->id], array_map(static fn ($item): int => $item->id, $inStock->items));
-        self::assertSame([$b->id], array_map(static fn ($item): int => $item->id, $outOfStock->items));
     }
 
     #[Test]
