@@ -678,6 +678,7 @@ services:
       - ./backend/recommendation-service/routes:/var/www/routes
       - ./backend/recommendation-service/bootstrap/app.php:/var/www/bootstrap/app.php
       - ./backend/recommendation-service/database:/var/www/database
+      - ./backend/recommendation-service/resources:/var/www/resources
       - ./backend/recommendation-service/public:/var/www/public
     environment: &recommendation-env
       APP_ENV: local
@@ -731,6 +732,7 @@ services:
       - ./backend/recommendation-service/routes:/var/www/routes
       - ./backend/recommendation-service/bootstrap/app.php:/var/www/bootstrap/app.php
       - ./backend/recommendation-service/database:/var/www/database
+      - ./backend/recommendation-service/resources:/var/www/resources
     environment: *recommendation-env
     depends_on:
       - recommendation
@@ -748,6 +750,7 @@ services:
       - ./backend/recommendation-service/routes:/var/www/routes
       - ./backend/recommendation-service/bootstrap/app.php:/var/www/bootstrap/app.php
       - ./backend/recommendation-service/database:/var/www/database
+      - ./backend/recommendation-service/resources:/var/www/resources
     environment: *recommendation-env
     depends_on:
       - recommendation

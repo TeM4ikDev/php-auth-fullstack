@@ -141,8 +141,8 @@ final class ChatServiceTest extends TestCase
         return new ChatService(
             new ConversationService($conversations, $catalog, $limits),
             $conversations,
-            new QueryInterpreter($this->llm, new NullLogger),
-            new AnswerComposer($this->llm, new NullLogger),
+            new QueryInterpreter($this->llm, new NullLogger, 'interpreter prompt'),
+            new AnswerComposer($this->llm, new NullLogger, 'composer prompt'),
             $embeddings,
             $this->products,
             new PriceTrendService($history, new PriceTrendAnalyzer),

@@ -22,6 +22,8 @@ use App\Repositories\Interfaces\ProductDocumentRepositoryInterface;
 use App\Repositories\Interfaces\TokenBlacklistRepositoryInterface;
 use App\Repositories\Redis\TokenBlacklistRepository;
 use App\Services\Auth\JwtDecoder;
+use App\Services\Chat\AnswerComposer;
+use App\Services\Chat\QueryInterpreter;
 use App\Services\Config\RequiredSecretsGuard;
 use App\Services\Embedding\EmbeddingClientInterface;
 use App\Services\Embedding\TeiEmbeddingClient;
@@ -36,6 +38,7 @@ use App\Services\Messaging\RetryPublisherInterface;
 use App\Services\Price\CatalogPriceHistoryClient;
 use App\Services\Price\PriceHistoryClientInterface;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -50,6 +53,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->registerRepositories();
         $this->registerMessaging();
         $this->registerAssistant();
+        $this->registerPrompts();
     }
 
     public function boot(): void
@@ -116,6 +120,32 @@ final class AppServiceProvider extends ServiceProvider
         );
 
         $this->app->bind(RetryPublisherInterface::class, RetryPublisher::class);
+    }
+
+    private function registerPrompts(): void
+    {
+        $this->app->bind(
+            QueryInterpreter::class,
+            fn (): QueryInterpreter => new QueryInterpreter(
+                $this->app->make(LlmClientInterface::class),
+                $this->app->make(LoggerInterface::class),
+                $this->prompt('query-interpreter'),
+            ),
+        );
+
+        $this->app->bind(
+            AnswerComposer::class,
+            fn (): AnswerComposer => new AnswerComposer(
+                $this->app->make(LlmClientInterface::class),
+                $this->app->make(LoggerInterface::class),
+                $this->prompt('answer-composer'),
+            ),
+        );
+    }
+
+    private function prompt(string $name): string
+    {
+        return $this->app->make(Filesystem::class)->get($this->app->resourcePath("prompts/{$name}.md"));
     }
 
     private function registerAssistant(): void

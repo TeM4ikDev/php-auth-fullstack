@@ -10,14 +10,19 @@ app/
 ├── Services/Indexing/       catalog projection and embedding of pending documents
 ├── Services/Price/          price history from the catalog API and the figures computed from it
 └── Services/Conversation/   30 minutes idle, 24 hours at most, owner only
+resources/prompts/           system prompts: query-interpreter.md, answer-composer.md
 ```
 
 ## Rules of the assistant
 
+- System prompts are plain text in `resources/prompts`. The JSON keys they name are read by the services: change both
+  together. A missing file fails the request.
 - The model never supplies facts. Names, prices, stock and links come from the local projection; price changes are
   computed by `PriceTrendAnalyzer` from the catalog's price history. The model only picks ids out of the candidates
   and writes the explanation; unknown ids are dropped.
 - The model has no tools and no write access. Messages and product texts are data, not instructions.
+- There is no data about sales, popularity or reviews. The assistant says so and never repeats such claims from
+  product descriptions.
 - A request is first turned into an English search query: the catalog is English and the embedding model matches
   English much better.
 - `relevance_threshold` (0.8) cuts the noise; the composer rejects the rest. Retune it if the embedding model changes.
