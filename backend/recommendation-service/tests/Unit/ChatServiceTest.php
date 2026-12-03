@@ -58,7 +58,7 @@ final class ChatServiceTest extends TestCase
     {
         $this->llm->shouldReceive('completeJson')->twice()->andReturn(
             ['isProductRequest' => true, 'searchQuery' => 'pink sofa', 'maxPrice' => 500],
-            ['productIds' => [999, 1, 2], 'answer' => 'This sofa fits.'],
+            ['productIds' => [999, 1, 2], 'answer' => 'This sofa fits.', 'suggestions' => [5, ' ', ' Show it in blue ', str_repeat('a', 61), 'Cheaper ones?', 'A third one']],
         );
         $this->products->shouldReceive('search')->once()
             ->withArgs(static fn (ProductSearchDto $search): bool => $search->filters->maxPriceMinor === 50000 && $search->storeId === 1)
@@ -67,6 +67,7 @@ final class ChatServiceTest extends TestCase
         $response = $this->service()->execute($this->request());
 
         self::assertSame('This sofa fits.', $response->answer);
+        self::assertSame(['Show it in blue', 'Cheaper ones?'], $response->suggestions);
         self::assertSame([1], array_column($response->products, 'id'));
         self::assertSame(50000, $response->filters->maxPriceMinor);
         self::assertFalse($response->degraded);
@@ -83,6 +84,7 @@ final class ChatServiceTest extends TestCase
         self::assertSame(AnswerComposer::FOUND_WITHOUT_EXPLANATION, $response->answer);
         self::assertSame([1], array_column($response->products, 'id'));
         self::assertTrue($response->degraded);
+        self::assertSame([], $response->suggestions);
     }
 
     #[Test]

@@ -51,7 +51,7 @@ final class ChatService
             $request->filters->inStockOnly,
         );
         $answer = $query->isProductRequest
-            ? $this->recommend($request, $conversation, $query, $filters, $this->shownProductIds($earlier))
+            ? $this->recommend($request, $conversation, $query, $filters, $earlier)
             : new ComposedAnswerDto((string) $query->reply, [], false);
 
         $this->remember($conversation->id, $request->message, $answer);
@@ -68,6 +68,7 @@ final class ChatService
             ),
             $answer->products,
             $query->degraded || $answer->degraded,
+            $query->degraded ? [] : $answer->suggestions,
         );
     }
 
@@ -76,8 +77,9 @@ final class ChatService
         ConversationResponseDto $conversation,
         InterpretedQueryDto $query,
         ChatFiltersDto $filters,
-        array $shownIds,
+        array $earlier,
     ): ComposedAnswerDto {
+        $shownIds = $this->shownProductIds($earlier);
         $candidates = $query->aboutShownProducts && $shownIds !== []
             ? $this->products->getByIds($conversation->storeId, $shownIds)
             : $this->search($conversation, $query, $filters);
@@ -100,6 +102,7 @@ final class ChatService
             $candidates,
             $request->limit,
             $query->priceHistoryDays !== null,
+            $earlier,
         ));
     }
 

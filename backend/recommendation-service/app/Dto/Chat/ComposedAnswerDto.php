@@ -10,5 +10,6 @@ final readonly class ComposedAnswerDto
         public string $answer,
         public array $products,
         public bool $degraded,
+        public array $suggestions = [],
     ) {}
 }

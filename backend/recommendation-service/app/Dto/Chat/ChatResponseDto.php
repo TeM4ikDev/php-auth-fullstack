@@ -13,5 +13,6 @@ final readonly class ChatResponseDto
         public ExtractedFiltersResponseDto $filters,
         public array $products,
         public bool $degraded,
+        public array $suggestions = [],
     ) {}
 }

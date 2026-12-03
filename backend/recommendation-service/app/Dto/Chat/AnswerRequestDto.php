@@ -12,5 +12,6 @@ final readonly class AnswerRequestDto
         public array $candidates,
         public int $limit,
         public bool $priceHistoryRequested,
+        public array $earlier = [],
     ) {}
 }

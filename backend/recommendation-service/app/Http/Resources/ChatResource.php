@@ -22,6 +22,7 @@ final class ChatResource extends JsonResource
             'extractedFilters' => $chat->filters,
             'products' => $chat->products,
             'degraded' => $chat->degraded,
+            'suggestions' => $chat->suggestions,
         ];
     }
 }

@@ -40,9 +40,12 @@ in the queue `recommendation_service_events` (retries `recommendation_retry.1..3
 ## API
 
 - `POST /api/recommendations/chat` `{message, storeId?, conversationId?, limit?, filters?: {minPrice?, maxPrice?, inStock?}}`
-  → `{data: {conversationId, storeId, answer, extractedFilters, products, degraded}}`. A product has
+  → `{data: {conversationId, storeId, answer, extractedFilters, products, degraded, suggestions}}`; `suggestions` is
+  0 to 2 follow-up questions written by the model. A product has
   `{id, name, slug, url, priceMinor, currency, image, inStock, priceTrend|null}`. `storeId` may be omitted when there
   is exactly one active store. 10 messages a minute per user.
+- `suggestions` in the chat response is 0 to 2 follow-up questions: the model sends them only when it judges them
+  useful, so `[]` is a normal answer.
 - `GET|DELETE /api/recommendations/conversations/{id}`.
 - `POST /api/recommendations/reindex` (admin).
 - `GET /api/recommendations/health`.

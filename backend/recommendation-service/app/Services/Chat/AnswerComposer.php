@@ -6,6 +6,7 @@ namespace App\Services\Chat;
 
 use App\Dto\Chat\AnswerRequestDto;
 use App\Dto\Chat\ComposedAnswerDto;
+use App\Dto\Conversation\MessageDto;
 use App\Dto\Llm\LlmMessageDto;
 use App\Dto\Llm\LlmRequestDto;
 use App\Dto\Product\ScoredProductResponseDto;
@@ -20,7 +21,11 @@ final class AnswerComposer
 
     public const FOUND_WITHOUT_EXPLANATION = 'Here is what I found in the catalog.';
 
-    private const MAX_TOKENS = 700;
+    private const MAX_TOKENS = 900;
+
+    private const MAX_SUGGESTIONS = 2;
+
+    private const MAX_SUGGESTION_LENGTH = 60;
 
     private const MINOR_UNITS = 100;
 
@@ -40,6 +45,10 @@ final class AnswerComposer
             new LlmMessageDto(MessageRole::User, json_encode([
                 'message' => $input->message,
                 'wanted' => $input->wanted,
+                'earlier' => array_map(
+                    static fn (MessageDto $message): array => ['role' => $message->role->value, 'content' => $message->content],
+                    $input->earlier,
+                ),
                 'limit' => $limit,
                 'priceHistoryRequested' => $input->priceHistoryRequested,
                 'candidates' => array_map($this->describe(...), $candidates),
@@ -74,7 +83,26 @@ final class AnswerComposer
             }
         }
 
-        return new ComposedAnswerDto($answer, array_slice(array_values($chosen), 0, $limit), false);
+        return new ComposedAnswerDto(
+            $answer,
+            array_slice(array_values($chosen), 0, $limit),
+            false,
+            $this->suggestions($data['suggestions'] ?? null),
+        );
+    }
+
+    private function suggestions(mixed $raw): array
+    {
+        $texts = array_map(
+            static fn (mixed $text): string => is_string($text) ? trim($text) : '',
+            is_array($raw) ? $raw : [],
+        );
+        $usable = array_filter(
+            $texts,
+            static fn (string $text): bool => $text !== '' && mb_strlen($text) <= self::MAX_SUGGESTION_LENGTH,
+        );
+
+        return array_slice(array_values(array_unique($usable)), 0, self::MAX_SUGGESTIONS);
     }
 
     private function describe(ScoredProductResponseDto $candidate): array
