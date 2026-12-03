@@ -18,6 +18,7 @@ narrow it in code (`assert($x instanceof Foo)`), not with a docblock.
 - `backend/order-service`: Laravel 12, Postgres DB `orders`, Redis idempotency keys, RabbitMQ saga + outbox relay, Stripe test mode, HTTPS only.
 - `backend/search-service`: Go, OpenSearch, RabbitMQ indexer, public search with facets, HTTPS only.
 - `backend/analytics-service`: Laravel 12, ClickHouse, RabbitMQ consumer, reports for analysts, HTTPS only.
+- `backend/recommendation-service`: Laravel 12, Postgres + pgvector, local embedding model, DeepSeek chat assistant, HTTPS only.
 - `client/`: storefront, React 19 + Vite + TypeScript + MobX.
 - `admin-panel/`: admin UI, Refine + Ant Design.
 - `compose.yaml`: the whole stack. There is no API gateway; nginx/Vite proxies route by path prefix.
@@ -146,6 +147,7 @@ docker run --rm -v "${PWD}:/app" -w /app --network nordshelf_network2 -e TEST_MO
 # catalog-service: see backend/catalog-service/CLAUDE.md; order-service has no tests yet
 # search-service (Go): see backend/search-service/CLAUDE.md
 # analytics-service: see backend/analytics-service/CLAUDE.md
+# recommendation-service: see backend/recommendation-service/CLAUDE.md
 ```
 
 Static checks, per PHP service, from the service directory in its image (as above; slow on Windows, minutes):
