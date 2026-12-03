@@ -6,12 +6,14 @@ namespace App\Providers;
 
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Infrastructure\Persistence\EloquentTransactionManager;
+use App\Repositories\Eloquent\OrderHistoryRepository;
 use App\Repositories\Eloquent\OrderRepository;
 use App\Repositories\Eloquent\OutboxRepository;
 use App\Repositories\Eloquent\ProcessedEventRepository;
 use App\Repositories\Eloquent\ProductSnapshotRepository;
 use App\Repositories\Eloquent\StripeEventRepository;
 use App\Repositories\Interfaces\IdempotencyKeyRepositoryInterface;
+use App\Repositories\Interfaces\OrderHistoryRepositoryInterface;
 use App\Repositories\Interfaces\OrderRepositoryInterface;
 use App\Repositories\Interfaces\OutboxRepositoryInterface;
 use App\Repositories\Interfaces\ProcessedEventRepositoryInterface;
@@ -21,6 +23,7 @@ use App\Repositories\Interfaces\TokenBlacklistRepositoryInterface;
 use App\Repositories\Redis\IdempotencyKeyRepository;
 use App\Repositories\Redis\TokenBlacklistRepository;
 use App\Services\Auth\JwtDecoder;
+use App\Services\Config\DemoDeliveryConfig;
 use App\Services\Config\OrderConfig;
 use App\Services\Config\RequiredSecretsGuard;
 use App\Services\Messaging\AmqpEventPublisher;
@@ -65,6 +68,7 @@ final class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(TransactionManagerInterface::class, EloquentTransactionManager::class);
         $this->app->bind(OrderRepositoryInterface::class, OrderRepository::class);
+        $this->app->bind(OrderHistoryRepositoryInterface::class, OrderHistoryRepository::class);
         $this->app->bind(ProductSnapshotRepositoryInterface::class, ProductSnapshotRepository::class);
         $this->app->bind(OutboxRepositoryInterface::class, OutboxRepository::class);
         $this->app->bind(ProcessedEventRepositoryInterface::class, ProcessedEventRepository::class);
@@ -114,6 +118,14 @@ final class AppServiceProvider extends ServiceProvider
             static fn (): OrderConfig => new OrderConfig(
                 (int) config('order.payment_margin_seconds'),
                 (int) config('order.reservation_timeout_minutes'),
+            ),
+        );
+
+        $this->app->singleton(
+            DemoDeliveryConfig::class,
+            static fn (): DemoDeliveryConfig => new DemoDeliveryConfig(
+                (bool) config('order.demo_delivery'),
+                (int) config('order.demo_stage_seconds'),
             ),
         );
 

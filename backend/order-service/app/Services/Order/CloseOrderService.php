@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Services\Order;
 
 use App\Dto\Order\CloseOrderDto;
+use App\Dto\Order\NewOrderHistoryEntryDto;
 use App\Dto\Outbox\OutboxEventDto;
 use App\Enums\CloseReason;
+use App\Enums\OrderStage;
 use App\Enums\OrderStatus;
 use App\Exceptions\InvalidStatusTransitionException;
+use App\Repositories\Interfaces\OrderHistoryRepositoryInterface;
 use App\Repositories\Interfaces\OrderRepositoryInterface;
 use App\Repositories\Interfaces\OutboxRepositoryInterface;
 
@@ -17,6 +20,7 @@ final class CloseOrderService
     public function __construct(
         private readonly OrderRepositoryInterface $orders,
         private readonly OutboxRepositoryInterface $outbox,
+        private readonly OrderHistoryRepositoryInterface $history,
     ) {}
 
     public function execute(CloseOrderDto $data): void
@@ -28,6 +32,10 @@ final class CloseOrderService
         }
 
         $this->orders->close($order->id, $data->status, $data->reason);
+        $this->history->add(new NewOrderHistoryEntryDto(
+            $order->id,
+            $data->status === OrderStatus::PaymentFailed ? OrderStage::PaymentFailed : OrderStage::Cancelled,
+        ));
 
         if ($data->reason !== CloseReason::InsufficientStock) {
             $this->outbox->record(OutboxEventDto::stockReleaseRequested($order->id, $data->reason));

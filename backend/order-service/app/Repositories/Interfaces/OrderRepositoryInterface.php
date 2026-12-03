@@ -40,4 +40,8 @@ interface OrderRepositoryInterface
     public function getOverduePaymentIds(int $limit): array;
 
     public function getUnansweredIds(DateTimeInterface $createdBefore, int $limit): array;
+
+    public function setTrackingNumber(string $id, string $trackingNumber): void;
+
+    public function getDueDeliveryIds(DateTimeInterface $idleSince, int $limit): array;
 }

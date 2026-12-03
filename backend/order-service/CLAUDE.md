@@ -6,6 +6,7 @@ Same `app/` layout and rules as [catalog-service](../catalog-service/CLAUDE.md).
 app/
 ├── Services/Order/        create, read, cancel, expire, CloseOrderService, OrderAccessPolicy
 ├── Services/Saga/         one step per class: stock reserved, rejected, payment confirmed or declined
+├── Services/Delivery/     delivery stages after payment, manual and demo
 ├── Services/Payment/      PaymentGatewayInterface → StripePaymentGateway, webhook handling
 ├── Services/Product/      local product snapshot
 └── Services/Messaging/    copy of catalog's publisher, retry, relay; own ConsumedMessageHandler
@@ -21,10 +22,13 @@ app/
   Only classes in `Services/Payment` know about the SDK.
 - Postgres is the source of truth. Redis holds only the `Idempotency-Key` of order creation.
 - Prices and names come from `product_snapshots`, never from the request or a call to catalog.
+- Delivery stages (`OrderStage`) move one step at a time through `AdvanceDeliveryService`; `shipped` and `delivered`
+  also change the status and publish an event. Every status change writes an `order_history` entry in the same
+  transaction. With `ORDER_DEMO_DELIVERY=true` the scheduler moves paid orders by itself.
 
 ## Events
 
-Publishes `order.created`, `order.paid`, `order.confirmed`, `order.completed`, `order.cancelled`,
+Publishes `order.created`, `order.paid`, `order.confirmed`, `order.shipped`, `order.completed`, `order.cancelled`,
 `order.payment_failed`, `stock.release_requested`. Consumes `product.created|updated|deleted`, `stock.reserved`,
 `stock.reservation_failed`.
 
@@ -51,4 +55,8 @@ docker run --rm -v "${PWD}:/app" -w /app nordshelf-order composer stan
 docker run --rm -v "${PWD}:/app" -w /app nordshelf-order composer deptrac
 ```
 
-There are no automated tests yet.
+```powershell
+docker run --rm -v "${PWD}:/app" -w /app nordshelf-order php vendor/bin/phpunit
+```
+
+Only the delivery stages have tests so far.

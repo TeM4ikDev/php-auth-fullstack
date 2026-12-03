@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace App\Services\Order;
 
 use App\Dto\Order\CreateOrderDto;
+use App\Dto\Order\NewOrderHistoryEntryDto;
 use App\Dto\Order\OrderResponseDto;
 use App\Dto\Outbox\OutboxEventDto;
+use App\Enums\OrderStage;
+use App\Exceptions\OrderNotFoundException;
 use App\Exceptions\RequestInProgressException;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Repositories\Interfaces\IdempotencyKeyRepositoryInterface;
+use App\Repositories\Interfaces\OrderHistoryRepositoryInterface;
 use App\Repositories\Interfaces\OrderRepositoryInterface;
 use App\Repositories\Interfaces\OutboxRepositoryInterface;
 use Throwable;
@@ -20,6 +24,7 @@ final class CreateOrderService
         private readonly OrderRepositoryInterface $orders,
         private readonly IdempotencyKeyRepositoryInterface $keys,
         private readonly OutboxRepositoryInterface $outbox,
+        private readonly OrderHistoryRepositoryInterface $history,
         private readonly TransactionManagerInterface $transactionManager,
         private readonly OrderDraftBuilder $drafts,
         private readonly OrderAccessPolicy $policy,
@@ -66,9 +71,10 @@ final class CreateOrderService
 
         return $this->transactionManager->transaction(function () use ($draft): OrderResponseDto {
             $order = $this->orders->create($draft);
+            $this->history->add(new NewOrderHistoryEntryDto($order->id, OrderStage::Placed));
             $this->outbox->record(OutboxEventDto::orderCreated($order));
 
-            return $order;
+            return $this->orders->getById($order->id) ?? throw new OrderNotFoundException;
         });
     }
 }

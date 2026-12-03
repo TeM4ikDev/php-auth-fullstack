@@ -15,9 +15,12 @@ use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Repositories\Interfaces\OrderRepositoryInterface;
 use DateTimeInterface;
+use Illuminate\Database\Eloquent\Builder;
 
 final class OrderRepository implements OrderRepositoryInterface
 {
+    private const RELATIONS = ['items', 'history'];
+
     public function create(NewOrderDto $data): OrderResponseDto
     {
         $order = Order::create([
@@ -32,40 +35,40 @@ final class OrderRepository implements OrderRepositoryInterface
 
         $order->items()->createMany(array_map(static fn (NewOrderItemDto $item): array => $item->toArray(), $data->items));
 
-        return OrderResponseDto::fromModel($order->load('items'));
+        return OrderResponseDto::fromModel($order->load(self::RELATIONS));
     }
 
     public function getById(string $id): ?OrderResponseDto
     {
-        $order = Order::query()->with('items')->whereKey($id)->first();
+        $order = Order::query()->with(self::RELATIONS)->whereKey($id)->first();
 
         return $order !== null ? OrderResponseDto::fromModel($order) : null;
     }
 
     public function lockById(string $id): ?OrderResponseDto
     {
-        $order = Order::query()->with('items')->whereKey($id)->lockForUpdate()->first();
+        $order = Order::query()->with(self::RELATIONS)->whereKey($id)->lockForUpdate()->first();
 
         return $order !== null ? OrderResponseDto::fromModel($order) : null;
     }
 
     public function lockByPaymentIntentId(string $paymentIntentId): ?OrderResponseDto
     {
-        $order = Order::query()->with('items')->where('payment_intent_id', $paymentIntentId)->lockForUpdate()->first();
+        $order = Order::query()->with(self::RELATIONS)->where('payment_intent_id', $paymentIntentId)->lockForUpdate()->first();
 
         return $order !== null ? OrderResponseDto::fromModel($order) : null;
     }
 
     public function findByIdempotencyKey(int $userId, string $key): ?OrderResponseDto
     {
-        $order = Order::query()->with('items')->where('user_id', $userId)->where('idempotency_key', $key)->first();
+        $order = Order::query()->with(self::RELATIONS)->where('user_id', $userId)->where('idempotency_key', $key)->first();
 
         return $order !== null ? OrderResponseDto::fromModel($order) : null;
     }
 
     public function getList(OrderFiltersDto $filters): PaginatedResponseDto
     {
-        $query = Order::query()->with('items');
+        $query = Order::query()->with(self::RELATIONS);
 
         if ($filters->userId !== null) {
             $query->where('user_id', $filters->userId);
@@ -127,6 +130,24 @@ final class OrderRepository implements OrderRepositoryInterface
             ->where('status', OrderStatus::Created->value)
             ->where('created_at', '<=', $createdBefore)
             ->orderBy('created_at')
+            ->limit($limit)
+            ->pluck('id')
+            ->all();
+    }
+
+    public function setTrackingNumber(string $id, string $trackingNumber): void
+    {
+        $this->update($id, ['tracking_number' => $trackingNumber]);
+    }
+
+    public function getDueDeliveryIds(DateTimeInterface $idleSince, int $limit): array
+    {
+        return Order::query()
+            ->whereIn('status', [OrderStatus::Confirmed->value, OrderStatus::Shipped->value])
+            ->whereDoesntHave('history', static function (Builder $query) use ($idleSince): void {
+                $query->where('occurred_at', '>', $idleSince->format(DateTimeInterface::ATOM));
+            })
+            ->orderBy('updated_at')
             ->limit($limit)
             ->pluck('id')
             ->all();

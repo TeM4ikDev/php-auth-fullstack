@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Services\Saga;
 
 use App\Dto\Order\CloseOrderDto;
+use App\Dto\Order\NewOrderHistoryEntryDto;
 use App\Dto\Outbox\OutboxEventDto;
 use App\Enums\CloseReason;
+use App\Enums\OrderStage;
 use App\Enums\OrderStatus;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
+use App\Repositories\Interfaces\OrderHistoryRepositoryInterface;
 use App\Repositories\Interfaces\OrderRepositoryInterface;
 use App\Repositories\Interfaces\OutboxRepositoryInterface;
 use App\Services\Order\CloseOrderService;
@@ -21,6 +24,7 @@ final class ConfirmPaymentService
         private readonly OutboxRepositoryInterface $outbox,
         private readonly TransactionManagerInterface $transactionManager,
         private readonly CloseOrderService $closeOrder,
+        private readonly OrderHistoryRepositoryInterface $history,
     ) {}
 
     public function execute(string $paymentIntentId): bool
@@ -47,6 +51,7 @@ final class ConfirmPaymentService
             }
 
             $this->orders->setStatus($order->id, OrderStatus::Confirmed);
+            $this->history->add(new NewOrderHistoryEntryDto($order->id, OrderStage::Paid));
             $this->outbox->record(OutboxEventDto::orderPaid($order));
             $this->outbox->record(OutboxEventDto::orderConfirmed($order));
 

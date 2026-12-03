@@ -49,7 +49,7 @@ All routes need `Authorization: Bearer <access token>`. A single order comes as 
 | `GET /api/orders?page=&perPage=&status=` | any role | CUSTOMER gets own orders, ADMIN and ANALYST get all |
 | `GET /api/orders/{id}` | owner, ADMIN, ANALYST | someone else's order is `404` |
 | `POST /api/orders/{id}/cancel` | owner, ADMIN | only before payment, otherwise `409` |
-| `PATCH /api/orders/{id}/status` | ADMIN | `{"status":"shipped"}` or `{"status":"completed"}` |
+| `POST /api/orders/{id}/delivery` | ADMIN | next delivery stage, see [order-delivery-frontend.md](order-delivery-frontend.md) |
 
 ```ts
 type OrderStatus =

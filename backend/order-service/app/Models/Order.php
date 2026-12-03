@@ -14,7 +14,7 @@ final class Order extends Model
 
     protected $fillable = [
         'user_id', 'user_email', 'store_id', 'status', 'total_minor', 'currency', 'idempotency_key',
-        'payment_intent_id', 'client_secret', 'payment_expires_at', 'failure_reason',
+        'payment_intent_id', 'client_secret', 'payment_expires_at', 'failure_reason', 'tracking_number',
     ];
 
     protected $casts = ['payment_expires_at' => 'datetime'];
@@ -22,5 +22,10 @@ final class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class)->orderBy('id');
+    }
+
+    public function history(): HasMany
+    {
+        return $this->hasMany(OrderHistory::class)->orderBy('occurred_at')->orderBy('id');
     }
 }

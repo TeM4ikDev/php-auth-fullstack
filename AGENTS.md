@@ -144,7 +144,7 @@ docker run --rm -v "${PWD}:/app" -w /app --network nordshelf_network2 -e TEST_DB
 # notification-service
 docker run --rm -v "${PWD}:/app" -w /app --network nordshelf_network2 -e TEST_MONGO_URI=mongodb://mongo:27017 -e TEST_RABBITMQ_HOST=rabbitmq -e TEST_RABBITMQ_USER=guest -e TEST_RABBITMQ_PASSWORD=guest -e TEST_MAILHOG_HOST=mailhog -e TEST_MAILHOG_URL=http://mailhog:8025 nordshelf-notification php vendor/bin/phpunit
 
-# catalog-service: see backend/catalog-service/CLAUDE.md; order-service has no tests yet
+# catalog-service: see backend/catalog-service/CLAUDE.md; order-service: see backend/order-service/CLAUDE.md
 # search-service (Go): see backend/search-service/CLAUDE.md
 # analytics-service: see backend/analytics-service/CLAUDE.md
 # recommendation-service: see backend/recommendation-service/CLAUDE.md

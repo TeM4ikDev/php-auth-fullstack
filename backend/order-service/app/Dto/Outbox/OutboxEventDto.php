@@ -47,9 +47,14 @@ final readonly class OutboxEventDto
         ]);
     }
 
+    public static function orderShipped(OrderResponseDto $order): self
+    {
+        return new self(EventType::OrderShipped, self::orderPayload($order) + ['trackingNumber' => $order->trackingNumber]);
+    }
+
     public static function orderCompleted(OrderResponseDto $order): self
     {
-        return new self(EventType::OrderCompleted, self::orderPayload($order));
+        return new self(EventType::OrderCompleted, self::orderPayload($order) + ['trackingNumber' => $order->trackingNumber]);
     }
 
     public static function orderCancelled(OrderResponseDto $order, CloseReason $reason): self

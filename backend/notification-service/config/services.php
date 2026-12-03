@@ -15,8 +15,11 @@ use App\Config\RetryConfig;
 use App\Container\Container;
 use App\EventHandler\EventDispatcher;
 use App\EventHandler\OrderCancelledHandler;
+use App\EventHandler\OrderCompletedHandler;
 use App\EventHandler\OrderConfirmedHandler;
 use App\EventHandler\OrderPaidHandler;
+use App\EventHandler\OrderPaymentFailedHandler;
+use App\EventHandler\OrderShippedHandler;
 use App\EventHandler\UserRegisteredHandler;
 use App\Http\ResponseFactory;
 use App\Mail\PhpMailerFactory;
@@ -129,6 +132,9 @@ return static function (Container $container): void {
                 'order.paid' => $c->get(OrderPaidHandler::class),
                 'order.confirmed' => $c->get(OrderConfirmedHandler::class),
                 'order.cancelled' => $c->get(OrderCancelledHandler::class),
+                'order.shipped' => $c->get(OrderShippedHandler::class),
+                'order.completed' => $c->get(OrderCompletedHandler::class),
+                'order.payment_failed' => $c->get(OrderPaymentFailedHandler::class),
             ],
             $c->get(EventFailureService::class),
         ),

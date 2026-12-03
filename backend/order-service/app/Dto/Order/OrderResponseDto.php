@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Dto\Order;
 
+use App\Enums\OrderStage;
 use App\Enums\OrderStatus;
 use App\Models\Order;
+use App\Models\OrderHistory;
 use App\Models\OrderItem;
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Model;
@@ -26,6 +28,8 @@ final readonly class OrderResponseDto
         public ?DateTimeImmutable $paymentExpiresAt,
         public ?string $failureReason,
         public DateTimeImmutable $createdAt,
+        public ?string $trackingNumber = null,
+        public array $history = [],
     ) {}
 
     public static function fromModel(Order $order): self
@@ -50,7 +54,30 @@ final readonly class OrderResponseDto
             paymentExpiresAt: $order->payment_expires_at?->toDateTimeImmutable(),
             failureReason: $order->failure_reason,
             createdAt: $order->created_at->toDateTimeImmutable(),
+            trackingNumber: $order->tracking_number,
+            history: $order->history->map(static function (Model $entry): OrderHistoryEntryResponseDto {
+                assert($entry instanceof OrderHistory);
+
+                return OrderHistoryEntryResponseDto::fromModel($entry);
+            })->all(),
         );
+    }
+
+    public function stage(): OrderStage
+    {
+        return match ($this->status) {
+            OrderStatus::Created, OrderStatus::StockReserved, OrderStatus::PaymentPending => OrderStage::Placed,
+            OrderStatus::Paid, OrderStatus::Confirmed => $this->reached(OrderStage::Packing) ? OrderStage::Packing : OrderStage::Paid,
+            OrderStatus::Shipped => $this->latestShippingStage(),
+            OrderStatus::Completed => OrderStage::Delivered,
+            OrderStatus::Cancelled => OrderStage::Cancelled,
+            OrderStatus::PaymentFailed => OrderStage::PaymentFailed,
+        };
+    }
+
+    public function nextDeliveryStage(): ?OrderStage
+    {
+        return $this->stage()->next();
     }
 
     public function withoutClientSecret(): self
@@ -69,7 +96,31 @@ final readonly class OrderResponseDto
             $this->paymentExpiresAt,
             $this->failureReason,
             $this->createdAt,
+            $this->trackingNumber,
+            $this->history,
         );
+    }
+
+    private function latestShippingStage(): OrderStage
+    {
+        foreach ([OrderStage::OutForDelivery, OrderStage::InTransit] as $stage) {
+            if ($this->reached($stage)) {
+                return $stage;
+            }
+        }
+
+        return OrderStage::Shipped;
+    }
+
+    private function reached(OrderStage $stage): bool
+    {
+        foreach ($this->history as $entry) {
+            if ($entry->stage === $stage) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function isPaymentOverdue(DateTimeImmutable $now): bool
