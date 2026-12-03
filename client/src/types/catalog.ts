@@ -68,6 +68,12 @@ export interface IPriceBounds {
 
 export interface IProductListFilter {
     categoryIds?: number[];
+    page?: number;
+    perPage?: number;
+}
+
+export interface IProductSearchFilter {
+    categoryIds?: number[];
     minPrice?: number;
     maxPrice?: number;
     inStock?: boolean;

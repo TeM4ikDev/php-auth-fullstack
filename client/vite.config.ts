@@ -25,6 +25,11 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
           secure: false,
         },
+        '/api/search': {
+          target: env.VITE_SEARCH_PROXY_TARGET || 'https://localhost:8444',
+          changeOrigin: true,
+          secure: false,
+        },
         '/media': {
           target: env.VITE_CATALOG_PROXY_TARGET || 'http://localhost:8084',
           changeOrigin: true,

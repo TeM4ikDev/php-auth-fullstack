@@ -3,15 +3,12 @@ import { CatalogSortPicker } from "@/components/catalog/CatalogSortPicker";
 import { ProductList } from "@/components/catalog/ProductList";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { Button } from "@/components/ui/Button";
-import { useCatalogFacets } from "@/hooks/useCatalogFacets";
-import { useCatalogProducts } from "@/hooks/useCatalogProducts";
+import { useCatalogSearch } from "@/hooks/useCatalogSearch";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import { usePriceBounds } from "@/hooks/usePriceBounds";
 import { catalogService } from "@/services/catalog.service";
 import type { ICatalogFilters, ICatalogStore, ICategoryNode } from "@/types/catalog";
-import { pruneAttributes } from "@/utils/facets";
 import { getErrorMessage } from "@/utils/handleError";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
@@ -53,22 +50,19 @@ export const CatalogPage = () => {
         catalogService.getCategories(storeId).then(setCategories).catch(() => setCategories([]));
     }, [storeId]);
 
-    const { facets, isLoading: areFacetsLoading } = useCatalogFacets(storeId, filters.categoryIds);
-    const attributes = useMemo(() => pruneAttributes(filters.attributes, facets), [filters.attributes, facets]);
     const search = useDebouncedValue(filters.search.trim(), TYPING_DELAY_MS);
     const minPrice = useDebouncedValue(filters.minPrice, TYPING_DELAY_MS);
     const maxPrice = useDebouncedValue(filters.maxPrice, TYPING_DELAY_MS);
     const isRangeValid = !minPrice || !maxPrice || Number(minPrice) <= Number(maxPrice);
-    const { bounds: priceBounds, isLoading: arePriceBoundsLoading } = usePriceBounds(storeId, filters.categoryIds);
 
-    const { products, total, isLoading, isRefreshing } = useCatalogProducts(storeId, {
+    const { products, total, facets, priceBounds, isLoading, isRefreshing } = useCatalogSearch(storeId, {
         categoryIds: filters.categoryIds,
         minPrice: toMinor(minPrice),
         maxPrice: isRangeValid ? toMinor(maxPrice) : undefined,
         inStock: filters.inStock || undefined,
         search,
         sort: filters.sort,
-        attr: attributes,
+        attr: filters.attributes,
         page,
         perPage: PER_PAGE,
     });
@@ -76,7 +70,7 @@ export const CatalogPage = () => {
     const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
 
     const changeFilters = (changes: Partial<ICatalogFilters>) => {
-        setFilters((current) => ({ ...current, ...changes }));
+        setFilters((current) => ({ ...current, ...(changes.categoryIds ? { attributes: {} } : {}), ...changes }));
         setPage(1);
     };
 
@@ -86,11 +80,11 @@ export const CatalogPage = () => {
                 <aside className="min-w-0 md:sticky md:top-20 md:max-h-[calc(100dvh-6rem)] md:overflow-y-auto md:scrollbar-hide">
                     <CatalogFilters
                         categories={categories ?? []}
-                        loading={{ categories: categories === null, price: arePriceBoundsLoading, facets: areFacetsLoading }}
+                        loading={{ categories: categories === null, price: isLoading, facets: isLoading }}
                         facets={facets}
                         priceBounds={priceBounds}
                         currency={store?.currency ?? "USD"}
-                        value={{ ...filters, attributes }}
+                        value={filters}
                         onChange={changeFilters}
                         onReset={() => changeFilters({ ...NO_FILTERS, sort: filters.sort })}
                     />

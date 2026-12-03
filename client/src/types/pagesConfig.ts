@@ -66,7 +66,11 @@ class ApiConfig {
         categories: 'categories',
         products: 'products',
         priceHistory: 'price-history',
-        filters: 'filters',
+    };
+
+    search = {
+        baseInstance: createAxiosInstance(''),
+        root: 'search',
     };
 
     orders = {
