@@ -6,6 +6,7 @@ export default defineConfig(({ mode }) => {
   const target = env.VITE_PROXY_TARGET || "http://localhost:8081";
   const notificationTarget = env.VITE_NOTIFICATION_PROXY_TARGET || "http://localhost:8083";
   const catalogTarget = env.VITE_CATALOG_PROXY_TARGET || "http://localhost:8084";
+  const analyticsTarget = env.VITE_ANALYTICS_PROXY_TARGET || "https://localhost:8447";
 
   return {
     plugins: [react()],
@@ -19,6 +20,11 @@ export default defineConfig(({ mode }) => {
         "/api/catalog": {
           target: catalogTarget,
           changeOrigin: true,
+        },
+        "/api/analytics": {
+          target: analyticsTarget,
+          changeOrigin: true,
+          secure: false,
         },
         "/media": {
           target: catalogTarget,

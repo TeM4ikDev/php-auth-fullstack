@@ -4,6 +4,7 @@ import { RefineKbar, RefineKbarProvider } from "@refinedev/kbar";
 
 import {
   AppstoreOutlined,
+  BarChartOutlined,
   BellOutlined,
   ShopOutlined,
   ShoppingOutlined,
@@ -25,6 +26,7 @@ import { Header } from "./components/header";
 import { Logo, PROJECT_NAME } from "./components/logo";
 import { ColorModeContextProvider } from "./contexts/color-mode";
 import { StoreScopeProvider } from "./contexts/store-scope";
+import { AnalyticsDashboard } from "./pages/analytics";
 import { AttributeCreate, AttributeEdit, AttributeList } from "./pages/attributes";
 import { CategoryList } from "./pages/categories";
 import { Login } from "./pages/login";
@@ -44,7 +46,7 @@ const IndexRedirect = () => {
     return null;
   }
 
-  return <NavigateToResource resource={data?.can ? "users" : "notifications"} />;
+  return <NavigateToResource resource={data?.can ? "users" : "analytics"} />;
 };
 
 function App() {
@@ -76,6 +78,13 @@ function App() {
                     meta: {
                       dataProviderName: "notifications",
                       icon: <BellOutlined />,
+                    },
+                  },
+                  {
+                    name: "analytics",
+                    list: "/analytics",
+                    meta: {
+                      icon: <BarChartOutlined />,
                     },
                   },
                   {
@@ -160,6 +169,16 @@ function App() {
                     >
                       <Route index element={<UserList />} />
                       <Route path="edit/:id" element={<UserEdit />} />
+                    </Route>
+                    <Route
+                      path="/analytics"
+                      element={
+                        <CanAccess resource="analytics" action="list" fallback={<ErrorComponent />}>
+                          <Outlet />
+                        </CanAccess>
+                      }
+                    >
+                      <Route index element={<AnalyticsDashboard />} />
                     </Route>
                     <Route path="/notifications">
                       <Route index element={<NotificationList />} />
