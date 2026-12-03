@@ -6,6 +6,7 @@ namespace App\Dto\Order;
 
 use App\Enums\OrderStage;
 use App\Enums\OrderStatus;
+use App\Enums\RefundStatus;
 use App\Models\Order;
 use App\Models\OrderHistory;
 use App\Models\OrderItem;
@@ -30,6 +31,7 @@ final readonly class OrderResponseDto
         public DateTimeImmutable $createdAt,
         public ?string $trackingNumber = null,
         public array $history = [],
+        public ?RefundStatus $refundStatus = null,
     ) {}
 
     public static function fromModel(Order $order): self
@@ -60,6 +62,7 @@ final readonly class OrderResponseDto
 
                 return OrderHistoryEntryResponseDto::fromModel($entry);
             })->all(),
+            refundStatus: $order->refund_status === null ? null : RefundStatus::from($order->refund_status),
         );
     }
 
@@ -98,6 +101,7 @@ final readonly class OrderResponseDto
             $this->createdAt,
             $this->trackingNumber,
             $this->history,
+            $this->refundStatus,
         );
     }
 

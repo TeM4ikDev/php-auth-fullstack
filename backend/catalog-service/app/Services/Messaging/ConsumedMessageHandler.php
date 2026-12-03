@@ -10,12 +10,18 @@ use App\Enums\EventType;
 use App\Events\OrderCreatedEvent;
 use App\Events\OrderPaidEvent;
 use App\Events\StockReleaseRequestedEvent;
+use App\Events\StockReturnRequestedEvent;
 use Illuminate\Contracts\Events\Dispatcher;
 use Throwable;
 
 final class ConsumedMessageHandler
 {
-    public const CONSUMED_EVENTS = [EventType::OrderCreated, EventType::OrderPaid, EventType::StockReleaseRequested];
+    public const CONSUMED_EVENTS = [
+        EventType::OrderCreated,
+        EventType::OrderPaid,
+        EventType::StockReleaseRequested,
+        EventType::StockReturnRequested,
+    ];
 
     public function __construct(
         private readonly RetryPublisherInterface $retryPublisher,
@@ -55,11 +61,12 @@ final class ConsumedMessageHandler
         return null;
     }
 
-    private function toEvent(EventType $type, EventEnvelopeDto $envelope): OrderCreatedEvent|OrderPaidEvent|StockReleaseRequestedEvent
+    private function toEvent(EventType $type, EventEnvelopeDto $envelope): object
     {
         return match ($type) {
             EventType::OrderCreated => OrderCreatedEvent::fromEnvelope($envelope),
             EventType::OrderPaid => OrderPaidEvent::fromEnvelope($envelope),
+            EventType::StockReturnRequested => StockReturnRequestedEvent::fromEnvelope($envelope),
             default => StockReleaseRequestedEvent::fromEnvelope($envelope),
         };
     }

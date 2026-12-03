@@ -19,6 +19,7 @@ use App\EventHandler\OrderCompletedHandler;
 use App\EventHandler\OrderConfirmedHandler;
 use App\EventHandler\OrderPaidHandler;
 use App\EventHandler\OrderPaymentFailedHandler;
+use App\EventHandler\OrderRefundedHandler;
 use App\EventHandler\OrderShippedHandler;
 use App\EventHandler\UserRegisteredHandler;
 use App\Http\ResponseFactory;
@@ -135,6 +136,7 @@ return static function (Container $container): void {
                 'order.shipped' => $c->get(OrderShippedHandler::class),
                 'order.completed' => $c->get(OrderCompletedHandler::class),
                 'order.payment_failed' => $c->get(OrderPaymentFailedHandler::class),
+                'order.refunded' => $c->get(OrderRefundedHandler::class),
             ],
             $c->get(EventFailureService::class),
         ),

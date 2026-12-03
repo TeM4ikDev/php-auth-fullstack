@@ -13,6 +13,7 @@ use App\Exceptions\OrderNotFoundException;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Repositories\Interfaces\OrderRepositoryInterface;
 use App\Services\Payment\AbandonPaymentService;
+use App\Services\Payment\RefundOrderService;
 
 final class CancelOrderService
 {
@@ -22,6 +23,7 @@ final class CancelOrderService
         private readonly OrderAccessPolicy $policy,
         private readonly CloseOrderService $closeOrder,
         private readonly AbandonPaymentService $abandonPayment,
+        private readonly RefundOrderService $refund,
     ) {}
 
     public function execute(OrderRequestDto $data): OrderResponseDto
@@ -35,7 +37,11 @@ final class CancelOrderService
             return $order;
         });
 
-        $this->abandonPayment->execute($cancelled->paymentIntentId);
+        if ($cancelled->status->isPaid()) {
+            $this->refund->execute($cancelled->id);
+        } else {
+            $this->abandonPayment->execute($cancelled->paymentIntentId);
+        }
 
         $order = $this->orders->getById($data->orderId) ?? throw new OrderNotFoundException;
 

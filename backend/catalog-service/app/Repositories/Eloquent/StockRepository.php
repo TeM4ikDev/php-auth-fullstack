@@ -139,6 +139,31 @@ final class StockRepository implements StockRepositoryInterface
             ->all();
     }
 
+    public function lockCommittedReservations(string $orderId): array
+    {
+        return StockReservation::query()
+            ->where('order_id', $orderId)
+            ->where('status', ReservationStatus::Committed->value)
+            ->orderBy('product_id')
+            ->lockForUpdate()
+            ->get()
+            ->map(StockReservationResponseDto::fromModel(...))
+            ->all();
+    }
+
+    public function returnQuantity(int $storeId, int $productId, int $quantity): ?StockResponseDto
+    {
+        $stock = Stock::query()->where('store_id', $storeId)->where('product_id', $productId)->lockForUpdate()->first();
+
+        if ($stock === null) {
+            return null;
+        }
+
+        $stock->update(['quantity' => $stock->quantity + $quantity]);
+
+        return StockResponseDto::fromModel($stock);
+    }
+
     public function lockExpiredReservations(): array
     {
         return StockReservation::query()

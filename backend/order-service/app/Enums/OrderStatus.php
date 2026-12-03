@@ -21,6 +21,11 @@ enum OrderStatus: string
         return in_array($next, $this->successors(), true);
     }
 
+    public function isPaid(): bool
+    {
+        return $this === self::Paid || $this === self::Confirmed;
+    }
+
     public function isAbandoned(): bool
     {
         return $this === self::Cancelled || $this === self::PaymentFailed;
@@ -38,7 +43,7 @@ enum OrderStatus: string
             self::StockReserved => [self::PaymentPending, self::Cancelled, self::PaymentFailed],
             self::PaymentPending => [self::Paid, self::Confirmed, self::Cancelled, self::PaymentFailed],
             self::Paid => [self::Confirmed],
-            self::Confirmed => [self::Shipped],
+            self::Confirmed => [self::Shipped, self::Cancelled],
             self::Shipped => [self::Completed],
             self::Completed, self::Cancelled, self::PaymentFailed => [],
         };

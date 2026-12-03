@@ -37,7 +37,10 @@ final class CloseOrderService
             $data->status === OrderStatus::PaymentFailed ? OrderStage::PaymentFailed : OrderStage::Cancelled,
         ));
 
-        if ($data->reason !== CloseReason::InsufficientStock) {
+        if ($order->status->isPaid()) {
+            $this->orders->markRefundPending($order->id);
+            $this->outbox->record(OutboxEventDto::stockReturnRequested($order->id, $data->reason));
+        } elseif ($data->reason !== CloseReason::InsufficientStock) {
             $this->outbox->record(OutboxEventDto::stockReleaseRequested($order->id, $data->reason));
         }
 

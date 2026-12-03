@@ -42,7 +42,8 @@ The scheduler, worker and relay load code at start: restart them after changes.
   `Services/Cache/CatalogCache`; every write that changes public data flushes it.
   A missing entity throws a domain exception (`ProductNotFoundException`), not `abort(404)`.
 - Public endpoints that take `storeId` call `PublicStoreGuard::assertVisible()` first.
-- Reservations go `reserved` → `committed` (`order.paid`) | `released` | `expired`. Inside a listener's transaction,
+- Reservations go `reserved` → `committed` (`order.paid`) | `released` | `expired`; `stock.return_requested` (a paid
+  order cancelled before shipping) makes committed ones `returned` and puts the quantity back. Inside a listener's transaction,
   flush caches with `TransactionManagerInterface::afterCommit()`.
 - Every price is recorded in `product_price_histories`: on create and on an update that changes it, in the same
   transaction. `GET /api/catalog/products/{idOrSlug}/price-history?storeId=&days=` is public and returns the change

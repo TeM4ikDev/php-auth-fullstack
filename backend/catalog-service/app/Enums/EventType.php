@@ -15,6 +15,7 @@ enum EventType: string
     case OrderCreated = 'order.created';
     case OrderPaid = 'order.paid';
     case StockReleaseRequested = 'stock.release_requested';
+    case StockReturnRequested = 'stock.return_requested';
     case CategoryCreated = 'category.created';
     case CategoryUpdated = 'category.updated';
     case CategoryDeleted = 'category.deleted';

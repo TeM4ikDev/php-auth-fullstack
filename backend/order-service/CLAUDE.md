@@ -22,6 +22,9 @@ app/
   Only classes in `Services/Payment` know about the SDK.
 - Postgres is the source of truth. Redis holds only the `Idempotency-Key` of order creation.
 - Prices and names come from `product_snapshots`, never from the request or a call to catalog.
+- A paid order may be cancelled until it is shipped. `CloseOrderService` then asks catalog to return the stock
+  (`stock.return_requested`) and marks the refund `pending`; `RefundOrderService` refunds outside the transaction and
+  `order:refund-pending` retries every minute until Stripe accepts it.
 - Delivery stages (`OrderStage`) move one step at a time through `AdvanceDeliveryService`; `shipped` and `delivered`
   also change the status and publish an event. Every status change writes an `order_history` entry in the same
   transaction. With `ORDER_DEMO_DELIVERY=true` the scheduler moves paid orders by itself.
@@ -29,7 +32,7 @@ app/
 ## Events
 
 Publishes `order.created`, `order.paid`, `order.confirmed`, `order.shipped`, `order.completed`, `order.cancelled`,
-`order.payment_failed`, `stock.release_requested`. Consumes `product.created|updated|deleted`, `stock.reserved`,
+`order.payment_failed`, `order.refunded`, `stock.release_requested`, `stock.return_requested`. Consumes `product.created|updated|deleted`, `stock.reserved`,
 `stock.reservation_failed`.
 
 ## Running

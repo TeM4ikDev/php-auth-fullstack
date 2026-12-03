@@ -27,7 +27,7 @@ final class CommitStockService
         $this->transactionManager->transaction(function () use ($orderId): void {
             $reservations = $this->stock->lockReservationsByOrderId($orderId);
 
-            if ($reservations === [] && ! $this->stock->hasCommittedReservations($orderId)) {
+            if ($reservations === [] && ! $this->stock->hasCommittedReservations($orderId) && ! $this->stock->isOrderReleased($orderId)) {
                 throw new ReservationNotFoundException($orderId);
             }
 

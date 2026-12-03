@@ -15,6 +15,7 @@ final class Order extends Model
     protected $fillable = [
         'user_id', 'user_email', 'store_id', 'status', 'total_minor', 'currency', 'idempotency_key',
         'payment_intent_id', 'client_secret', 'payment_expires_at', 'failure_reason', 'tracking_number',
+        'refund_status', 'refunded_at',
     ];
 
     protected $casts = ['payment_expires_at' => 'datetime'];

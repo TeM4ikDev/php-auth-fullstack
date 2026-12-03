@@ -12,6 +12,7 @@ use App\Dto\PaginatedResponseDto;
 use App\Dto\Payment\PaymentIntentDto;
 use App\Enums\CloseReason;
 use App\Enums\OrderStatus;
+use App\Enums\RefundStatus;
 use App\Models\Order;
 use App\Repositories\Interfaces\OrderRepositoryInterface;
 use DateTimeInterface;
@@ -138,6 +139,26 @@ final class OrderRepository implements OrderRepositoryInterface
     public function setTrackingNumber(string $id, string $trackingNumber): void
     {
         $this->update($id, ['tracking_number' => $trackingNumber]);
+    }
+
+    public function markRefundPending(string $id): void
+    {
+        $this->update($id, ['refund_status' => RefundStatus::Pending->value]);
+    }
+
+    public function markRefunded(string $id): void
+    {
+        $this->update($id, ['refund_status' => RefundStatus::Refunded->value, 'refunded_at' => now()]);
+    }
+
+    public function getPendingRefundIds(int $limit): array
+    {
+        return Order::query()
+            ->where('refund_status', RefundStatus::Pending->value)
+            ->orderBy('updated_at')
+            ->limit($limit)
+            ->pluck('id')
+            ->all();
     }
 
     public function getDueDeliveryIds(DateTimeInterface $idleSince, int $limit): array

@@ -10,4 +10,5 @@ enum ReservationStatus: string
     case Committed = 'committed';
     case Released = 'released';
     case Expired = 'expired';
+    case Returned = 'returned';
 }

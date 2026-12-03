@@ -59,12 +59,25 @@ final readonly class OutboxEventDto
 
     public static function orderCancelled(OrderResponseDto $order, CloseReason $reason): self
     {
-        return new self(EventType::OrderCancelled, self::orderPayload($order) + ['reason' => $reason->value]);
+        return new self(EventType::OrderCancelled, self::orderPayload($order) + [
+            'reason' => $reason->value,
+            'refund' => $order->status->isPaid(),
+        ]);
     }
 
     public static function orderPaymentFailed(OrderResponseDto $order, CloseReason $reason): self
     {
         return new self(EventType::OrderPaymentFailed, self::orderPayload($order) + ['reason' => $reason->value]);
+    }
+
+    public static function orderRefunded(OrderResponseDto $order): self
+    {
+        return new self(EventType::OrderRefunded, self::orderPayload($order));
+    }
+
+    public static function stockReturnRequested(string $orderId, CloseReason $reason): self
+    {
+        return new self(EventType::StockReturnRequested, ['orderId' => $orderId, 'reason' => $reason->value]);
     }
 
     public static function stockReleaseRequested(string $orderId, CloseReason $reason): self

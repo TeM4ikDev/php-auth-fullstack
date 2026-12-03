@@ -42,6 +42,7 @@ final class OrderResource extends JsonResource
             'stage' => $order->stage()->value,
             'nextStage' => $order->nextDeliveryStage()?->value,
             'trackingNumber' => $order->trackingNumber,
+            'refundStatus' => $order->refundStatus?->value,
             'history' => array_map(
                 static fn (OrderHistoryEntryResponseDto $entry): array => [
                     'stage' => $entry->stage->value,

@@ -65,6 +65,12 @@ interface IOrder {
 
 `PATCH /api/orders/{id}/status` was removed.
 
+## Cancelling a paid order
+
+`POST /api/orders/{id}/cancel` now also works while `status` is `confirmed` (stages `paid` and `packing`); from
+`shipped` on it answers `409`. The order becomes `cancelled`, the money is refunded and the goods return to stock.
+New field `refundStatus: 'pending' | 'refunded' | null`.
+
 ## Demo mode
 
 With `ORDER_DEMO_DELIVERY=true` paid orders move by themselves, one stage per `ORDER_DEMO_STAGE_SECONDS` (60 by

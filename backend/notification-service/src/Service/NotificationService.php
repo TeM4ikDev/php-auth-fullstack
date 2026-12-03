@@ -31,6 +31,7 @@ final class NotificationService implements NotificationSenderInterface
             'order.shipped' => ['Your order is on its way', $this->shippedBody($dto->payload)],
             'order.completed' => ['Your order was delivered', $this->deliveredBody($dto->payload)],
             'order.payment_failed' => ['Your payment did not go through', $this->paymentFailedBody($dto->payload)],
+            'order.refunded' => ['Your money was refunded', $this->refundedBody($dto->payload)],
             default => [$dto->event, json_encode($dto->payload, JSON_UNESCAPED_UNICODE)],
         };
     }
@@ -64,7 +65,11 @@ final class NotificationService implements NotificationSenderInterface
             default => 'It will not be processed.',
         };
 
-        return sprintf("Your order %s was cancelled. %s\n\nYou have not been charged.", $payload['orderId'] ?? '', $reason);
+        $money = ($payload['refund'] ?? false) === true
+            ? sprintf('Your payment of %s will be refunded.', $this->money($payload['totalMinor'] ?? 0, $payload))
+            : 'You have not been charged.';
+
+        return sprintf("Your order %s was cancelled. %s\n\n%s", $payload['orderId'] ?? '', $reason, $money);
     }
 
     private function shippedBody(array $payload): string
@@ -91,6 +96,15 @@ final class NotificationService implements NotificationSenderInterface
             "Your order %s was not paid. %s\n\nYou have not been charged. You can place the order again.",
             $payload['orderId'] ?? '',
             $reason,
+        );
+    }
+
+    private function refundedBody(array $payload): string
+    {
+        return sprintf(
+            "We refunded %s for your order %s. Your bank may need a few days to show it.",
+            $this->money($payload['totalMinor'] ?? 0, $payload),
+            $payload['orderId'] ?? '',
         );
     }
 

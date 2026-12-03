@@ -43,5 +43,11 @@ interface OrderRepositoryInterface
 
     public function setTrackingNumber(string $id, string $trackingNumber): void;
 
+    public function markRefundPending(string $id): void;
+
+    public function markRefunded(string $id): void;
+
+    public function getPendingRefundIds(int $limit): array;
+
     public function getDueDeliveryIds(DateTimeInterface $idleSince, int $limit): array;
 }
