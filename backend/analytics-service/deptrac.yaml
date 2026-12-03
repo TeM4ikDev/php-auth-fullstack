@@ -1,0 +1,66 @@
+deptrac:
+  paths:
+    - ./app
+
+  layers:
+    - name: Controller
+      collectors:
+        - { type: classLike, value: '^App\\Http\\Controllers\\.*' }
+    - name: Middleware
+      collectors:
+        - { type: classLike, value: '^App\\Http\\Middleware\\.*' }
+    - name: Request
+      collectors:
+        - { type: classLike, value: '^App\\Http\\Requests\\.*' }
+    - name: Resource
+      collectors:
+        - { type: classLike, value: '^App\\Http\\Resources\\.*' }
+    - name: Console
+      collectors:
+        - { type: classLike, value: '^App\\Console\\.*' }
+    - name: Listener
+      collectors:
+        - { type: classLike, value: '^App\\Listeners\\.*' }
+    - name: Event
+      collectors:
+        - { type: classLike, value: '^App\\Events\\.*' }
+    - name: Service
+      collectors:
+        - { type: classLike, value: '^App\\Services\\.*' }
+    - name: RepositoryInterface
+      collectors:
+        - { type: classLike, value: '^App\\Repositories\\Interfaces\\.*' }
+    - name: Repository
+      collectors:
+        - { type: classLike, value: '^App\\Repositories\\(ClickHouse|Redis)\\.*' }
+    - name: Dto
+      collectors:
+        - { type: classLike, value: '^App\\Dto\\.*' }
+    - name: Enum
+      collectors:
+        - { type: classLike, value: '^App\\Enums\\.*' }
+    - name: Exception
+      collectors:
+        - { type: classLike, value: '^App\\Exceptions\\.*' }
+    - name: Provider
+      collectors:
+        - { type: classLike, value: '^App\\Providers\\.*' }
+    - name: DbFacade
+      collectors:
+        - { type: classLike, value: '^Illuminate\\Support\\Facades\\DB$' }
+
+  ruleset:
+    Controller: [Service, Request, Resource, Dto, Enum, Exception]
+    Middleware: [Service, RepositoryInterface, Dto, Enum, Exception]
+    Request: [Dto, Enum, Exception]
+    Resource: [Dto, Enum]
+    Console: [Service, RepositoryInterface, Event, Dto, Enum, Exception]
+    Listener: [Service, RepositoryInterface, Event, Dto, Enum, Exception]
+    Event: [Dto, Enum]
+    Service: [RepositoryInterface, Event, Dto, Enum, Exception]
+    RepositoryInterface: [Dto, Enum]
+    Repository: [RepositoryInterface, Dto, Enum, Exception]
+    Dto: [Enum, Exception]
+    Enum: []
+    Exception: [Enum]
+    Provider: [Controller, Middleware, Request, Resource, Console, Listener, Event, Service, RepositoryInterface, Repository, Dto, Enum, Exception]
