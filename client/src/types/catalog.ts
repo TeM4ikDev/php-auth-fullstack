@@ -31,6 +31,18 @@ export interface IProductSummary {
     images: string[];
 }
 
+export interface IPricePoint {
+    priceMinor: number;
+    recordedAt: string;
+}
+
+export interface IPriceHistory {
+    currency: string;
+    from: string;
+    to: string;
+    points: IPricePoint[];
+}
+
 export interface ICatalogFilters {
     categoryIds: number[];
     minPrice: string;

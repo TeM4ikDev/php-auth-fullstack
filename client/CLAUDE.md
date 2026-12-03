@@ -34,5 +34,7 @@ src/
   (HTTPS, self-signed, `https://localhost:8443`; in Docker `order-nginx`), `/api` → auth nginx.
   Keep the specific prefixes before `/api`.
 - `npm run dev:docker` uses `.env.docker` (proxy to `http://localhost:8081`).
+- Charts use `lightweight-charts` through `components/charts/TradingChart` (area series only, ported from
+  FlipFortuneMiniApp) and `ChartRangeTabs`. Colors are in `utils/chartColors.ts`, because a canvas cannot read CSS tokens.
 - Reuse `components/ui` before creating a new primitive. The UI kit is shared with the FlipFortuneMiniApp project.
 - `npm run lint` and `npm run build` (`tsc -b`) must pass.

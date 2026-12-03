@@ -1,5 +1,5 @@
 import { apiConfig } from "@/types/pagesConfig";
-import type { ICatalogFacet, ICatalogStore, ICategoryNode, IProductListFilter, IProductSummary } from "@/types/catalog";
+import type { ICatalogFacet, ICatalogStore, ICategoryNode, IPriceHistory, IProductListFilter, IProductSummary } from "@/types/catalog";
 
 type ListResponse<T> = { data: T[]; total: number };
 
@@ -51,6 +51,14 @@ class CatalogService {
         const { data } = await this.instance.get<{ data: IProductSummary }>(`${apiConfig.catalog.products}/${idOrSlug}`, {
             params: { storeId },
         });
+        return data.data;
+    }
+
+    async getPriceHistory(storeId: number, productId: number, days: number): Promise<IPriceHistory> {
+        const { data } = await this.instance.get<{ data: IPriceHistory }>(
+            `${apiConfig.catalog.products}/${productId}/${apiConfig.catalog.priceHistory}`,
+            { params: { storeId, days } },
+        );
         return data.data;
     }
 

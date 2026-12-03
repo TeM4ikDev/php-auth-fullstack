@@ -2,6 +2,7 @@ import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { AttributeIcon } from "@/components/catalog/AttributeIcon";
 import { CategoryBreadcrumbs } from "@/components/catalog/CategoryBreadcrumbs";
 import { ProductImage } from "@/components/catalog/ProductImage";
+import { PriceHistoryChart } from "@/components/catalog/PriceHistoryChart";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { useProduct } from "@/hooks/useProduct";
 import { cn } from "@/utils/cn";
@@ -85,6 +86,7 @@ export const ProductPage = () => {
                     </div>
                 </div>
             )}
+            {product && <PriceHistoryChart storeId={product.storeId} productId={product.id} />}
         </PageContainer>
     );
 };
