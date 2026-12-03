@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom"
 import { Block } from "../ui/Block"
 import { Button } from "../ui/Button"
 import { Loader } from "./Loader"
+import { useLoaderHold } from "@/hooks/useLoaderHold"
 
 interface PageContainerProps {
     title?: string
@@ -19,6 +20,7 @@ interface PageContainerProps {
 
 export const PageContainer: React.FC<PageContainerProps> = ({ title, children, className, returnPage = false, loading = false, itemsStart = false, needAuth = false }) => {
     const navigate = useNavigate()
+    const showLoader = useLoaderHold(loading)
     const { userStore: { user, isLoading } } = useStore()
 
     if (needAuth && !user && !isLoading) {
@@ -55,7 +57,7 @@ export const PageContainer: React.FC<PageContainerProps> = ({ title, children, c
             )}
 
 
-            {!loading ? children : <Loader />}
+            {!showLoader ? children : <Loader />}
         </section>
     )
 }

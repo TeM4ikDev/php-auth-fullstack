@@ -1,7 +1,13 @@
-export const Loader = () => {
-    return (
-        <div className="flex w-full items-center justify-center py-10">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-surface-border border-t-primary" />
-        </div>
-    );
-};
+import { LogoLoader } from "@/components/layout/LogoLoader";
+import { cn } from "@/utils/cn";
+
+interface Props {
+    size?: "sm" | "md" | "lg";
+    fullScreen?: boolean;
+}
+
+export const Loader = ({ size = "md", fullScreen = false }: Props) => (
+    <div className={cn("flex w-full items-center justify-center", fullScreen ? "min-h-[60dvh]" : "py-10")}>
+        <LogoLoader size={size} />
+    </div>
+);

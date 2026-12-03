@@ -1,6 +1,7 @@
 import { AssistantComposer } from "@/components/assistant/AssistantComposer";
 import { AssistantMessage } from "@/components/assistant/AssistantMessage";
 import { AssistantWelcome } from "@/components/assistant/AssistantWelcome";
+import { FollowUps } from "@/components/assistant/FollowUps";
 import { TypingIndicator } from "@/components/assistant/TypingIndicator";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { Button } from "@/components/ui/Button";
@@ -16,6 +17,8 @@ export const AssistantPage = observer(() => {
     const { assistant, storeId } = useAssistant();
     const { messages, isSending, draft } = assistant;
     const isReady = storeId !== null;
+    const last = messages.at(-1);
+    const lastFollowUps = last?.role === "assistant" ? (last.followUps ?? []) : [];
     const bottomRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -45,7 +48,11 @@ export const AssistantPage = observer(() => {
                             {messages.map((message) => (
                                 <AssistantMessage key={message.id} message={message} />
                             ))}
-                            {isSending && <TypingIndicator />}
+                            {isSending ? (
+                                <TypingIndicator />
+                            ) : (
+                                lastFollowUps.length > 0 && <FollowUps key={messages.length} items={lastFollowUps} disabled={!isReady} onPick={ask} />
+                            )}
                         </ol>
                     </>
                 )}

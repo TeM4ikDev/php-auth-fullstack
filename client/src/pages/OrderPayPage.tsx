@@ -91,7 +91,7 @@ export const OrderPayPage = observer(() => {
                     <>
                         {current.paymentExpiresAt && <PaymentCountdown expiresAt={current.paymentExpiresAt} />}
                         <PaymentSection clientSecret={current.clientSecret} amountLabel={amount} onPaid={() => setHasPaid(true)} />
-                        <CancelOrderButton orderId={current.id} onCancelled={reload} />
+                        <CancelOrderButton orderId={current.id} isPaid={false} onCancelled={reload} />
                     </>
                 ),
             };

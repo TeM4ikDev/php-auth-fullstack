@@ -31,6 +31,7 @@ export interface IAssistantReply {
     answer: string;
     products: IAssistantProduct[];
     degraded: boolean;
+    suggestions?: string[];
 }
 
 export interface IAssistantQuestion {
@@ -51,4 +52,5 @@ export interface IAssistantMessage {
     text: string;
     products: IAssistantProduct[];
     degraded: boolean;
+    followUps?: string[];
 }

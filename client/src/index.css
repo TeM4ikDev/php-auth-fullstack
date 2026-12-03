@@ -34,6 +34,36 @@
 
   --animate-shimmer: shimmer 1.6s ease-in-out infinite;
   --animate-marquee: marquee 40s linear infinite;
+  --animate-logo-draw: logo-draw 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  --animate-logo-tile: logo-tile 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  --animate-logo-glow: logo-glow 1.8s ease-out infinite;
+  --animate-logo-shelf: logo-shelf 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+
+  @keyframes logo-draw {
+    0% { stroke-dashoffset: 1; }
+    40%, 70% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: -1; }
+  }
+
+  @keyframes logo-tile {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    45% { transform: scale(0.9) rotate(-6deg); }
+    58% { transform: scale(1.05) rotate(0deg); }
+    70% { transform: scale(1); }
+  }
+
+  @keyframes logo-glow {
+    0%, 45% { transform: scale(1); opacity: 0; }
+    50% { opacity: 0.45; }
+    100% { transform: scale(1.7); opacity: 0; }
+  }
+
+  @keyframes logo-shelf {
+    0% { transform: scaleX(0); transform-origin: left; }
+    45% { transform: scaleX(1); transform-origin: left; }
+    70% { transform: scaleX(1); transform-origin: right; }
+    100% { transform: scaleX(0); transform-origin: right; }
+  }
 
   @keyframes marquee {
     to { transform: translateX(-50%); }

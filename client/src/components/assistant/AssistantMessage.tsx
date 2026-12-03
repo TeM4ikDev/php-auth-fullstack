@@ -1,4 +1,4 @@
-import { AssistantMark } from "@/components/assistant/AssistantMark";
+import { AssistantAvatar } from "@/components/assistant/AssistantAvatar";
 import { AssistantProductCard } from "@/components/assistant/AssistantProductCard";
 import type { IAssistantMessage } from "@/types/assistant";
 import { motion } from "framer-motion";
@@ -23,9 +23,9 @@ export const AssistantMessage = observer(({ message }: { message: IAssistantMess
 
     return (
         <motion.li {...enter} className="flex origin-top-left items-start gap-3">
-            <AssistantMark />
+            <AssistantAvatar />
             <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
-                <p className="max-w-full whitespace-pre-wrap rounded-2xl rounded-tl-md border border-surface-border bg-surface-raised px-4 py-3 text-sm font-normal leading-6">
+                <p className="max-w-full whitespace-pre-wrap rounded-2xl rounded-tl-md border border-surface-border bg-surface-raised px-4 py-3 text-sm font-normal leading-6 text-text-primary">
                     {message.text}
                 </p>
                 {message.degraded && <span className="text-xs text-warning">The AI is unavailable, showing plain search results.</span>}

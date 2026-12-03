@@ -25,7 +25,7 @@ export const AssistantComposer = ({ value, maxLength, isSending, isReady, onChan
                 className="relative rounded-full shadow-2xl transition-shadow duration-300 focus-within:shadow-[0_0_0_4px_rgb(59_130_246/0.18),0_20px_50px_rgb(0_0_0/0.45)]"
             >
                 <Input
-                    placeholder="Describe what you need"
+                    placeholder="A warm jacket under $80, a gift for a runner…"
                     value={value}
                     onChange={(event) => onChange(event.target.value.slice(0, maxLength))}
                     autoComplete="off"

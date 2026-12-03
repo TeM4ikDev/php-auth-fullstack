@@ -21,6 +21,7 @@ import { ProductPage } from "@/pages/ProductPage";
 import { ProfilePage } from "@/pages/ProfilePage";
 import { RegisterPage } from "@/pages/RegisterPage";
 import { VerifyEmailPage } from "@/pages/VerifyEmailPage";
+import { useLoaderHold } from "@/hooks/useLoaderHold";
 import { useStore } from "@/store/root.store";
 import { UserRoles } from "@/types";
 import { RoutesConfig } from "@/types/pagesConfig";
@@ -28,7 +29,8 @@ import { observer } from "mobx-react-lite";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 const AppContent = observer(() => {
-    const { userStore: { isLoading } } = useStore();
+    const { userStore } = useStore();
+    const isLoading = useLoaderHold(userStore.isLoading);
     const { showScrollTop, scrollToTop } = useWindowScroll();
 
     return (
@@ -41,7 +43,7 @@ const AppContent = observer(() => {
             <main className="flex min-h-[calc(100dvh-4rem)] flex-1 shrink-0 flex-col">
                 {isLoading ? (
                     <div className="flex flex-1 items-center justify-center">
-                        <Loader />
+                        <Loader size="lg" fullScreen />
                     </div>
                 ) : (
                     <Routes>

@@ -1,4 +1,5 @@
 import { ProductCard } from "@/components/catalog/ProductCard";
+import { SkeletonLoading } from "@/components/layout/SkeletonLoading";
 import { ShelfItem } from "@/components/ui/ShelfItem";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { IProductSummary } from "@/types/catalog";
@@ -33,9 +34,11 @@ export const ProductList = ({
 }: Props) => {
     if (isLoading) {
         return (
-            <div className={GRID}>
-                {Array.from({ length: skeletonCount }, (_, index) => <ProductSkeleton key={index} />)}
-            </div>
+            <SkeletonLoading label="Loading products">
+                <div className={GRID}>
+                    {Array.from({ length: skeletonCount }, (_, index) => <ProductSkeleton key={index} />)}
+                </div>
+            </SkeletonLoading>
         );
     }
 

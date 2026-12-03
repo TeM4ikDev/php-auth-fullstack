@@ -1,5 +1,6 @@
 import { OrderCard } from "@/components/orders/OrderCard";
 import { PageContainer } from "@/components/layout/PageContainer";
+import { SkeletonLoading } from "@/components/layout/SkeletonLoading";
 import { Button } from "@/components/ui/Button";
 import { Chip, ChipGroup } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -61,13 +62,15 @@ export const OrdersPage = observer(() => {
             </ChipGroup>
 
             {isLoading ? (
-                <ul className="flex flex-col gap-4">
-                    {Array.from({ length: SKELETON_COUNT }, (_, index) => (
-                        <li key={index}>
-                            <Skeleton className="h-64 w-full rounded-2xl" />
-                        </li>
-                    ))}
-                </ul>
+                <SkeletonLoading label="Loading your orders">
+                    <ul className="flex flex-col gap-4">
+                        {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+                            <li key={index}>
+                                <Skeleton className="h-64 w-full rounded-2xl" />
+                            </li>
+                        ))}
+                    </ul>
+                </SkeletonLoading>
             ) : orders.length === 0 ? (
                 <EmptyState
                     icon={Receipt}

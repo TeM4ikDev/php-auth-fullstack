@@ -1,5 +1,6 @@
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { ProductSkeleton } from "@/components/catalog/ProductList";
+import { SkeletonLoading } from "@/components/layout/SkeletonLoading";
 import type { IProductSummary } from "@/types/catalog";
 import { cn } from "@/utils/cn";
 import { motion } from "framer-motion";
@@ -15,13 +16,15 @@ interface Props {
 export const HeroShelf = ({ products, isLoading }: Props) => {
     if (isLoading) {
         return (
-            <div className="grid w-full grid-cols-2 gap-2 md:gap-3 lg:grid-cols-3">
-                {Array.from({ length: SKELETON_COUNT }, (_, index) => (
-                    <div key={index} className={cn("min-w-0", index === 1 && "lg:mt-10", index === 2 && "hidden lg:block")}>
-                        <ProductSkeleton />
-                    </div>
-                ))}
-            </div>
+            <SkeletonLoading label="Loading products">
+                <div className="grid w-full grid-cols-2 gap-2 md:gap-3 lg:grid-cols-3">
+                    {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+                        <div key={index} className={cn("min-w-0", index === 1 && "lg:mt-10", index === 2 && "hidden lg:block")}>
+                            <ProductSkeleton />
+                        </div>
+                    ))}
+                </div>
+            </SkeletonLoading>
         );
     }
 

@@ -24,7 +24,7 @@ export const ProtectedRoute = observer(({ children, allowedRoles }: Props) => {
     }, [isLoading, userRole, allowed]);
 
     if (isLoading) {
-        return <Loader />;
+        return <Loader size="lg" fullScreen />;
     }
 
     if (!allowed) {

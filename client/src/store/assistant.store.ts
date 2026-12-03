@@ -1,5 +1,6 @@
 import { assistantService } from "@/services/assistant.service";
 import type { IAssistantMessage } from "@/types/assistant";
+import { pickFollowUps } from "@/utils/assistantFollowUps";
 import { readAssistantChat, writeAssistantChat } from "@/utils/assistantStorage";
 import { getErrorMessage } from "@/utils/handleError";
 import { isAxiosError } from "axios";
@@ -71,7 +72,13 @@ class AssistantStore {
                 if (session !== this.session) return;
 
                 this.conversationId = reply.conversationId;
-                this.messages.push(this.message({ role: "assistant", text: reply.answer, products: reply.products, degraded: reply.degraded }));
+                this.messages.push(this.message({
+                        role: "assistant",
+                        text: reply.answer,
+                        products: reply.products,
+                        degraded: reply.degraded,
+                        followUps: pickFollowUps(reply.suggestions, reply.products),
+                    }));
                 this.save();
             });
         } catch (error) {
