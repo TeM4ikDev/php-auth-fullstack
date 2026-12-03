@@ -32,10 +32,13 @@ src/
 - Product price history is `components/price-history` (chart via `lightweight-charts`, themed from `ColorModeContext`).
   The edit page uses it for the chart, the quick "Set price" control and the table of changes, where a record can be
   edited or deleted. The products list has one search input for name, SKU or ID.
+- Analytics is `pages/analytics` with cards in `components/analytics`, typed calls in `providers/analytics.ts` and
+  `hooks/useReport.ts`. Roles: administrators and analysts.
 - Errors: `http.ts` turns error responses into `HttpError`. Field `errors` for forms belong there too.
   Don't parse error bodies anywhere else.
 - Dev proxy (`vite.config.ts`, port 5174). Specific prefixes must stay before `/api`:
   - `/api/notifications` → notification-service (8083);
   - `/api/catalog` and `/media` → catalog-service (8084);
+  - `/api/analytics` → analytics-service (HTTPS, self-signed, 8447; in Docker `analytics-nginx`);
   - `/api` → auth nginx (8081).
 - `npm run lint` and `npm run build` (`tsc && refine build`) must pass.
