@@ -6,6 +6,7 @@ namespace App\Services\Product;
 
 use App\Exceptions\ProductImageNotFoundException;
 use App\Exceptions\ProductNotFoundException;
+use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Repositories\Interfaces\ProductImageRepositoryInterface;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
 use App\Services\Cache\CatalogCache;
@@ -18,6 +19,8 @@ final class DeleteProductImageService
         private readonly ProductImageRepositoryInterface $images,
         private readonly CatalogCache $cache,
         private readonly ProductImageStorage $storage,
+        private readonly TransactionManagerInterface $transactionManager,
+        private readonly ProductChangePublisher $changes,
     ) {}
 
     public function execute(int $storeId, int $productId, int $imageId): void
@@ -33,7 +36,11 @@ final class DeleteProductImageService
         }
 
         $this->storage->delete([$objectKey]);
-        $this->images->delete($imageId);
+
+        $this->transactionManager->transaction(function () use ($storeId, $productId, $imageId): void {
+            $this->images->delete($imageId);
+            $this->changes->publishUpdate($storeId, $productId);
+        });
 
         $this->cache->products($storeId)->flush();
     }

@@ -49,7 +49,7 @@ final class OutboxEventsTest extends RealDatabaseTestCase
         );
         self::assertCount(4, $events->pluck('event_id')->unique());
 
-        $productKeys = ['attributes', 'categoryId', 'currency', 'id', 'name', 'priceMinor', 'sku', 'slug', 'status', 'storeId'];
+        $productKeys = ['attributes', 'categoryId', 'currency', 'description', 'filterableAttributes', 'id', 'images', 'name', 'priceMinor', 'sku', 'slug', 'status', 'storeId'];
 
         self::assertSame($productKeys, $this->sortedKeys($events[0]->payload));
         self::assertSame($productKeys, $this->sortedKeys($events[1]->payload));

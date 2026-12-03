@@ -23,6 +23,16 @@ final class StockRepository implements StockRepositoryInterface
         return $stock !== null ? StockResponseDto::fromModel($stock) : null;
     }
 
+    public function getByProductIds(array $productIds): array
+    {
+        return Stock::query()
+            ->whereIn('product_id', $productIds)
+            ->orderBy('product_id')
+            ->get()
+            ->map(StockResponseDto::fromModel(...))
+            ->all();
+    }
+
     public function lockForUpdateByProductIds(int $storeId, array $productIds): array
     {
         return Stock::query()

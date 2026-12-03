@@ -12,6 +12,8 @@ interface CategoryRepositoryInterface
 {
     public function getTree(int $storeId): array;
 
+    public function getAll(): array;
+
     public function getById(int $storeId, int $id): ?CategoryResponseDto;
 
     public function existsSlug(int $storeId, string $slug, ?int $exceptId = null): bool;

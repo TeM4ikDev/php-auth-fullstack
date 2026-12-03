@@ -7,11 +7,13 @@ namespace App\Services\Category;
 use App\Dto\Category\CategoryDto;
 use App\Dto\Category\CategoryResponseDto;
 use App\Dto\Category\CategorySubtreeNodeDto;
+use App\Dto\Outbox\OutboxEventDto;
 use App\Exceptions\CategoryNotFoundException;
 use App\Exceptions\CategorySlugTakenException;
 use App\Exceptions\ParentCategoryNotFoundException;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
+use App\Repositories\Interfaces\OutboxRepositoryInterface;
 use App\Services\Cache\CatalogCache;
 
 final class UpdateCategoryService
@@ -21,6 +23,7 @@ final class UpdateCategoryService
         private readonly TransactionManagerInterface $transactionManager,
         private readonly ClosurePathCalculator $closurePaths,
         private readonly CatalogCache $cache,
+        private readonly OutboxRepositoryInterface $outbox,
     ) {}
 
     public function execute(int $categoryId, CategoryDto $dto): CategoryResponseDto
@@ -43,8 +46,11 @@ final class UpdateCategoryService
                 $this->moveSubtree($categoryId, $dto);
             }
 
-            return $this->categories->update($categoryId, $dto)
+            $updated = $this->categories->update($categoryId, $dto)
                 ?? throw new CategoryNotFoundException;
+            $this->outbox->record(OutboxEventDto::categoryUpdated($updated));
+
+            return $updated;
         });
 
         $this->cache->categories($dto->storeId)->flush();
@@ -57,7 +63,6 @@ final class UpdateCategoryService
     {
         $subtree = $this->categories->getSubtreeRelativeDepths($categoryId);
         $descendantIds = array_map(static fn (CategorySubtreeNodeDto $node): int => $node->descendantId, $subtree);
-
         $newParentAncestry = [];
 
         if ($dto->parentId !== null) {

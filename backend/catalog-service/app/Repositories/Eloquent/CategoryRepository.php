@@ -36,6 +36,15 @@ final class CategoryRepository implements CategoryRepositoryInterface
         return $attach(0);
     }
 
+    public function getAll(): array
+    {
+        return Category::query()
+            ->orderBy('id')
+            ->get()
+            ->map(static fn (Category $category): CategoryResponseDto => CategoryResponseDto::fromModel($category))
+            ->all();
+    }
+
     public function getById(int $storeId, int $id): ?CategoryResponseDto
     {
         $category = Category::query()->where('store_id', $storeId)->where('id', $id)->first();

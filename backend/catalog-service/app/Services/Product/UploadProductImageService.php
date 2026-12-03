@@ -8,6 +8,7 @@ use App\Dto\Product\ProductImageDto;
 use App\Dto\Product\ProductImageResponseDto;
 use App\Dto\Product\UploadProductImageDto;
 use App\Exceptions\ProductNotFoundException;
+use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Repositories\Interfaces\ProductImageRepositoryInterface;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
 use App\Services\Cache\CatalogCache;
@@ -21,6 +22,8 @@ final class UploadProductImageService
         private readonly ProductImageRepositoryInterface $images,
         private readonly CatalogCache $cache,
         private readonly ProductImageStorage $storage,
+        private readonly TransactionManagerInterface $transactionManager,
+        private readonly ProductChangePublisher $changes,
     ) {}
 
     public function execute(UploadProductImageDto $dto): ProductImageResponseDto
@@ -33,14 +36,19 @@ final class UploadProductImageService
 
         $this->storage->put($objectKey, $dto->contents, $dto->mime);
 
-        $image = $this->images->create(new ProductImageDto(
-            productId: $dto->productId,
-            objectKey: $objectKey,
-            originalName: $dto->originalName,
-            mime: $dto->mime,
-            sizeBytes: strlen($dto->contents),
-            position: $this->images->nextPosition($dto->productId),
-        ));
+        $image = $this->transactionManager->transaction(function () use ($dto, $objectKey): ProductImageResponseDto {
+            $image = $this->images->create(new ProductImageDto(
+                productId: $dto->productId,
+                objectKey: $objectKey,
+                originalName: $dto->originalName,
+                mime: $dto->mime,
+                sizeBytes: strlen($dto->contents),
+                position: $this->images->nextPosition($dto->productId),
+            ));
+            $this->changes->publishUpdate($dto->storeId, $dto->productId);
+
+            return $image;
+        });
 
         $this->cache->products($dto->storeId)->flush();
 

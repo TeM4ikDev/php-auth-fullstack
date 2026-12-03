@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Services\Store;
 
 use App\Dto\Auth\CatalogActorDto;
+use App\Dto\Outbox\OutboxEventDto;
 use App\Dto\Store\StoreDto;
 use App\Dto\Store\StoreResponseDto;
 use App\Exceptions\StoreSlugTakenException;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
+use App\Repositories\Interfaces\OutboxRepositoryInterface;
 use App\Repositories\Interfaces\StoreRepositoryInterface;
 use App\Repositories\Interfaces\StoreUserRepositoryInterface;
 
@@ -18,6 +20,7 @@ final class CreateStoreService
         private readonly StoreRepositoryInterface $stores,
         private readonly StoreUserRepositoryInterface $storeUsers,
         private readonly TransactionManagerInterface $transactionManager,
+        private readonly OutboxRepositoryInterface $outbox,
     ) {}
 
     public function execute(CatalogActorDto $actor, StoreDto $data): StoreResponseDto
@@ -34,6 +37,8 @@ final class CreateStoreService
             if (! $actor->isSuperadmin) {
                 $this->storeUsers->addStoreAdmin($actor->userId, $store->id);
             }
+
+            $this->outbox->record(OutboxEventDto::storeUpdated($store));
 
             return $store;
         });

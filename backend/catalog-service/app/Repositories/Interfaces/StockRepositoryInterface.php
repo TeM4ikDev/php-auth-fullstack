@@ -12,6 +12,8 @@ interface StockRepositoryInterface
 {
     public function getByProductId(int $storeId, int $productId): ?StockResponseDto;
 
+    public function getByProductIds(array $productIds): array;
+
     public function lockForUpdateByProductIds(int $storeId, array $productIds): array;
 
     public function setQuantity(SetStockDto $data): StockResponseDto;
