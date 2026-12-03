@@ -20,7 +20,7 @@ export const ProductCard = ({ product }: Props) => {
             <Link to={RoutesConfig.PRODUCT.path.replace(":slug", slug)} className="block h-full rounded-xl">
                 <ShelfItem
                     ticket={
-                        <div className="flex flex-1 flex-col gap-1 rounded-b-xl border border-t-0 border-surface-border bg-surface-raised px-3 py-2.5 md:px-2 lg:px-3 transition-colors group-hover:border-primary group-focus-within:border-primary">
+                        <div className="flex min-h-30 flex-1 flex-col gap-1 rounded-b-xl border border-t-0 border-surface-border bg-surface-raised px-3 py-2.5 md:px-2 lg:px-3 transition-colors group-hover:border-primary group-focus-within:border-primary">
                             <span className="truncate text-xs font-normal text-text-secondary">{typeof brand === "string" ? brand : sku}</span>
                             <span className="line-clamp-2 text-sm leading-5 text-text-primary">{name}</span>
                             <div className="mt-auto flex flex-wrap items-end justify-between gap-x-2 pt-2">

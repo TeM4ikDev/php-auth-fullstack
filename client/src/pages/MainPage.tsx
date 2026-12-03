@@ -1,10 +1,12 @@
 import { CatalogNumbers } from "@/components/home/CatalogNumbers";
 import { CategoryShelf } from "@/components/home/CategoryShelf";
+import { CountUp } from "@/components/home/CountUp";
 import { HeroShelf } from "@/components/home/HeroShelf";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { PriceStrip } from "@/components/home/PriceStrip";
 import { Questions } from "@/components/home/Questions";
 import { UnderTheHood } from "@/components/home/UnderTheHood";
+import { BackgroundCanvas } from "@/components/layout/BackgroundCanvas";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { Button } from "@/components/ui/Button";
 import { useHomeCatalog } from "@/hooks/useHomeCatalog";
@@ -12,7 +14,7 @@ import { useStore } from "@/store/root.store";
 import { MotionConfig } from "framer-motion";
 import { observer } from "mobx-react-lite";
 
-const HERO_SIZE = 4;
+const HERO_SIZE = 3;
 
 export const MainPage = observer(() => {
     const { userStore: { isAuth } } = useStore();
@@ -22,23 +24,45 @@ export const MainPage = observer(() => {
     return (
         <MotionConfig reducedMotion="user">
             <PageContainer itemsStart className="gap-16 md:gap-24">
-                <section className="flex flex-col gap-8 md:gap-10">
-                    <div className="flex flex-col gap-6 pt-4 md:flex-row md:items-end md:justify-between md:pt-10">
-                        <h1 className="max-w-[11ch] text-5xl leading-[0.95] font-black tracking-tight text-balance md:text-7xl">
-                            See what's on the shelf
-                        </h1>
-                        <div className="flex max-w-sm flex-col items-start gap-4">
-                            <p className="text-base font-normal text-text-secondary">
-                                Phones, laptops, clothes and more, each with its price and article number.
-                            </p>
-                            <div className="flex flex-wrap gap-3">
-                                <Button text="Open the catalog" routeKey="CATALOG" widthMin />
-                                {!isAuth && <Button text="Create account" color="secondary" routeKey="REGISTER" widthMin />}
-                            </div>
-                        </div>
+                <section className="relative isolate grid items-center gap-10 py-6 md:min-h-[min(38rem,calc(100dvh-9rem))] md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.3fr)] md:gap-8 lg:gap-10">
+                    <div
+                        aria-hidden
+                        className="pointer-events-none absolute -inset-x-4 -inset-y-8 -z-10 md:-inset-x-10 [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_78%)]"
+                    >
+                        <BackgroundCanvas />
                     </div>
 
-                    <HeroShelf products={products.slice(0, HERO_SIZE)} isLoading={isLoading} />
+                    <div className="flex flex-col items-start gap-6">
+                        <h1 className="max-w-[12ch] text-4xl leading-[1.02] font-black tracking-tight text-balance sm:text-5xl lg:text-6xl">
+                            See what's on the shelf
+                        </h1>
+                        <p className="max-w-md text-base font-normal text-text-secondary md:text-lg">
+                            Phones, laptops, clothes and more, each with its price and article number.
+                        </p>
+                        <div className="flex flex-wrap gap-3">
+                            <Button text="Open the catalog" routeKey="CATALOG" widthMin />
+                            {!isAuth && <Button text="Create account" color="secondary" routeKey="REGISTER" widthMin />}
+                        </div>
+
+                        <dl className="mt-2 flex w-full flex-wrap gap-x-8 gap-y-3 border-t border-surface-border pt-6">
+                            {[
+                                { label: "products", value: total, minDigits: 5 },
+                                { label: "in stock", value: inStockTotal, minDigits: 5 },
+                                { label: "categories", value: categories.length, minDigits: 2 },
+                            ].map(({ label, value, minDigits }) => (
+                                <div key={label} className="flex flex-col-reverse">
+                                    <dt className="pt-1.5 text-xs text-text-secondary">{label}</dt>
+                                    <dd className="flex h-8 items-end text-2xl leading-none font-black md:h-9 md:text-3xl">
+                                        <CountUp value={value} minDigits={minDigits} />
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </div>
+
+                    <div className="mx-auto w-full max-w-md md:max-w-none">
+                        <HeroShelf products={products.slice(0, HERO_SIZE)} isLoading={isLoading} />
+                    </div>
                 </section>
 
                 {stripProducts.length > 0 && <PriceStrip products={stripProducts} />}

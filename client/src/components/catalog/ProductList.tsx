@@ -18,8 +18,8 @@ const STAGGER_LIMIT = 11;
 const STAGGER_S = 0.04;
 const GRID = "grid w-full grid-cols-2 md:grid-cols-3 xl:grid-cols-4";
 
-const ProductSkeleton = () => (
-    <ShelfItem ticket={<Skeleton className="h-24 w-full rounded-t-none rounded-b-xl" />}>
+export const ProductSkeleton = () => (
+    <ShelfItem ticket={<Skeleton className="h-30 w-full rounded-t-none rounded-b-xl" />}>
         <Skeleton className="aspect-4/5 w-full rounded-t-xl rounded-b-none" />
     </ShelfItem>
 );

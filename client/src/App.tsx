@@ -1,4 +1,5 @@
 import { Footer } from "@/components/layout/Footer";
+import { BackgroundCanvas } from "@/components/layout/BackgroundCanvas";
 import { Header } from "@/components/layout/Header";
 import { Loader } from "@/components/layout/Loader";
 import { NavFooter } from "@/components/layout/NavFooter";
@@ -28,7 +29,10 @@ const AppContent = observer(() => {
     const { showScrollTop, scrollToTop } = useWindowScroll();
 
     return (
-        <div className="flex min-h-dvh flex-col bg-surface">
+        <div className="relative isolate flex min-h-dvh flex-col bg-surface">
+            <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
+                <BackgroundCanvas areaPerDot={110000} minDots={6} maxDots={16} />
+            </div>
             <Header />
 
             <main className="flex flex-1 flex-col">

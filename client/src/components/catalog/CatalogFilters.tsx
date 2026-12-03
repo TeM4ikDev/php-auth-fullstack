@@ -146,6 +146,7 @@ export const CatalogFilters = ({ categories, facets, priceBounds, currency, valu
         <>
             <FilterPanel
                 verticalOnWide
+                className="!bg-surface-raised/50"
                 search={{ value: search, onChange: (next) => onChange({ search: next }), placeholder: "Name or article" }}
                 chips={applied}
                 extraChips={hasActive && <Chip text="Reset all" onClick={onReset} />}
