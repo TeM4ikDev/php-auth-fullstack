@@ -87,6 +87,19 @@ export interface IProduct {
   images: string[];
 }
 
+export interface IPricePoint {
+  id: number | null;
+  priceMinor: number;
+  recordedAt: string;
+}
+
+export interface IPriceHistory {
+  currency: string;
+  from: string;
+  to: string;
+  points: IPricePoint[];
+}
+
 export interface IStock {
   productId: number;
   storeId: number;

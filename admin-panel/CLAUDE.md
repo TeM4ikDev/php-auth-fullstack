@@ -29,6 +29,9 @@ src/
   Non-CRUD calls get a typed helper in the relevant provider.
 - Store-scoped catalog resources (categories, attributes, products) take `storeId` from `StoreScopeContext`
   via `meta.storeId`. `stores` is not scoped.
+- Product price history is `components/price-history` (chart via `lightweight-charts`, themed from `ColorModeContext`).
+  The edit page uses it for the chart, the quick "Set price" control and the table of changes, where a record can be
+  edited or deleted. The products list has one search input for name, SKU or ID.
 - Errors: `http.ts` turns error responses into `HttpError`. Field `errors` for forms belong there too.
   Don't parse error bodies anywhere else.
 - Dev proxy (`vite.config.ts`, port 5174). Specific prefixes must stay before `/api`:

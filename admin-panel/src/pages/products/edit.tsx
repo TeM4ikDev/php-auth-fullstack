@@ -3,6 +3,7 @@ import type { BaseRecord } from "@refinedev/core";
 import { Button, Card, Col, Form, Input, InputNumber, Row, Select, Space, Statistic, Switch, Typography, message } from "antd";
 import { useContext, useEffect, useState } from "react";
 import { StoreScopeContext } from "../../contexts/store-scope/context";
+import { PriceHistory } from "../../components/price-history";
 import { ProductImages } from "../../components/product-images";
 import { getCategoryAttributes, getProductStock, setProductStock } from "../../providers/catalog";
 import { request } from "../../providers/http";
@@ -147,6 +148,21 @@ export const ProductEdit = () => {
                 )}
               </Space>
             </Form>
+
+            {storeId != null && id != null && record && (
+              <Card>
+                <PriceHistory
+                  storeId={storeId}
+                  productId={id}
+                  currency={record.currency}
+                  currentPriceMinor={record.priceMinor}
+                  onPriceChanged={(priceMinor) => {
+                    formProps.form?.setFieldsValue({ price: priceMinor / 100 });
+                    query?.refetch();
+                  }}
+                />
+              </Card>
+            )}
           </Space>
         </Col>
 

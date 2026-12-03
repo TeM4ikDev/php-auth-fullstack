@@ -1,7 +1,7 @@
 import { DeleteButton, EditButton, List, useTable } from "@refinedev/antd";
-import type { HttpError } from "@refinedev/core";
+import type { CrudFilters, HttpError } from "@refinedev/core";
 import { PictureOutlined } from "@ant-design/icons";
-import { Image, Select, Space, Table, Tag, Typography } from "antd";
+import { Image, Input, Select, Space, Table, Tag, Typography } from "antd";
 import { useContext, useEffect, useState } from "react";
 import { StoreSwitcher } from "../../components";
 import { StoreScopeContext } from "../../contexts/store-scope/context";
@@ -41,11 +41,18 @@ const Thumbnail = ({ src, name }: { src?: string; name: string }) =>
     </span>
   );
 
+interface FilterState {
+  categoryId?: number;
+  status?: string;
+  search?: string;
+}
+
 const statusColor = (status: string) => (status === "active" ? "green" : status === "draft" ? "gold" : "default");
 
 export const ProductList = () => {
   const { storeId } = useContext(StoreScopeContext);
   const [categories, setCategories] = useState<ICategory[]>([]);
+  const [filterState, setFilterState] = useState<FilterState>({});
 
   useEffect(() => {
     if (storeId == null) return;
@@ -62,6 +69,17 @@ export const ProductList = () => {
     pagination: { pageSize: 20 },
   });
 
+  const applyFilters = (next: FilterState) => {
+    const filters: CrudFilters = [];
+
+    if (next.categoryId !== undefined) filters.push({ field: "categoryId", operator: "eq", value: next.categoryId });
+    if (next.status !== undefined) filters.push({ field: "status", operator: "eq", value: next.status });
+    if (next.search) filters.push({ field: "search", operator: "contains", value: next.search });
+
+    setFilterState(next);
+    setFilters(filters, "replace");
+  };
+
   const categoryName = (id: number) => categories.find((category) => category.id === id)?.name ?? id;
 
   if (storeId == null) {
@@ -76,20 +94,26 @@ export const ProductList = () => {
   return (
     <List>
       <StoreSwitcher />
-      <Space style={{ marginBottom: 16 }}>
+      <Space style={{ marginBottom: 16 }} wrap>
+        <Input.Search
+          allowClear
+          placeholder="Search by name, SKU or ID"
+          style={{ width: 280 }}
+          onSearch={(value) => applyFilters({ ...filterState, search: value.trim() || undefined })}
+        />
         <Select
           allowClear
           placeholder="Filter by category"
           style={{ width: 220 }}
           options={categories.map((category) => ({ label: category.name, value: category.id }))}
-          onChange={(value) => setFilters([{ field: "categoryId", operator: "eq", value }], "replace")}
+          onChange={(value) => applyFilters({ ...filterState, categoryId: value })}
         />
         <Select
           allowClear
           placeholder="Filter by status"
           style={{ width: 160 }}
           options={ProductStatusOptions}
-          onChange={(value) => setFilters([{ field: "status", operator: "eq", value }], "replace")}
+          onChange={(value) => applyFilters({ ...filterState, status: value })}
         />
       </Space>
       <Table {...tableProps} rowKey="id" scroll={{ x: true }}>

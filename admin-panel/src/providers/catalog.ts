@@ -1,7 +1,7 @@
 import type { BaseRecord, CrudFilters, DataProvider } from "@refinedev/core";
 import { API_URL } from "./constants";
 import { HttpError, request, uploadFile } from "./http";
-import type { ICategory, ICategoryAttribute, IProductImage, IStock } from "../types/catalog";
+import type { ICategory, ICategoryAttribute, IPriceHistory, IProduct, IProductImage, IStock } from "../types/catalog";
 
 type ListResponse<TData> = { data: TData[]; total: number };
 type TreeResponse<TData> = { data: TData[] };
@@ -51,6 +51,7 @@ export const catalogDataProvider: DataProvider = {
         perPage: pagination?.pageSize ?? 20,
         categoryId: filterValue(filters, "categoryId"),
         status: filterValue(filters, "status"),
+        search: filterValue(filters, "search"),
       },
     });
   },
@@ -152,6 +153,29 @@ export const setProductStock = (storeId: number, productId: number | string, qua
   request<{ data: IStock }>(`catalog/admin/products/${productId}/stock`, {
     method: "PUT",
     body: { quantity },
+    query: { storeId },
+  });
+
+export const getProductPriceHistory = (storeId: number, productId: number | string, days: number) =>
+  request<{ data: IPriceHistory }>(`catalog/admin/products/${productId}/price-history`, { query: { storeId, days } });
+
+export const setProductPrice = (storeId: number, productId: number | string, priceMinor: number) =>
+  request<{ data: IProduct }>(`catalog/admin/products/${productId}/price`, {
+    method: "PUT",
+    body: { priceMinor },
+    query: { storeId },
+  });
+
+export const editProductPricePoint = (storeId: number, productId: number | string, pointId: number, priceMinor: number) =>
+  request<null>(`catalog/admin/products/${productId}/price-history/${pointId}`, {
+    method: "PATCH",
+    body: { priceMinor },
+    query: { storeId },
+  });
+
+export const deleteProductPricePoint = (storeId: number, productId: number | string, pointId: number) =>
+  request<null>(`catalog/admin/products/${productId}/price-history/${pointId}`, {
+    method: "DELETE",
     query: { storeId },
   });
 
