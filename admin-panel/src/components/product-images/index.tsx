@@ -68,9 +68,7 @@ export const ProductImages = ({ storeId, productId }: Props) => {
   };
 
   return (
-    <Space direction="vertical" size="middle" style={{ marginTop: 32, width: "100%" }}>
-      <Text strong>Images</Text>
-
+    <Space direction="vertical" size="middle" style={{ width: "100%" }}>
       {loadError && <Alert type="error" showIcon message={loadError} action={<Button size="small" onClick={load}>Retry</Button>} />}
       {!images && !loadError && <Spin />}
       {images?.length === 0 && <Text type="secondary">No images yet.</Text>}

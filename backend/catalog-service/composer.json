@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "php-auth-fullstack/catalog-service",
+    "name": "nordshelf/catalog-service",
     "type": "project",
     "description": "Catalog microservice: товары, категории, атрибуты, сторы, остатки.",
     "keywords": ["laravel", "framework"],

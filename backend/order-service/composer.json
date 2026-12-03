@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "php-auth-fullstack/order-service",
+    "name": "nordshelf/order-service",
     "type": "project",
     "description": "Order microservice: checkout, order processing, payment, saga.",
     "keywords": ["laravel", "framework"],

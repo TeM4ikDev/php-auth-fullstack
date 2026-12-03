@@ -1,6 +1,7 @@
 import { DeleteButton, EditButton, List, useTable } from "@refinedev/antd";
 import type { HttpError } from "@refinedev/core";
-import { Select, Space, Table, Tag, Typography } from "antd";
+import { PictureOutlined } from "@ant-design/icons";
+import { Image, Select, Space, Table, Tag, Typography } from "antd";
 import { useContext, useEffect, useState } from "react";
 import { StoreSwitcher } from "../../components";
 import { StoreScopeContext } from "../../contexts/store-scope/context";
@@ -10,6 +11,35 @@ import { ProductStatusOptions, type ICategory, type IProduct } from "../../types
 const { Text } = Typography;
 
 const flatten = (nodes: ICategory[]): ICategory[] => nodes.flatMap((node) => [node, ...flatten(node.children ?? [])]);
+
+const THUMB_SIZE = 44;
+
+const Thumbnail = ({ src, name }: { src?: string; name: string }) =>
+  src ? (
+    <Image
+      src={src}
+      alt={name}
+      width={THUMB_SIZE}
+      height={THUMB_SIZE}
+      preview={{ mask: null }}
+      style={{ objectFit: "contain", borderRadius: 8, background: "rgba(255, 255, 255, 0.04)", padding: 3 }}
+    />
+  ) : (
+    <span
+      aria-hidden
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: THUMB_SIZE,
+        height: THUMB_SIZE,
+        borderRadius: 8,
+        background: "rgba(255, 255, 255, 0.04)",
+      }}
+    >
+      <PictureOutlined style={{ opacity: 0.35 }} />
+    </span>
+  );
 
 const statusColor = (status: string) => (status === "active" ? "green" : status === "draft" ? "gold" : "default");
 
@@ -63,6 +93,12 @@ export const ProductList = () => {
         />
       </Space>
       <Table {...tableProps} rowKey="id" scroll={{ x: true }}>
+        <Table.Column
+          dataIndex="images"
+          title=""
+          width={THUMB_SIZE + 24}
+          render={(images: string[] | undefined, record: IProduct) => <Thumbnail src={images?.[0]} name={record.name} />}
+        />
         <Table.Column dataIndex="sku" title="SKU" />
         <Table.Column dataIndex="name" title="Name" />
         <Table.Column dataIndex="categoryId" title="Category" render={(value: number) => categoryName(value)} />

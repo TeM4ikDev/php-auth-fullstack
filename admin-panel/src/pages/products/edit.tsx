@@ -1,6 +1,6 @@
 import { Edit, useForm } from "@refinedev/antd";
 import type { BaseRecord } from "@refinedev/core";
-import { Button, Form, Input, InputNumber, Select, Space, Switch, Typography, message } from "antd";
+import { Button, Card, Col, Form, Input, InputNumber, Row, Select, Space, Statistic, Switch, Typography, message } from "antd";
 import { useContext, useEffect, useState } from "react";
 import { StoreScopeContext } from "../../contexts/store-scope/context";
 import { ProductImages } from "../../components/product-images";
@@ -79,69 +79,113 @@ export const ProductEdit = () => {
 
   return (
     <Edit saveButtonProps={saveButtonProps}>
-      <Form {...formProps} layout="vertical" onFinish={handleFinish}>
-        <Form.Item label="Category">
-          <Input value={category?.name ?? record?.categoryId} disabled />
-        </Form.Item>
-        <Form.Item label="SKU">
-          <Input value={record?.sku} disabled />
-        </Form.Item>
-        <Form.Item label="Name" name="name" rules={[{ required: true }]}>
-          <Input />
-        </Form.Item>
-        <Form.Item label="Description" name="description">
-          <Input.TextArea rows={3} />
-        </Form.Item>
-        <Form.Item label={`Price (${record?.currency ?? ""})`} name="price" rules={[{ required: true }]}>
-          <InputNumber min={0} step={0.01} style={{ width: "100%" }} />
-        </Form.Item>
-        <Form.Item label="Status" name="status" rules={[{ required: true }]}>
-          <Select options={ProductStatusOptions} />
-        </Form.Item>
+      <Row gutter={[24, 24]} align="top">
+        <Col xs={24} xl={16}>
+          <Space direction="vertical" size="large" style={{ width: "100%" }}>
+            <Form {...formProps} layout="vertical" onFinish={handleFinish}>
+              <Space direction="vertical" size="large" style={{ width: "100%" }}>
+                <Card title="General">
+                  <Row gutter={16}>
+                    <Col xs={24} md={12}>
+                      <Form.Item label="Category">
+                        <Input value={category?.name ?? record?.categoryId} disabled />
+                      </Form.Item>
+                    </Col>
+                    <Col xs={24} md={12}>
+                      <Form.Item label="SKU">
+                        <Input value={record?.sku} disabled />
+                      </Form.Item>
+                    </Col>
+                    <Col span={24}>
+                      <Form.Item label="Name" name="name" rules={[{ required: true }]}>
+                        <Input />
+                      </Form.Item>
+                    </Col>
+                    <Col span={24}>
+                      <Form.Item label="Description" name="description">
+                        <Input.TextArea rows={4} />
+                      </Form.Item>
+                    </Col>
+                    <Col xs={24} md={12}>
+                      <Form.Item label={`Price (${record?.currency ?? ""})`} name="price" rules={[{ required: true }]} style={{ marginBottom: 0 }}>
+                        <InputNumber min={0} step={0.01} style={{ width: "100%" }} />
+                      </Form.Item>
+                    </Col>
+                    <Col xs={24} md={12}>
+                      <Form.Item label="Status" name="status" rules={[{ required: true }]} style={{ marginBottom: 0 }}>
+                        <Select options={ProductStatusOptions} />
+                      </Form.Item>
+                    </Col>
+                  </Row>
+                </Card>
 
-        {categoryAttributes.map((attribute) => (
-          <Form.Item
-            key={attribute.attributeId}
-            label={attribute.name}
-            name={["attributeValues", attribute.code]}
-            rules={attribute.isRequired ? [{ required: true }] : []}
-            valuePropName={attribute.type === AttributeTypes.Bool ? "checked" : "value"}
-          >
-            {attribute.type === AttributeTypes.Enum ? (
-              <Select options={attribute.options.map((option) => ({ label: option.value, value: option.value }))} />
-            ) : attribute.type === AttributeTypes.Number ? (
-              <InputNumber style={{ width: "100%" }} />
-            ) : attribute.type === AttributeTypes.Bool ? (
-              <Switch />
-            ) : (
-              <Input />
-            )}
-          </Form.Item>
-        ))}
-      </Form>
-
-      <Space direction="vertical" style={{ marginTop: 32, width: "100%" }}>
-        <Text strong>Stock</Text>
-        {stock && (
-          <Space>
-            <InputNumber
-              min={0}
-              value={stockInput}
-              onChange={(value) => setStockInput(value ?? 0)}
-              onPressEnter={() => saveStock(stockInput)}
-              disabled={savingStock}
-            />
-            <Button loading={savingStock} onClick={() => saveStock(stockInput)}>
-              Save
-            </Button>
-            <Text type="secondary">
-              Reserved: {stock.reserved} · Available: {stock.available}
-            </Text>
+                {categoryAttributes.length > 0 && (
+                  <Card title="Attributes">
+                    <Row gutter={16}>
+                      {categoryAttributes.map((attribute) => (
+                        <Col key={attribute.attributeId} xs={24} md={12}>
+                          <Form.Item
+                            label={attribute.name}
+                            name={["attributeValues", attribute.code]}
+                            rules={attribute.isRequired ? [{ required: true }] : []}
+                            valuePropName={attribute.type === AttributeTypes.Bool ? "checked" : "value"}
+                          >
+                            {attribute.type === AttributeTypes.Enum ? (
+                              <Select options={attribute.options.map((option) => ({ label: option.value, value: option.value }))} />
+                            ) : attribute.type === AttributeTypes.Number ? (
+                              <InputNumber style={{ width: "100%" }} />
+                            ) : attribute.type === AttributeTypes.Bool ? (
+                              <Switch />
+                            ) : (
+                              <Input />
+                            )}
+                          </Form.Item>
+                        </Col>
+                      ))}
+                    </Row>
+                  </Card>
+                )}
+              </Space>
+            </Form>
           </Space>
-        )}
-      </Space>
+        </Col>
 
-      {storeId != null && id != null && <ProductImages storeId={storeId} productId={id} />}
+        <Col xs={24} xl={8}>
+          <Space direction="vertical" size="large" style={{ width: "100%" }}>
+            <Card title="Stock">
+              {stock ? (
+                <Space direction="vertical" size="middle" style={{ width: "100%" }}>
+                  <Space.Compact style={{ width: "100%" }}>
+                    <InputNumber
+                      min={0}
+                      value={stockInput}
+                      onChange={(value) => setStockInput(value ?? 0)}
+                      onPressEnter={() => saveStock(stockInput)}
+                      disabled={savingStock}
+                      style={{ width: "100%" }}
+                    />
+                    <Button type="primary" loading={savingStock} onClick={() => saveStock(stockInput)}>
+                      Save
+                    </Button>
+                  </Space.Compact>
+                  <Space size="large">
+                    <Statistic title="Reserved" value={stock.reserved} valueStyle={{ fontSize: 20 }} />
+                    <Statistic title="Available" value={stock.available} valueStyle={{ fontSize: 20 }} />
+                  </Space>
+                </Space>
+              ) : (
+                <Text type="secondary">Loading stock…</Text>
+              )}
+            </Card>
+
+            {storeId != null && id != null && (
+              <Card title="Images">
+                <ProductImages storeId={storeId} productId={id} />
+              </Card>
+            )}
+          </Space>
+        </Col>
+      </Row>
     </Edit>
   );
 };
