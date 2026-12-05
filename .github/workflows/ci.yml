@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main, main-v2]
+  pull_request:
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: auth-service
+            tests: --testsuite Unit
+          - service: notification-service
+            tests: --testsuite Unit
+          - service: catalog-service
+            tests: --testsuite Unit
+          - service: order-service
+            tests: --testsuite Unit,Feature
+          - service: analytics-service
+            tests: --testsuite Unit,Feature
+          - service: recommendation-service
+            tests: --testsuite Unit,Feature
+    defaults:
+      run:
+        working-directory: backend/${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: pdo_pgsql, sockets, mbstring, bcmath, zip, pcntl, mongodb
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: vendor/bin/phpunit ${{ matrix.tests }}
+      - run: composer stan
+      - run: composer deptrac
+
+  search:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/search-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache-dependency-path: backend/search-service/go.sum
+      - run: go vet ./...
+      - run: go test ./...
+
+  frontend:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [client, admin-panel]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ${{ matrix.app }}/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc -b
+        if: matrix.app == 'client'
+      - run: npx tsc --noEmit -p .
+        if: matrix.app == 'admin-panel'
