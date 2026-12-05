@@ -43,15 +43,17 @@ final class RedisRefreshTokenRepository implements RefreshTokenRepositoryInterfa
         return new RefreshTokenDto($data['userId'], $data['sessionId']);
     }
 
-    public function delete(string $refreshToken): void
+    public function delete(string $refreshToken): bool
     {
         $token = $this->findByToken($refreshToken);
 
-        $this->redis->del([$this->tokenKey($this->hash($refreshToken))]);
+        $removed = $this->redis->del([$this->tokenKey($this->hash($refreshToken))]) > 0;
 
         if ($token !== null) {
             $this->redis->del([$this->sessionIndexKey($token->userId, $token->sessionId)]);
         }
+
+        return $removed;
     }
 
     public function deleteForSession(int $userId, string $sessionId): void

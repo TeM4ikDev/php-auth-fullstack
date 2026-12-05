@@ -19,6 +19,9 @@ use App\Repository\SessionRepositoryInterface;
 use App\Repository\TokenBlacklistRepositoryInterface;
 use App\Repository\TransactionManagerInterface;
 use App\Repository\UserRepositoryInterface;
+use App\Dto\AccessTokenDto;
+use App\Dto\RefreshTokenDto;
+use App\Repository\AccessTokenRepositoryInterface;
 use App\Service\Exception\AccountBannedException;
 use App\Service\Exception\EmailNotVerifiedException;
 use App\Service\Exception\InvalidCredentialsException;
@@ -39,6 +42,7 @@ final class AuthService
         private readonly RefreshTokenRepositoryInterface $refreshTokens,
         private readonly TokenBlacklistRepositoryInterface $blacklist,
         private readonly TransactionManagerInterface $transactions,
+        private readonly AccessTokenRepositoryInterface $accessTokens,
     ) {
     }
 
@@ -105,7 +109,10 @@ final class AuthService
             throw new InvalidRefreshTokenException();
         }
 
-        $this->refreshTokens->delete($refreshToken);
+        if (!$this->refreshTokens->delete($refreshToken)) {
+            throw new InvalidRefreshTokenException();
+        }
+
         $this->sessions->touch($user->id, $stored->sessionId, $this->jwt->refreshTtlSeconds());
 
         return $this->issueTokenPair($user, $stored->sessionId);
@@ -158,6 +165,9 @@ final class AuthService
         $refreshToken = $this->jwt->issueRefresh($user, $sessionId);
 
         $this->refreshTokens->store($refreshToken, $user->id, $sessionId, $this->jwt->refreshTtlSeconds());
+
+        $access = $this->jwt->decode($accessToken);
+        $this->accessTokens->remember(new RefreshTokenDto($user->id, $sessionId), new AccessTokenDto($access->jti, $access->expiresAt));
 
         return new AuthResultDto($accessToken, $refreshToken, $this->jwt->accessTtlSeconds(), $user);
     }

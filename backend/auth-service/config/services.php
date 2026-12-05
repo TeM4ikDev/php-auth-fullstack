@@ -26,6 +26,8 @@ use App\Repository\RateLimiterInterface;
 use App\Repository\RedisRateLimiter;
 use App\Repository\RedisRefreshTokenRepository;
 use App\Repository\RedisSessionRepository;
+use App\Repository\AccessTokenRepositoryInterface;
+use App\Repository\RedisAccessTokenRepository;
 use App\Repository\RedisTokenBlacklistRepository;
 use App\Repository\RefreshTokenRepositoryInterface;
 use App\Repository\SessionRepositoryInterface;
@@ -107,6 +109,11 @@ return static function (Container $container): void {
     $container->singleton(
         TokenBlacklistRepositoryInterface::class,
         static fn (Container $c): TokenBlacklistRepositoryInterface => new RedisTokenBlacklistRepository($c->get(Client::class)),
+    );
+
+    $container->singleton(
+        AccessTokenRepositoryInterface::class,
+        static fn (Container $c): AccessTokenRepositoryInterface => new RedisAccessTokenRepository($c->get(Client::class)),
     );
 
     $container->singleton(

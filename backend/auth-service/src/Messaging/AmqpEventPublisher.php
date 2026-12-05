@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace App\Messaging;
 
 use App\Config\RabbitMqConfig;
+use App\Messaging\Exception\MessageNotConfirmedException;
 use PhpAmqpLib\Channel\AMQPChannel;
 use PhpAmqpLib\Connection\AMQPStreamConnection;
 use PhpAmqpLib\Message\AMQPMessage;
 use PhpAmqpLib\Wire\AMQPTable;
+use Throwable;
 
 final class AmqpEventPublisher
 {
+    private const CONFIRM_TIMEOUT_SECONDS = 5;
+
     private ?AMQPStreamConnection $connection = null;
 
     private ?AMQPChannel $channel = null;
@@ -24,16 +28,29 @@ final class AmqpEventPublisher
 
     public function publish(string $routingKey, array $payload): void
     {
-        $channel = $this->channel();
+        $this->channel()->exchange_declare($this->config->exchange, 'topic', false, true, false);
 
-        $channel->exchange_declare($this->config->exchange, 'topic', false, true, false);
-
-        $channel->basic_publish($this->message($routingKey, $payload), $this->config->exchange, $routingKey);
+        $this->send($this->config->exchange, $routingKey, $this->message($routingKey, $payload));
     }
 
     public function publishToQueue(string $queue, string $routingKey, array $payload): void
     {
-        $this->channel()->basic_publish($this->message($routingKey, $payload), '', $queue);
+        $this->send('', $queue, $this->message($routingKey, $payload));
+    }
+
+    private function send(string $exchange, string $routingKey, AMQPMessage $message): void
+    {
+        $channel = $this->channel();
+
+        try {
+            $channel->basic_publish($message, $exchange, $routingKey);
+            $channel->wait_for_pending_acks(self::CONFIRM_TIMEOUT_SECONDS);
+        } catch (Throwable $e) {
+            $this->channel = null;
+            $this->connection = null;
+
+            throw $e;
+        }
     }
 
     private function message(string $routingKey, array $payload): AMQPMessage
@@ -57,6 +74,8 @@ final class AmqpEventPublisher
         if ($this->connection === null || !$this->connection->isConnected()) {
             $this->connection = $this->connections->create();
             $this->channel = $this->connection->channel();
+            $this->channel->set_nack_handler(static fn () => throw new MessageNotConfirmedException());
+            $this->channel->confirm_select();
         }
 
         return $this->channel;

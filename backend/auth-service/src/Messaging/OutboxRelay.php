@@ -31,17 +31,19 @@ final class OutboxRelay
     public function runOnce(): int
     {
         return $this->outbox->transaction(function (): int {
-            $rows = $this->outbox->findUnpublishedForUpdate(self::BATCH_LIMIT);
+            $published = 0;
 
-            foreach ($rows as $row) {
-                $this->publishOne($row);
+            foreach ($this->outbox->findUnpublishedForUpdate(self::BATCH_LIMIT) as $row) {
+                if ($this->publishOne($row)) {
+                    $published++;
+                }
             }
 
-            return count($rows);
+            return $published;
         });
     }
 
-    private function publishOne(array $row): void
+    private function publishOne(array $row): bool
     {
         try {
             $envelope = EventEnvelope::fromOutboxRow($row);
@@ -49,8 +51,12 @@ final class OutboxRelay
             $this->publisher->publish($envelope->type, $envelope->toArray());
 
             $this->outbox->markPublished((int) $row['id']);
+
+            return true;
         } catch (Throwable $e) {
             $this->outbox->markFailed((int) $row['id'], (int) $row['attempts'] + 1, $e->getMessage());
+
+            return false;
         }
     }
 }

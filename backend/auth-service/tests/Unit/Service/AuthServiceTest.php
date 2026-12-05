@@ -25,6 +25,12 @@ use App\Service\MailerInterface;
 use App\Service\PasswordService;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use App\Dto\AccessTokenDto;
+use App\Dto\RefreshTokenDto;
+use App\Dto\SessionDto;
+use App\Service\AccessTokenRevocationService;
+use App\Service\SessionRevocationService;
+use Tests\Doubles\InMemoryAccessTokenRepository;
 use Tests\Doubles\InMemoryRefreshTokenRepository;
 use Tests\Doubles\ImmediateTransactionManager;
 use Tests\Doubles\InMemoryTokenBlacklistRepository;
@@ -58,6 +64,7 @@ final class AuthServiceTest extends TestCase
             $this->createStub(RefreshTokenRepositoryInterface::class),
             $this->createStub(TokenBlacklistRepositoryInterface::class),
             new ImmediateTransactionManager(),
+            new InMemoryAccessTokenRepository(),
         );
 
         $user = $service->register(RegisterRequest::fromArray([
@@ -157,6 +164,24 @@ final class AuthServiceTest extends TestCase
         self::assertTrue($blacklist->isRevoked($payload->jti));
     }
 
+    #[Test]
+    public function ending_all_sessions_blacklists_the_access_tokens_already_issued(): void
+    {
+        $accessTokens = new InMemoryAccessTokenRepository();
+        $blacklist = new InMemoryTokenBlacklistRepository();
+        $accessTokens->remember(new RefreshTokenDto(1, 'session-1'), new AccessTokenDto('jti-1', time() + 600));
+        $sessions = $this->createStub(SessionRepositoryInterface::class);
+        $sessions->method('listFor')->willReturn([new SessionDto('session-1', 1, '2026-01-01')]);
+
+        (new SessionRevocationService(
+            $sessions,
+            new InMemoryRefreshTokenRepository(),
+            new AccessTokenRevocationService($accessTokens, $blacklist),
+        ))->revokeAllSessions(1);
+
+        self::assertTrue($blacklist->isRevoked('jti-1'));
+    }
+
     private function service(
         UserRepositoryInterface $users,
         ?JwtService $jwt = null,
@@ -175,6 +200,7 @@ final class AuthServiceTest extends TestCase
             $refreshTokens ?? $this->createStub(RefreshTokenRepositoryInterface::class),
             $blacklist ?? $this->createStub(TokenBlacklistRepositoryInterface::class),
             new ImmediateTransactionManager(),
+            new InMemoryAccessTokenRepository(),
         );
     }
 

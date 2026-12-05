@@ -21,9 +21,12 @@ final class InMemoryRefreshTokenRepository implements RefreshTokenRepositoryInte
         return $this->tokens[$refreshToken] ?? null;
     }
 
-    public function delete(string $refreshToken): void
+    public function delete(string $refreshToken): bool
     {
+        $existed = isset($this->tokens[$refreshToken]);
         unset($this->tokens[$refreshToken]);
+
+        return $existed;
     }
 
     public function deleteForSession(int $userId, string $sessionId): void

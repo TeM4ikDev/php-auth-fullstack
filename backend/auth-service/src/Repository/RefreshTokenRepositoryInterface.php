@@ -12,7 +12,7 @@ interface RefreshTokenRepositoryInterface
 
     public function findByToken(string $refreshToken): ?RefreshTokenDto;
 
-    public function delete(string $refreshToken): void;
+    public function delete(string $refreshToken): bool;
 
     public function deleteForSession(int $userId, string $sessionId): void;
 }
