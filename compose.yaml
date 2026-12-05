@@ -5,6 +5,7 @@ networks:
 
 services:
   nginx:
+    restart: unless-stopped
     build:
       context: ./client
       args:
@@ -20,6 +21,7 @@ services:
       - network2
 
   php:
+    restart: unless-stopped
     build:
       context: ./backend/auth-service
     volumes:
@@ -84,9 +86,10 @@ services:
       - network2
 
   postgres:
+    restart: unless-stopped
     image: postgres:16
     ports:
-      - "45432:5432"
+      - "127.0.0.1:45432:5432"
     volumes:
       - ./backend/auth-service/postgres-data:/var/lib/postgresql/data
       - ./backend/auth-service/database/init:/docker-entrypoint-initdb.d
@@ -110,9 +113,10 @@ services:
       - network2
 
   adminer:
+    restart: unless-stopped
     image: adminer
     ports:
-      - "1500:8080"
+      - "127.0.0.1:1500:8080"
     environment:
       ADMINER_DEFAULT_SERVER: postgres
     depends_on:
@@ -121,6 +125,7 @@ services:
       - network2
 
   admin:
+    restart: unless-stopped
     build:
       context: ./admin-panel
     ports:
@@ -134,19 +139,21 @@ services:
       - network2
 
   mongo:
+    restart: unless-stopped
     image: mongo:7
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
     volumes:
       - ./backend/notification-service/mongo-data:/data/db
     networks:
       - network2
 
   rabbitmq:
+    restart: unless-stopped
     image: rabbitmq:3-management-alpine
     ports:
-      - "5672:5672"
-      - "15672:15672"
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?set RABBITMQ_USER in .env}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?set RABBITMQ_PASSWORD in .env}
@@ -154,17 +161,19 @@ services:
       - network2
 
   mailhog:
+    restart: unless-stopped
     image: mailhog/mailhog
     ports:
-      - "1025:1025"
-      - "8025:8025"
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
     networks:
       - network2
 
   redis:
+    restart: unless-stopped
     image: redis:7-alpine
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -174,6 +183,7 @@ services:
       - network2
 
   notification:
+    restart: unless-stopped
     build:
       context: ./backend/notification-service
     volumes:
@@ -203,6 +213,7 @@ services:
       - network2
 
   notification-nginx:
+    restart: unless-stopped
     image: nginx:alpine
     ports:
       - "8083:80"
@@ -238,9 +249,10 @@ services:
       - network2
 
   minio:
+    restart: unless-stopped
     image: adobe/s3mock:latest
     ports:
-      - "9000:9090"
+      - "127.0.0.1:9000:9090"
     volumes:
       - ./backend/catalog-service/minio-data:/data
     environment:
@@ -251,6 +263,7 @@ services:
       - network2
 
   catalog:
+    restart: unless-stopped
     build:
       context: ./backend/catalog-service
     volumes:
@@ -306,6 +319,7 @@ services:
       - network2
 
   catalog-nginx:
+    restart: unless-stopped
     image: nginx:alpine
     ports:
       - "8084:80"
@@ -368,6 +382,7 @@ services:
       - network2
 
   order:
+    restart: unless-stopped
     build:
       context: ./backend/order-service
     volumes:
@@ -416,6 +431,7 @@ services:
       - network2
 
   order-nginx:
+    restart: unless-stopped
     build:
       context: ./backend/order-service/nginx
     ports:
@@ -492,6 +508,7 @@ services:
       - network2
 
   opensearch:
+    restart: unless-stopped
     image: opensearchproject/opensearch:2.18.0
     environment:
       discovery.type: single-node
@@ -543,6 +560,7 @@ services:
       - network2
 
   search-nginx:
+    restart: unless-stopped
     build:
       context: ./backend/search-service/nginx
     ports:
@@ -556,6 +574,7 @@ services:
       - network2
 
   clickhouse:
+    restart: unless-stopped
     image: clickhouse/clickhouse-server:24.8-alpine
     environment:
       CLICKHOUSE_DB: ${CLICKHOUSE_DB:-analytics}
@@ -577,6 +596,7 @@ services:
       - network2
 
   analytics:
+    restart: unless-stopped
     build:
       context: ./backend/analytics-service
     volumes:
@@ -635,6 +655,7 @@ services:
       - network2
 
   analytics-nginx:
+    restart: unless-stopped
     build:
       context: ./backend/analytics-service/nginx
     ports:
@@ -658,6 +679,7 @@ services:
       - network2
 
   recommendation-db:
+    restart: unless-stopped
     image: pgvector/pgvector:pg16
     environment:
       POSTGRES_DB: ${RECOMMENDATION_DB:-recommendations}
@@ -674,6 +696,7 @@ services:
       - network2
 
   recommendation:
+    restart: unless-stopped
     build:
       context: ./backend/recommendation-service
     volumes:
@@ -762,6 +785,7 @@ services:
       - network2
 
   recommendation-nginx:
+    restart: unless-stopped
     build:
       context: ./backend/recommendation-service/nginx
     ports:

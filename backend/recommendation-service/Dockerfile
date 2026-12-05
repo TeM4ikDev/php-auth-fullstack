@@ -7,6 +7,8 @@ RUN apt-get update \
 
 RUN docker-php-ext-install pdo pdo_pgsql sockets mbstring bcmath zip pcntl
 
+RUN printf '[www]\npm.max_children = 20\n' > /usr/local/etc/php-fpm.d/zz-pool.conf
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www
