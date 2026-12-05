@@ -19,22 +19,22 @@
 
 ## auth-service
 
-1. Relay публикует в RabbitMQ без publisher confirms: событие можно пометить отправленным и потерять.
-2. PHP CS Fixer: 17 файлов (`composer cs`, переписывает файлы).
-3. Сверх прежнего списка: `TokenPayloadDto::fromClaims(array)` принимает массив, `RefreshTokenRepositoryInterface::store()` — 4 параметра.
+1. Подпись JWT общая (HS256) во всех сервисах: нужна асимметричная, с приватным ключом только в auth.
+2. Секреты и пароли из старой истории git не заменены.
+3. PHP CS Fixer: 17 файлов (`composer cs`, переписывает файлы).
+4. Сверх прежнего списка: `TokenPayloadDto::fromClaims(array)` принимает массив, `RefreshTokenRepositoryInterface::store()` — 4 параметра.
+5. Повторное использование refresh-токена отклоняется, но сессию целиком не закрывает.
 
 ## notification-service
 
-1. Повторы и DLQ публикуются без publisher confirms: сообщение можно подтвердить и потерять.
-2. PHP CS Fixer: 24 файла (`composer cs`, переписывает файлы).
-3. Сверх прежнего списка: `TokenPayloadDto::fromClaims(array)` и фильтры `NotificationQueryService::list()` передаются массивами.
+1. PHP CS Fixer: 24 файла (`composer cs`, переписывает файлы).
+2. Сверх прежнего списка: `TokenPayloadDto::fromClaims(array)` и фильтры `NotificationQueryService::list()` передаются массивами.
 
 ## order-service
 
 1. Тесты не покрывают снапшот товаров, истечение сроков (`order:expire`) и повторы consumer.
-2. Не слушает `store.updated`: принимает заказы на товары выключенного стора.
-3. Возврат после отправки заказа не сделан.
-4. Неисправимые события трижды повторяются перед DLQ; из DLQ их никто не разбирает.
+2. Возврат после отправки заказа не сделан. Заказ, отправленный раньше, чем пришёл `stock.commit_failed`, только пишется в лог.
+3. Неисправимые события трижды повторяются перед DLQ; из DLQ их никто не разбирает.
 
 ## search-service
 
@@ -67,5 +67,6 @@
 
 ## Общее
 
-1. README: нет прокси `/api/catalog` и `/media` у админки, нет команд тестов catalog-service и проверок.
-2. Добавить проверки в CI (`stan`, `deptrac`, `lint:check` в catalog, `cs:check` в остальных, `npm run lint`).
+1. CI не гоняет интеграционные тесты и проверки стиля (`lint:check` в catalog, `cs:check` в остальных).
+2. DLQ без алертов, сквозного id запроса нет.
+3. `processed_events` и `outbox_events` не чистятся.
