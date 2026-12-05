@@ -13,6 +13,7 @@ use App\Exceptions\ProductUnavailableException;
 use App\Exceptions\RequestInProgressException;
 use App\Repositories\Interfaces\IdempotencyKeyRepositoryInterface;
 use App\Repositories\Interfaces\ProductSnapshotRepositoryInterface;
+use App\Repositories\Interfaces\StoreSnapshotRepositoryInterface;
 use App\Services\Order\CreateOrderService;
 use App\Services\Order\OrderAccessPolicy;
 use App\Services\Order\OrderDraftBuilder;
@@ -79,7 +80,7 @@ final class CreateOrderIdempotencyTest extends UnitTestCase
             $this->outbox(),
             $this->history(),
             $this->transactions(),
-            new OrderDraftBuilder($products),
+            new OrderDraftBuilder($products, Mockery::mock(StoreSnapshotRepositoryInterface::class)),
             new OrderAccessPolicy,
         );
     }

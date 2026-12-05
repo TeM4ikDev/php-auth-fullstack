@@ -17,7 +17,13 @@ app/
 - Statuses change only along `OrderStatus::canTransitionTo()`, and only on a row locked with `lockById`.
 - An order is closed (`cancelled`, `payment_failed`) only through `CloseOrderService`, inside a transaction:
   it writes the compensation (`stock.release_requested`) and the order event to the outbox.
-- `paid` and `confirmed` happen together on the Stripe webhook. A payment for a closed order is refunded.
+- `paid` and `confirmed` happen together on the Stripe webhook. A payment for a closed order is refunded and recorded
+  as a refund of that order.
+- A lost webhook must not lose money: before an unpaid order expires, and when a payment intent cannot be cancelled,
+  `ReconcilePaymentService` asks Stripe. A payment made before the deadline confirms the order. While Stripe does not
+  answer, the order stays open and is checked again.
+- A closed or disabled store takes no orders (`store_snapshots`, filled from `store.updated`). `stock.commit_failed`
+  cancels a paid order with a refund.
 - Stripe is called outside database transactions, with idempotency keys `order-<id>` and `refund-<intent>`.
   Only classes in `Services/Payment` know about the SDK.
 - Postgres is the source of truth. Redis holds only the `Idempotency-Key` of order creation.
@@ -33,7 +39,7 @@ app/
 
 Publishes `order.created`, `order.paid`, `order.confirmed`, `order.shipped`, `order.completed`, `order.cancelled`,
 `order.payment_failed`, `order.refunded`, `stock.release_requested`, `stock.return_requested`. Consumes `product.created|updated|deleted`, `stock.reserved`,
-`stock.reservation_failed`.
+`stock.reservation_failed`, `stock.commit_failed`, `store.updated`.
 
 ## Running
 

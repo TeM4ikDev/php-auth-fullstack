@@ -12,7 +12,10 @@ use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Repositories\Interfaces\OrderRepositoryInterface;
 use App\Services\Config\OrderConfig;
 use App\Services\Payment\AbandonPaymentService;
+use App\Services\Payment\ReconcilePaymentService;
 use DateTimeImmutable;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 final class ExpireOrdersService
 {
@@ -24,6 +27,8 @@ final class ExpireOrdersService
         private readonly CloseOrderService $closeOrder,
         private readonly AbandonPaymentService $abandonPayment,
         private readonly OrderConfig $config,
+        private readonly ReconcilePaymentService $reconcile,
+        private readonly LoggerInterface $logger,
     ) {}
 
     public function execute(): int
@@ -36,6 +41,10 @@ final class ExpireOrdersService
         $expired = 0;
 
         foreach ($this->orders->getOverduePaymentIds(self::BATCH_LIMIT) as $orderId) {
+            if ($this->isPaidOrUnknown($orderId)) {
+                continue;
+            }
+
             $order = $this->transactionManager->transaction(function () use ($orderId): ?OrderResponseDto {
                 $order = $this->orders->lockById($orderId);
 
@@ -55,6 +64,26 @@ final class ExpireOrdersService
         }
 
         return $expired;
+    }
+
+    private function isPaidOrUnknown(string $orderId): bool
+    {
+        $intentId = $this->orders->getById($orderId)?->paymentIntentId;
+
+        if ($intentId === null) {
+            return false;
+        }
+
+        try {
+            return $this->reconcile->execute($intentId);
+        } catch (Throwable $e) {
+            $this->logger->warning('The payment provider did not answer; the order is checked again later.', [
+                'orderId' => $orderId,
+                'error' => $e->getMessage(),
+            ]);
+
+            return true;
+        }
     }
 
     private function expireUnanswered(): int

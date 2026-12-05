@@ -8,6 +8,7 @@ use App\Dto\Order\NewOrderHistoryEntryDto;
 use App\Dto\Order\OrderResponseDto;
 use App\Dto\Outbox\OutboxEventDto;
 use App\Enums\OrderStatus;
+use App\Enums\RefundStatus;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Repositories\Interfaces\OrderHistoryRepositoryInterface;
 use App\Repositories\Interfaces\OrderRepositoryInterface;
@@ -75,6 +76,7 @@ abstract class UnitTestCase extends TestCase
         OrderStatus $status,
         ?string $paymentIntentId = null,
         ?DateTimeImmutable $paymentExpiresAt = null,
+        ?RefundStatus $refundStatus = null,
     ): OrderResponseDto {
         return new OrderResponseDto(
             id: 'order-1',
@@ -90,6 +92,7 @@ abstract class UnitTestCase extends TestCase
             paymentExpiresAt: $paymentExpiresAt,
             failureReason: null,
             createdAt: new DateTimeImmutable,
+            refundStatus: $refundStatus,
         );
     }
 }

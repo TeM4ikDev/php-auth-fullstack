@@ -8,9 +8,12 @@ use App\Dto\Payment\PaymentIntentDto;
 use App\Dto\Payment\PaymentWebhookDto;
 use App\Enums\CloseReason;
 use App\Enums\OrderStatus;
+use App\Enums\RefundStatus;
 use App\Services\Config\OrderConfig;
 use App\Services\Payment\AbandonPaymentService;
 use App\Services\Payment\PaymentGatewayInterface;
+use App\Services\Payment\ReconcilePaymentService;
+use App\Services\Payment\RefundOrderService;
 use App\Services\Saga\ConfirmPaymentService;
 use App\Services\Saga\MarkStockReservedService;
 use App\Services\Saga\RecordPaymentFailureService;
@@ -94,8 +97,54 @@ final class SagaStepsTest extends UnitTestCase
     {
         $gateway = Mockery::mock(PaymentGatewayInterface::class);
         $gateway->shouldReceive('cancelIntent')->once()->andThrow(new RuntimeException('down'));
+        $gateway->shouldReceive('succeededAt')->once()->andThrow(new RuntimeException('down'));
 
-        (new AbandonPaymentService($gateway, new NullLogger))->execute('pi_1');
+        $this->abandonPayment($gateway)->execute('pi_1');
+    }
+
+    #[Test]
+    public function a_cancellation_that_fails_because_the_money_arrived_returns_it(): void
+    {
+        $gateway = Mockery::mock(PaymentGatewayInterface::class);
+        $gateway->shouldReceive('cancelIntent')->andThrow(new RuntimeException('already succeeded'));
+        $gateway->shouldReceive('succeededAt')->andReturn(new DateTimeImmutable);
+        $gateway->shouldReceive('refund')->once()->with('pi_1');
+        $this->orders->shouldReceive('lockByPaymentIntentId')->andReturn($this->order(OrderStatus::Cancelled, 'pi_1'));
+        $this->orders->shouldReceive('getById', 'lockById')->andReturn($this->order(OrderStatus::Cancelled, 'pi_1', null, RefundStatus::Pending));
+        $this->orders->shouldReceive('markRefundPending')->once();
+        $this->orders->shouldReceive('markRefunded')->once()->with('order-1');
+
+        $this->abandonPayment($gateway)->execute('pi_1');
+
+        self::assertSame(['order.refunded'], $this->events);
+    }
+
+    #[Test]
+    public function a_payment_made_in_time_confirms_the_order_even_when_it_is_noticed_late(): void
+    {
+        $gateway = Mockery::mock(PaymentGatewayInterface::class);
+        $gateway->shouldReceive('succeededAt')->andReturn(new DateTimeImmutable('-10 minutes'));
+        $gateway->shouldNotReceive('refund');
+        $this->orders->shouldReceive('lockByPaymentIntentId')
+            ->andReturn($this->order(OrderStatus::PaymentPending, 'pi_1', new DateTimeImmutable('-5 minutes')));
+        $this->orders->shouldReceive('setStatus')->once()->with('order-1', OrderStatus::Confirmed);
+        $this->orders->shouldNotReceive('close');
+
+        self::assertTrue($this->reconcile($gateway)->execute('pi_1'));
+    }
+
+    private function reconcile(PaymentGatewayInterface $gateway): ReconcilePaymentService
+    {
+        return new ReconcilePaymentService(
+            $gateway,
+            $this->confirmPayment(),
+            new RefundOrderService($this->orders, $this->outbox(), $this->transactions(), $gateway, new NullLogger),
+        );
+    }
+
+    private function abandonPayment(PaymentGatewayInterface $gateway): AbandonPaymentService
+    {
+        return new AbandonPaymentService($gateway, $this->reconcile($gateway), new NullLogger);
     }
 
     #[Test]
@@ -108,8 +157,8 @@ final class SagaStepsTest extends UnitTestCase
         $this->orders->shouldReceive('setStatus')->once()->with('order-1', OrderStatus::Confirmed);
         $service = $this->confirmPayment();
 
-        self::assertFalse($service->execute('pi_1'));
-        self::assertFalse($service->execute('pi_1'));
+        self::assertNull($service->execute('pi_1', new DateTimeImmutable));
+        self::assertNull($service->execute('pi_1', new DateTimeImmutable));
         self::assertSame(['order.paid', 'order.confirmed'], $this->events);
         self::assertSame(['paid'], $this->stages);
     }
@@ -120,8 +169,9 @@ final class SagaStepsTest extends UnitTestCase
         $this->orders->shouldReceive('lockByPaymentIntentId')
             ->andReturn($this->order(OrderStatus::PaymentPending, 'pi_1', new DateTimeImmutable('-1 second')));
         $this->orders->shouldReceive('close')->once()->with('order-1', OrderStatus::PaymentFailed, CloseReason::PaymentExpired);
+        $this->orders->shouldReceive('markRefundPending')->once()->with('order-1');
 
-        self::assertTrue($this->confirmPayment()->execute('pi_1'));
+        self::assertSame('order-1', $this->confirmPayment()->execute('pi_1', new DateTimeImmutable));
         self::assertSame(['stock.release_requested', 'order.payment_failed'], $this->events);
     }
 
@@ -131,8 +181,9 @@ final class SagaStepsTest extends UnitTestCase
     {
         $this->orders->shouldReceive('lockByPaymentIntentId')->andReturn($this->order($status, 'pi_1'));
         $this->orders->shouldNotReceive('setStatus', 'close');
+        $this->orders->shouldReceive('markRefundPending')->once()->with('order-1');
 
-        self::assertTrue($this->confirmPayment()->execute('pi_1'));
+        self::assertSame('order-1', $this->confirmPayment()->execute('pi_1', new DateTimeImmutable));
         self::assertSame([], $this->events);
     }
 
@@ -159,7 +210,7 @@ final class SagaStepsTest extends UnitTestCase
             $this->orders,
             $this->transactions(),
             $gateway,
-            new AbandonPaymentService($gateway, new NullLogger),
+            $this->abandonPayment($gateway),
         );
     }
 

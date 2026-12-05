@@ -36,6 +36,10 @@ interface StockRepositoryInterface
 
     public function lockCommittedReservations(string $orderId): array;
 
+    public function lockExpiredReservationsByOrderId(string $orderId): array;
+
+    public function consumeQuantity(int $storeId, int $productId, int $quantity): ?StockResponseDto;
+
     public function returnQuantity(int $storeId, int $productId, int $quantity): ?StockResponseDto;
 
     public function markReservationStatus(int $reservationId, ReservationStatus $status): void;

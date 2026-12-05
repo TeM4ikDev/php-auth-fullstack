@@ -9,6 +9,10 @@ use App\Dto\Payment\PaymentIntentRequestDto;
 use App\Dto\Payment\PaymentWebhookDto;
 use App\Dto\Payment\StripeWebhookDto;
 use App\Exceptions\InvalidWebhookSignatureException;
+use DateTimeImmutable;
+use Stripe\Charge;
+use Stripe\Exception\InvalidRequestException;
+use Stripe\PaymentIntent;
 use Stripe\Exception\SignatureVerificationException;
 use Stripe\StripeClient;
 use Stripe\Webhook;
@@ -16,6 +20,8 @@ use UnexpectedValueException;
 
 final class StripePaymentGateway implements PaymentGatewayInterface
 {
+    private const ALREADY_REFUNDED = 'charge_already_refunded';
+
     public function __construct(
         private readonly StripeClient $client,
         private readonly string $webhookSecret,
@@ -41,12 +47,31 @@ final class StripePaymentGateway implements PaymentGatewayInterface
         $this->client->paymentIntents->cancel($paymentIntentId);
     }
 
+    public function succeededAt(string $paymentIntentId): ?DateTimeImmutable
+    {
+        $intent = $this->client->paymentIntents->retrieve($paymentIntentId, ['expand' => ['latest_charge']]);
+
+        if ($intent->status !== PaymentIntent::STATUS_SUCCEEDED) {
+            return null;
+        }
+
+        $charge = $intent->latest_charge;
+
+        return $charge instanceof Charge ? (new DateTimeImmutable)->setTimestamp($charge->created) : new DateTimeImmutable;
+    }
+
     public function refund(string $paymentIntentId): void
     {
-        $this->client->refunds->create(
-            ['payment_intent' => $paymentIntentId],
-            ['idempotency_key' => 'refund-'.$paymentIntentId],
-        );
+        try {
+            $this->client->refunds->create(
+                ['payment_intent' => $paymentIntentId],
+                ['idempotency_key' => 'refund-'.$paymentIntentId],
+            );
+        } catch (InvalidRequestException $e) {
+            if ($e->getStripeCode() !== self::ALREADY_REFUNDED) {
+                throw $e;
+            }
+        }
     }
 
     public function parseWebhook(StripeWebhookDto $webhook): PaymentWebhookDto

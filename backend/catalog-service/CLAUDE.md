@@ -42,6 +42,8 @@ The scheduler, worker and relay load code at start: restart them after changes.
   `Services/Cache/CatalogCache`; every write that changes public data flushes it.
   A missing entity throws a domain exception (`ProductNotFoundException`), not `abort(404)`.
 - Public endpoints that take `storeId` call `PublicStoreGuard::assertVisible()` first.
+- An `order.paid` that arrives after the reservation expired still takes the goods if they are available, otherwise
+  catalog publishes `stock.commit_failed`.
 - Reservations go `reserved` → `committed` (`order.paid`) | `released` | `expired`; `stock.return_requested` (a paid
   order cancelled before shipping) makes committed ones `returned` and puts the quantity back. Inside a listener's transaction,
   flush caches with `TransactionManagerInterface::afterCommit()`.

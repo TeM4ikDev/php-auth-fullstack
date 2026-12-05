@@ -9,6 +9,8 @@ use App\Dto\Messaging\RetryMessageDto;
 use App\Enums\EventType;
 use App\Events\ProductChangedEvent;
 use App\Events\ProductDeletedEvent;
+use App\Events\StockCommitFailedEvent;
+use App\Events\StoreChangedEvent;
 use App\Events\StockReservationFailedEvent;
 use App\Events\StockReservedEvent;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -22,6 +24,8 @@ final class ConsumedMessageHandler
         EventType::ProductDeleted,
         EventType::StockReserved,
         EventType::StockReservationFailed,
+        EventType::StockCommitFailed,
+        EventType::StoreUpdated,
     ];
 
     public function __construct(
@@ -70,6 +74,8 @@ final class ConsumedMessageHandler
             EventType::ProductCreated, EventType::ProductUpdated => ProductChangedEvent::fromEnvelope($envelope),
             EventType::ProductDeleted => ProductDeletedEvent::fromEnvelope($envelope),
             EventType::StockReserved => StockReservedEvent::fromEnvelope($envelope),
+            EventType::StockCommitFailed => StockCommitFailedEvent::fromEnvelope($envelope),
+            EventType::StoreUpdated => StoreChangedEvent::fromEnvelope($envelope),
             default => StockReservationFailedEvent::fromEnvelope($envelope),
         };
     }

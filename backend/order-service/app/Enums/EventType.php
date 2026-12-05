@@ -21,4 +21,6 @@ enum EventType: string
     case ProductDeleted = 'product.deleted';
     case StockReserved = 'stock.reserved';
     case StockReservationFailed = 'stock.reservation_failed';
+    case StockCommitFailed = 'stock.commit_failed';
+    case StoreUpdated = 'store.updated';
 }

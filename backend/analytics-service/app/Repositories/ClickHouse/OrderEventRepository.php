@@ -66,6 +66,7 @@ final class OrderEventRepository implements OrderEventRepositoryInterface
              FROM order_events FINAL
              WHERE occurred_at >= {from:DateTime64(6, 'UTC')} AND occurred_at < {until:DateTime64(6, 'UTC')}
              AND event_type IN ({paid:String}, {refunded:String})
+             AND order_id IN (SELECT order_id FROM order_events FINAL WHERE event_type = {paid:String})
              GROUP BY period, currency ORDER BY period, currency",
             $this->client->rangeParameters($period) + ['paid' => EventType::OrderPaid->value, 'refunded' => EventType::OrderRefunded->value],
         );

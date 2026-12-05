@@ -16,6 +16,7 @@ use App\Models\StockReservation;
 use App\Models\Store;
 use App\Services\Cache\CatalogCache;
 use App\Services\Stock\CommitStockService;
+use App\Services\Stock\ReleaseExpiredReservationsService;
 use App\Services\Stock\ReserveStockService;
 use App\Services\Stock\SetStockService;
 use Illuminate\Support\Facades\DB;
@@ -69,6 +70,37 @@ final class ReservationLifecycleTest extends RealDatabaseTestCase
         $this->expectException(ReservationNotFoundException::class);
 
         $this->app->make(CommitStockService::class)->execute('unknown-order');
+    }
+
+    #[Test]
+    public function a_payment_that_arrives_after_the_reservation_expired_still_takes_the_goods(): void
+    {
+        $this->reserve('order-1', 3);
+        $this->expire('order-1');
+
+        $this->app->make(CommitStockService::class)->execute('order-1');
+
+        $this->assertStock(quantity: 7, reserved: 0);
+        self::assertSame('committed', StockReservation::query()->where('order_id', 'order-1')->sole()->status);
+    }
+
+    #[Test]
+    public function a_late_payment_for_goods_that_are_gone_is_reported_to_the_order(): void
+    {
+        $this->reserve('order-1', 8);
+        $this->expire('order-1');
+        $this->reserve('order-2', 5);
+
+        $this->app->make(CommitStockService::class)->execute('order-1');
+
+        $this->assertStock(quantity: 10, reserved: 5);
+        self::assertSame(1, OutboxEvent::query()->where('routing_key', 'stock.commit_failed')->count());
+    }
+
+    private function expire(string $orderId): void
+    {
+        StockReservation::query()->where('order_id', $orderId)->update(['expires_at' => now()->subMinute()]);
+        $this->app->make(ReleaseExpiredReservationsService::class)->execute();
     }
 
     #[Test]

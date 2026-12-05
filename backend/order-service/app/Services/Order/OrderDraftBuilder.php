@@ -13,11 +13,16 @@ use App\Enums\ProductStatus;
 use App\Exceptions\MixedCurrenciesException;
 use App\Exceptions\MixedStoresException;
 use App\Exceptions\ProductUnavailableException;
+use App\Exceptions\StoreClosedException;
 use App\Repositories\Interfaces\ProductSnapshotRepositoryInterface;
+use App\Repositories\Interfaces\StoreSnapshotRepositoryInterface;
 
 final class OrderDraftBuilder
 {
-    public function __construct(private readonly ProductSnapshotRepositoryInterface $products) {}
+    public function __construct(
+        private readonly ProductSnapshotRepositoryInterface $products,
+        private readonly StoreSnapshotRepositoryInterface $stores,
+    ) {}
 
     public function build(CreateOrderDto $data): NewOrderDto
     {
@@ -27,6 +32,10 @@ final class OrderDraftBuilder
         $ordered = array_map(fn (OrderLineDto $line): ProductSnapshotResponseDto => $this->available($products, $line), $data->lines);
 
         $this->assertSingleStoreAndCurrency($ordered);
+
+        if ($this->stores->isClosed($ordered[0]->storeId)) {
+            throw new StoreClosedException;
+        }
 
         return new NewOrderDto(
             $data->customer,
