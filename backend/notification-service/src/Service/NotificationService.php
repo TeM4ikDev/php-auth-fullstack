@@ -67,7 +67,7 @@ final class NotificationService implements NotificationSenderInterface
 
         $money = ($payload['refund'] ?? false) === true
             ? sprintf('Your payment of %s will be refunded.', $this->money($payload['totalMinor'] ?? 0, $payload))
-            : 'You have not been charged.';
+            : 'If a payment was taken, we will refund it.';
 
         return sprintf("Your order %s was cancelled. %s\n\n%s", $payload['orderId'] ?? '', $reason, $money);
     }
@@ -93,7 +93,7 @@ final class NotificationService implements NotificationSenderInterface
             : 'The payment was not completed.';
 
         return sprintf(
-            "Your order %s was not paid. %s\n\nYou have not been charged. You can place the order again.",
+            "Your order %s was not paid. %s\n\nIf money was taken from your card, we refund it and send a separate message. You can place the order again.",
             $payload['orderId'] ?? '',
             $reason,
         );

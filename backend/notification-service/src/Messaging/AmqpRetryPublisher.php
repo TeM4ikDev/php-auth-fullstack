@@ -7,13 +7,17 @@ namespace App\Messaging;
 use App\Config\RabbitMqConfig;
 use App\Config\RetryConfig;
 use App\Dto\RetryMessageDto;
+use App\Messaging\Exception\MessageNotConfirmedException;
 use PhpAmqpLib\Channel\AMQPChannel;
 use PhpAmqpLib\Connection\AMQPStreamConnection;
 use PhpAmqpLib\Message\AMQPMessage;
 use PhpAmqpLib\Wire\AMQPTable;
+use Throwable;
 
 final class AmqpRetryPublisher implements RetryPublisherInterface
 {
+    private const CONFIRM_TIMEOUT_SECONDS = 5;
+
     private ?AMQPStreamConnection $connection = null;
 
     private ?AMQPChannel $channel = null;
@@ -65,7 +69,15 @@ final class AmqpRetryPublisher implements RetryPublisherInterface
             ],
         );
 
-        $channel->basic_publish($message, $exchange, $routingKey);
+        try {
+            $channel->basic_publish($message, $exchange, $routingKey);
+            $channel->wait_for_pending_acks(self::CONFIRM_TIMEOUT_SECONDS);
+        } catch (Throwable $e) {
+            $this->channel = null;
+            $this->connection = null;
+
+            throw $e;
+        }
     }
 
     private function channel(): AMQPChannel
@@ -73,6 +85,8 @@ final class AmqpRetryPublisher implements RetryPublisherInterface
         if ($this->connection === null || !$this->connection->isConnected()) {
             $this->connection = $this->connections->create();
             $this->channel = $this->connection->channel();
+            $this->channel->set_nack_handler(static fn () => throw new MessageNotConfirmedException());
+            $this->channel->confirm_select();
         }
 
         return $this->channel;
