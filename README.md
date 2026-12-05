@@ -1,6 +1,6 @@
 # Nordshelf
 
-An educational online shop built as microservices with two React apps. Payments run through Stripe in test mode.
+An online shop built as microservices with two React apps. Payments run through Stripe in test mode.
 
 ## What it does
 
