@@ -30,7 +30,7 @@
     {
       "label": "catalog",
       "type": "shell",
-      "command": "docker compose logs -f --tail=50 catalog catalog-nginx catalog-worker catalog-outbox-relay",
+      "command": "docker compose logs -f --tail=50 catalog catalog-nginx catalog-worker catalog-scheduler catalog-outbox-relay",
       "isBackground": true,
       "problemMatcher": [],
       "presentation": { "panel": "dedicated", "reveal": "always" },
