@@ -62,6 +62,19 @@ func TestOnlyActiveProductsOfTheStoreAreSearched(t *testing.T) {
 	}
 }
 
+func TestTyposAreForgivenInNamesOnly(t *testing.T) {
+	text := encode(t, textQuery("iphnoe"))
+	expected := encode(t, typoTolerant("name", "iphnoe"))
+
+	if !strings.Contains(text, expected) {
+		t.Errorf("the name must be matched with typos: %s", text)
+	}
+
+	if count := strings.Count(text, `"fuzziness"`); count != 1 {
+		t.Errorf("only the name may be fuzzy, found %d fuzzy clauses: %s", count, text)
+	}
+}
+
 func TestWildcardsInTheQueryAreLiteral(t *testing.T) {
 	if got := escapeWildcard(`50*?\`); got != `50\*\?\\` {
 		t.Errorf("unexpected escape: %s", got)

@@ -10,6 +10,8 @@ import (
 const (
 	activeStatus       = "active"
 	nameBoost          = 3
+	fuzziness          = "AUTO"
+	exactPrefixLength  = 1
 	maxCategoryBuckets = 10000
 	maxAttributeCodes  = 100
 	maxFacetValues     = 100
@@ -67,6 +69,7 @@ func textQuery(text string) clause {
 	should := []any{
 		clause{"match_bool_prefix": clause{"name": clause{"query": text, "operator": "and", "boost": nameBoost}}},
 		clause{"match": clause{"description": clause{"query": text, "operator": "and"}}},
+		typoTolerant("name", text),
 		substring("name.sortable", text),
 		substring("sku", text),
 	}
@@ -78,6 +81,15 @@ func textQuery(text string) clause {
 	}
 
 	return clause{"bool": clause{"should": should, "minimum_should_match": 1}}
+}
+
+func typoTolerant(field string, text string) clause {
+	return clause{"match": clause{field: clause{
+		"query":         text,
+		"operator":      "and",
+		"fuzziness":     fuzziness,
+		"prefix_length": exactPrefixLength,
+	}}}
 }
 
 func substring(field string, text string) clause {
