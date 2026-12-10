@@ -12,6 +12,8 @@ interface SessionRepositoryInterface
 
     public function touch(int $userId, string $sessionId, int $ttlSeconds): void;
 
+    public function exists(int $userId, string $sessionId): bool;
+
     public function end(int $userId, string $sessionId): void;
 
     public function endAll(int $userId): void;

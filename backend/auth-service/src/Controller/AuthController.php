@@ -10,7 +10,6 @@ use App\Http\Request;
 use App\Http\Response;
 use App\Http\ResponseFactory;
 use App\Request\LoginRequest;
-use App\Request\LogoutRequest;
 use App\Request\RefreshTokenRequest;
 use App\Request\RegisterRequest;
 use App\Request\VerifyEmailRequest;
@@ -61,9 +60,7 @@ final class AuthController
 
     public function logout(Request $request): Response
     {
-        $dto = LogoutRequest::fromArray($request->json());
-
-        $this->auth->logout($this->tokenPayload($request), $dto->refreshToken);
+        $this->auth->logout($this->tokenPayload($request));
 
         return $this->response->noContent();
     }

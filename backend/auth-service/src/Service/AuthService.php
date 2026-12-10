@@ -43,6 +43,7 @@ final class AuthService
         private readonly TokenBlacklistRepositoryInterface $blacklist,
         private readonly TransactionManagerInterface $transactions,
         private readonly AccessTokenRepositoryInterface $accessTokens,
+        private readonly AccessTokenRevocationService $accessTokenRevocation,
     ) {
     }
 
@@ -109,6 +110,10 @@ final class AuthService
             throw new InvalidRefreshTokenException();
         }
 
+        if (!$this->sessions->exists($user->id, $stored->sessionId)) {
+            throw new InvalidRefreshTokenException();
+        }
+
         if (!$this->refreshTokens->delete($refreshToken)) {
             throw new InvalidRefreshTokenException();
         }
@@ -118,16 +123,12 @@ final class AuthService
         return $this->issueTokenPair($user, $stored->sessionId);
     }
 
-    public function logout(TokenPayloadDto $accessPayload, ?string $refreshToken): void
+    public function logout(TokenPayloadDto $accessPayload): void
     {
         $this->blacklist->revoke($accessPayload->jti, $accessPayload->expiresAt - time());
 
-        if ($refreshToken !== null) {
-            $this->refreshTokens->delete($refreshToken);
-        } else {
-            $this->refreshTokens->deleteForSession($accessPayload->userId, $accessPayload->sessionId);
-        }
-
+        $this->accessTokenRevocation->revokeForSession(new RefreshTokenDto($accessPayload->userId, $accessPayload->sessionId));
+        $this->refreshTokens->deleteForSession($accessPayload->userId, $accessPayload->sessionId);
         $this->sessions->end($accessPayload->userId, $accessPayload->sessionId);
     }
 

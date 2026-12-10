@@ -37,6 +37,11 @@ final class RedisSessionRepository implements SessionRepositoryInterface
         $this->redis->expire($this->sessionKey($userId, $sessionId), max($ttlSeconds, 1));
     }
 
+    public function exists(int $userId, string $sessionId): bool
+    {
+        return $this->redis->exists($this->sessionKey($userId, $sessionId)) > 0;
+    }
+
     public function end(int $userId, string $sessionId): void
     {
         $this->redis->del([$this->sessionKey($userId, $sessionId)]);

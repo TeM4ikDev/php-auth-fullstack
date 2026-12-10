@@ -32,6 +32,7 @@ use App\Service\AccessTokenRevocationService;
 use App\Service\SessionRevocationService;
 use Tests\Doubles\InMemoryAccessTokenRepository;
 use Tests\Doubles\InMemoryRefreshTokenRepository;
+use Tests\Doubles\InMemorySessionRepository;
 use Tests\Doubles\ImmediateTransactionManager;
 use Tests\Doubles\InMemoryTokenBlacklistRepository;
 
@@ -65,6 +66,7 @@ final class AuthServiceTest extends TestCase
             $this->createStub(TokenBlacklistRepositoryInterface::class),
             new ImmediateTransactionManager(),
             new InMemoryAccessTokenRepository(),
+            new AccessTokenRevocationService(new InMemoryAccessTokenRepository(), new InMemoryTokenBlacklistRepository()),
         );
 
         $user = $service->register(RegisterRequest::fromArray([
@@ -159,9 +161,62 @@ final class AuthServiceTest extends TestCase
         $jwt = $this->jwt();
         $payload = $jwt->decode($jwt->issueAccess($this->user(), 'session-1'));
 
-        $service->logout($payload, null);
+        $service->logout($payload);
 
         self::assertTrue($blacklist->isRevoked($payload->jti));
+    }
+
+    #[Test]
+    public function logging_out_ends_the_session_and_its_current_refresh_token(): void
+    {
+        $user = $this->user();
+        $users = $this->createStub(UserRepositoryInterface::class);
+        $users->method('findByEmail')->willReturn($user);
+        $users->method('findById')->willReturn($user);
+        $jwt = $this->jwt();
+        $service = $this->service($users, $jwt);
+
+        $issued = $service->login(LoginRequest::fromArray(['email' => 'artem@example.com', 'password' => 'secret123'])->toDto());
+        $rotated = $service->refresh($issued->refreshToken);
+
+        $service->logout($jwt->decode($issued->accessToken));
+
+        $this->expectException(InvalidRefreshTokenException::class);
+
+        $service->refresh($rotated->refreshToken);
+    }
+
+    #[Test]
+    public function refreshing_fails_when_the_session_has_ended(): void
+    {
+        $user = $this->user();
+        $users = $this->createStub(UserRepositoryInterface::class);
+        $users->method('findByEmail')->willReturn($user);
+        $users->method('findById')->willReturn($user);
+        $sessions = new InMemorySessionRepository();
+        $service = $this->service($users, sessions: $sessions);
+
+        $issued = $service->login(LoginRequest::fromArray(['email' => 'artem@example.com', 'password' => 'secret123'])->toDto());
+        $sessions->endAll($user->id);
+
+        $this->expectException(InvalidRefreshTokenException::class);
+
+        $service->refresh($issued->refreshToken);
+    }
+
+    #[Test]
+    public function logging_out_blacklists_every_access_token_of_the_session(): void
+    {
+        $accessTokens = new InMemoryAccessTokenRepository();
+        $blacklist = new InMemoryTokenBlacklistRepository();
+        $service = $this->service($this->createStub(UserRepositoryInterface::class), blacklist: $blacklist, accessTokens: $accessTokens);
+        $jwt = $this->jwt();
+        $payload = $jwt->decode($jwt->issueAccess($this->user(), 'session-1'));
+        $accessTokens->remember(new RefreshTokenDto(1, 'session-1'), new AccessTokenDto('earlier-jti', time() + 600));
+
+        $service->logout($payload);
+
+        self::assertTrue($blacklist->isRevoked('earlier-jti'));
     }
 
     #[Test]
@@ -188,7 +243,11 @@ final class AuthServiceTest extends TestCase
         ?SessionRepositoryInterface $sessions = null,
         ?RefreshTokenRepositoryInterface $refreshTokens = null,
         ?TokenBlacklistRepositoryInterface $blacklist = null,
+        ?InMemoryAccessTokenRepository $accessTokens = null,
     ): AuthService {
+        $accessTokens ??= new InMemoryAccessTokenRepository();
+        $blacklist ??= new InMemoryTokenBlacklistRepository();
+
         return new AuthService(
             $users,
             new PasswordService(),
@@ -196,11 +255,12 @@ final class AuthServiceTest extends TestCase
             $this->createStub(MailerInterface::class),
             $this->createStub(EventPublisherInterface::class),
             $this->appConfig(),
-            $sessions ?? $this->createStub(SessionRepositoryInterface::class),
-            $refreshTokens ?? $this->createStub(RefreshTokenRepositoryInterface::class),
-            $blacklist ?? $this->createStub(TokenBlacklistRepositoryInterface::class),
+            $sessions ?? new InMemorySessionRepository(),
+            $refreshTokens ?? new InMemoryRefreshTokenRepository(),
+            $blacklist,
             new ImmediateTransactionManager(),
-            new InMemoryAccessTokenRepository(),
+            $accessTokens,
+            new AccessTokenRevocationService($accessTokens, $blacklist),
         );
     }
 
