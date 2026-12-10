@@ -4,12 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services\Messaging;
 
-use App\Dto\Ingest\OrderEventDto;
-use App\Dto\Ingest\OrderItemsDto;
-use App\Dto\Ingest\ProductNameDto;
-use App\Dto\Ingest\StockLevelDto;
-use App\Dto\Ingest\SearchQueryDto;
-use App\Dto\Ingest\UserRegistrationDto;
 use App\Dto\Messaging\EventEnvelopeDto;
 use App\Dto\Messaging\RetryMessageDto;
 use App\Enums\EventType;
@@ -67,13 +61,13 @@ final class ConsumedMessageHandler
     private function toEvent(EventType $type, EventEnvelopeDto $envelope): object
     {
         return match ($type) {
-            EventType::UserRegistered => new UserRegisteredEvent(UserRegistrationDto::fromEnvelope($envelope)),
-            EventType::SearchPerformed => new SearchPerformedEvent(SearchQueryDto::fromEnvelope($envelope)),
-            EventType::OrderConfirmed => new OrderItemsReceived(OrderItemsDto::fromEnvelope($envelope)),
-            EventType::StockChanged => new StockLevelReceived(StockLevelDto::fromEnvelope($envelope)),
-            EventType::ProductCreated, EventType::ProductUpdated => new ProductNameReceived(ProductNameDto::fromEnvelope($envelope, false)),
-            EventType::ProductDeleted => new ProductNameReceived(ProductNameDto::fromEnvelope($envelope, true)),
-            default => new OrderEventReceived(OrderEventDto::fromEnvelope($type, $envelope)),
+            EventType::UserRegistered => UserRegisteredEvent::fromEnvelope($envelope),
+            EventType::SearchPerformed => SearchPerformedEvent::fromEnvelope($envelope),
+            EventType::OrderConfirmed => OrderItemsReceived::fromEnvelope($envelope),
+            EventType::StockChanged => StockLevelReceived::fromEnvelope($envelope),
+            EventType::ProductCreated, EventType::ProductUpdated => ProductNameReceived::fromEnvelope($envelope, false),
+            EventType::ProductDeleted => ProductNameReceived::fromEnvelope($envelope, true),
+            default => OrderEventReceived::fromEnvelope($type, $envelope),
         };
     }
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Dto\Ingest;
 
-use App\Dto\Messaging\EventEnvelopeDto;
 use DateTimeImmutable;
 
 final readonly class SearchQueryDto
@@ -17,16 +16,4 @@ final readonly class SearchQueryDto
         public int $results,
         public DateTimeImmutable $occurredAt,
     ) {}
-
-    public static function fromEnvelope(EventEnvelopeDto $envelope): self
-    {
-        return new self(
-            $envelope->requiredEventId(),
-            $envelope->text('query'),
-            $envelope->integer('storeId'),
-            $envelope->isFilled('filters'),
-            $envelope->integer('total'),
-            $envelope->moment(),
-        );
-    }
 }
