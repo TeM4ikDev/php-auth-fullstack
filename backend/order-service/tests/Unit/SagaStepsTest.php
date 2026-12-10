@@ -6,11 +6,14 @@ namespace Tests\Unit;
 
 use App\Dto\Payment\PaymentIntentDto;
 use App\Dto\Payment\PaymentWebhookDto;
+use App\Dto\Payment\StripeWebhookDto;
 use App\Enums\CloseReason;
 use App\Enums\OrderStatus;
 use App\Enums\RefundStatus;
+use App\Repositories\Interfaces\StripeEventRepositoryInterface;
 use App\Services\Config\OrderConfig;
 use App\Services\Payment\AbandonPaymentService;
+use App\Services\Payment\HandleStripeWebhookService;
 use App\Services\Payment\PaymentGatewayInterface;
 use App\Services\Payment\ReconcilePaymentService;
 use App\Services\Payment\RefundOrderService;
@@ -200,8 +203,35 @@ final class SagaStepsTest extends UnitTestCase
         $this->orders->shouldNotReceive('setStatus', 'close');
 
         (new RecordPaymentFailureService($this->orders, $this->transactions()))->execute(
-            new PaymentWebhookDto('evt_1', 'payment_intent.payment_failed', 'pi_1', 'Your card has insufficient funds.'),
+            new PaymentWebhookDto('evt_1', 'payment_intent.payment_failed', 'pi_1', 'Your card has insufficient funds.', new DateTimeImmutable),
         );
+    }
+
+    #[Test]
+    public function a_delayed_webhook_for_a_payment_made_in_time_still_confirms_the_order(): void
+    {
+        $this->orders->shouldReceive('lockByPaymentIntentId')
+            ->andReturn($this->order(OrderStatus::PaymentPending, 'pi_1', new DateTimeImmutable('-30 seconds')));
+        $this->orders->shouldReceive('setStatus')->once()->with('order-1', OrderStatus::Confirmed);
+        $this->orders->shouldNotReceive('close', 'markRefundPending');
+        $gateway = Mockery::mock(PaymentGatewayInterface::class);
+        $gateway->shouldReceive('parseWebhook')->andReturn(
+            new PaymentWebhookDto('evt_1', 'payment_intent.succeeded', 'pi_1', null, new DateTimeImmutable('-2 minutes')),
+        );
+        $gateway->shouldNotReceive('refund');
+        $events = Mockery::mock(StripeEventRepositoryInterface::class);
+        $events->shouldReceive('isProcessed')->andReturnFalse();
+        $events->shouldReceive('markProcessed')->once();
+
+        (new HandleStripeWebhookService(
+            $gateway,
+            $events,
+            $this->confirmPayment(),
+            new RecordPaymentFailureService($this->orders, $this->transactions()),
+            new RefundOrderService($this->orders, $this->outbox(), $this->transactions(), $gateway, new NullLogger),
+        ))->execute(new StripeWebhookDto('{}', 'signature'));
+
+        self::assertSame(['order.paid', 'order.confirmed'], $this->events);
     }
 
     private function startPayment(PaymentGatewayInterface $gateway): StartPaymentService

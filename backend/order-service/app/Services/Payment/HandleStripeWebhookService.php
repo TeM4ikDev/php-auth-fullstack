@@ -10,7 +10,6 @@ use App\Enums\StripeEventType;
 use App\Repositories\Interfaces\StripeEventRepositoryInterface;
 use App\Services\Saga\ConfirmPaymentService;
 use App\Services\Saga\RecordPaymentFailureService;
-use DateTimeImmutable;
 
 final class HandleStripeWebhookService
 {
@@ -41,7 +40,7 @@ final class HandleStripeWebhookService
 
     private function succeeded(PaymentWebhookDto $webhook): void
     {
-        $owedOrderId = $this->confirmPayment->execute($webhook->paymentIntentId, new DateTimeImmutable);
+        $owedOrderId = $this->confirmPayment->execute($webhook->paymentIntentId, $webhook->occurredAt);
 
         if ($owedOrderId !== null) {
             $this->refund->execute($owedOrderId);

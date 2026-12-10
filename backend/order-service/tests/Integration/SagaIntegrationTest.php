@@ -23,6 +23,7 @@ use App\Services\Messaging\RetryPublisherInterface;
 use App\Services\Order\CreateOrderService;
 use App\Services\Payment\HandleStripeWebhookService;
 use App\Services\Payment\PaymentGatewayInterface;
+use DateTimeImmutable;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -142,7 +143,7 @@ final class SagaIntegrationTest extends TestCase
             $mock->shouldReceive('createIntent')->once()
                 ->andReturnUsing(static fn (PaymentIntentRequestDto $request): PaymentIntentDto => new PaymentIntentDto('pi_'.$request->orderId, 'secret'));
             $mock->shouldReceive('parseWebhook')->andReturnUsing(
-                static fn (StripeWebhookDto $webhook): PaymentWebhookDto => new PaymentWebhookDto('evt_paid', 'payment_intent.succeeded', $webhook->payload, null),
+                static fn (StripeWebhookDto $webhook): PaymentWebhookDto => new PaymentWebhookDto('evt_paid', 'payment_intent.succeeded', $webhook->payload, null, new DateTimeImmutable),
             );
             $mock->shouldNotReceive('refund');
         });

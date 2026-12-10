@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Dto\Payment;
 
+use DateTimeImmutable;
+
 final readonly class PaymentWebhookDto
 {
     public function __construct(
@@ -11,5 +13,6 @@ final readonly class PaymentWebhookDto
         public string $type,
         public string $paymentIntentId,
         public ?string $failureMessage,
+        public DateTimeImmutable $occurredAt,
     ) {}
 }

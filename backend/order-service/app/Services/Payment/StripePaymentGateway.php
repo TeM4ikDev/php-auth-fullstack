@@ -89,6 +89,7 @@ final class StripePaymentGateway implements PaymentGatewayInterface
             (string) $event['type'],
             (string) ($object['id'] ?? ''),
             isset($object['last_payment_error']['message']) ? (string) $object['last_payment_error']['message'] : null,
+            isset($event['created']) ? (new DateTimeImmutable)->setTimestamp((int) $event['created']) : new DateTimeImmutable,
         );
     }
 }
