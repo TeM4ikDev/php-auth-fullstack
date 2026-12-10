@@ -18,6 +18,7 @@ use App\Service\Exception\SelfBanException;
 use App\Service\Exception\TokenRevokedException;
 use App\Service\Exception\UserNotFoundException;
 use App\Service\Exception\WrongCurrentPasswordException;
+use App\Service\Exception\EmailChangeNotAllowedException;
 use InvalidArgumentException;
 use Throwable;
 
@@ -35,6 +36,7 @@ final class ExceptionHandler
         SelfBanException::class => 403,
         UserNotFoundException::class => 404,
         EmailAlreadyTakenException::class => 409,
+        EmailChangeNotAllowedException::class => 422,
         InvalidVerificationTokenException::class => 422,
         WrongCurrentPasswordException::class => 422,
     ];
