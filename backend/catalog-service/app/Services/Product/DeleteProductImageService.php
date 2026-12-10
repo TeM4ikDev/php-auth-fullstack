@@ -10,7 +10,9 @@ use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Repositories\Interfaces\ProductImageRepositoryInterface;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
 use App\Services\Cache\CatalogCache;
-use App\Services\Media\ProductImageStorage;
+use App\Services\Media\ProductImageStorageInterface;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 final class DeleteProductImageService
 {
@@ -18,9 +20,10 @@ final class DeleteProductImageService
         private readonly ProductRepositoryInterface $products,
         private readonly ProductImageRepositoryInterface $images,
         private readonly CatalogCache $cache,
-        private readonly ProductImageStorage $storage,
+        private readonly ProductImageStorageInterface $storage,
         private readonly TransactionManagerInterface $transactionManager,
         private readonly ProductChangePublisher $changes,
+        private readonly LoggerInterface $logger,
     ) {}
 
     public function execute(int $storeId, int $productId, int $imageId): void
@@ -35,13 +38,24 @@ final class DeleteProductImageService
             throw new ProductImageNotFoundException;
         }
 
-        $this->storage->delete([$objectKey]);
-
         $this->transactionManager->transaction(function () use ($storeId, $productId, $imageId): void {
             $this->images->delete($imageId);
             $this->changes->publishUpdate($storeId, $productId);
         });
 
         $this->cache->products($storeId)->flush();
+        $this->removeObject($objectKey);
+    }
+
+    private function removeObject(string $objectKey): void
+    {
+        try {
+            $this->storage->delete([$objectKey]);
+        } catch (Throwable $e) {
+            $this->logger->warning('A product image object could not be deleted and stays unreferenced.', [
+                'objectKey' => $objectKey,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 }

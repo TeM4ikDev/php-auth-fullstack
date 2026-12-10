@@ -6,7 +6,7 @@ namespace App\Services\Media;
 
 use Illuminate\Support\Facades\Storage;
 
-final class ProductImageStorage
+final class ProductImageStorage implements ProductImageStorageInterface
 {
     private const DISK = 'media';
 

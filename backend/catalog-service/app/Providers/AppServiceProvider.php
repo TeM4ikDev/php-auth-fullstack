@@ -34,6 +34,8 @@ use App\Services\Auth\JwtDecoder;
 use App\Services\Config\RequiredSecretsGuard;
 use App\Services\Messaging\AmqpEventPublisher;
 use App\Services\Messaging\AmqpMessageFactory;
+use App\Services\Media\ProductImageStorage;
+use App\Services\Media\ProductImageStorageInterface;
 use App\Services\Messaging\EventPublisherInterface;
 use App\Services\Messaging\RabbitMqConfig;
 use App\Services\Messaging\RetryConfig;
@@ -77,6 +79,7 @@ class AppServiceProvider extends ServiceProvider
     private function registerRepositories(): void
     {
         $this->app->bind(TransactionManagerInterface::class, EloquentTransactionManager::class);
+        $this->app->bind(ProductImageStorageInterface::class, ProductImageStorage::class);
         $this->app->bind(StoreRepositoryInterface::class, StoreRepository::class);
         $this->app->bind(StoreUserRepositoryInterface::class, StoreUserRepository::class);
         $this->app->bind(AttributeRepositoryInterface::class, AttributeRepository::class);
