@@ -22,6 +22,8 @@ final class ProductDocumentRepository implements ProductDocumentRepositoryInterf
 {
     private const PRODUCT_URL_PREFIX = '/catalog/';
 
+    private const UNKNOWN_STORE = 0;
+
     public function lockById(int $productId): ?StoredProductResponseDto
     {
         $product = ProductDocument::query()->whereKey($productId)->lockForUpdate()->first();
@@ -80,9 +82,17 @@ final class ProductDocumentRepository implements ProductDocumentRepositoryInterf
 
     public function markDeleted(int $productId, int $version): void
     {
-        ProductDocument::query()
-            ->whereKey($productId)
-            ->update(['status' => CatalogStatus::Deleted->value, 'product_version' => $version, 'pending' => false]);
+        ProductDocument::query()->upsert(
+            [[
+                'product_id' => $productId,
+                'store_id' => self::UNKNOWN_STORE,
+                'status' => CatalogStatus::Deleted->value,
+                'product_version' => $version,
+                'pending' => false,
+            ]],
+            ['product_id'],
+            ['status', 'product_version', 'pending'],
+        );
     }
 
 

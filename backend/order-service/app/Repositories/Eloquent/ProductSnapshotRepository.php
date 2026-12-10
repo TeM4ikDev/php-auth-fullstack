@@ -13,6 +13,8 @@ use DateTimeInterface;
 
 final class ProductSnapshotRepository implements ProductSnapshotRepositoryInterface
 {
+    private const UNKNOWN_STORE = 0;
+
     public function lockById(int $productId): ?ProductSnapshotResponseDto
     {
         $product = ProductSnapshot::query()->whereKey($productId)->lockForUpdate()->first();
@@ -38,9 +40,18 @@ final class ProductSnapshotRepository implements ProductSnapshotRepositoryInterf
 
     public function markDeleted(int $productId, DateTimeInterface $occurredAt): void
     {
-        ProductSnapshot::query()->whereKey($productId)->update([
-            'status' => ProductStatus::Deleted->value,
-            'source_occurred_at' => $occurredAt,
-        ]);
+        ProductSnapshot::query()->upsert(
+            [[
+                'product_id' => $productId,
+                'store_id' => self::UNKNOWN_STORE,
+                'name' => '',
+                'price_minor' => 0,
+                'currency' => '',
+                'status' => ProductStatus::Deleted->value,
+                'source_occurred_at' => $occurredAt,
+            ]],
+            ['product_id'],
+            ['status', 'source_occurred_at'],
+        );
     }
 }
