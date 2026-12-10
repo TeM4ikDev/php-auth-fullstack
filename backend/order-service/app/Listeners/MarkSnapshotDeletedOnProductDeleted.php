@@ -9,6 +9,7 @@ use App\Events\ProductDeletedEvent;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Repositories\Interfaces\ProcessedEventRepositoryInterface;
 use App\Repositories\Interfaces\ProductSnapshotRepositoryInterface;
+use DateTimeImmutable;
 
 final class MarkSnapshotDeletedOnProductDeleted
 {
@@ -25,7 +26,7 @@ final class MarkSnapshotDeletedOnProductDeleted
                 return;
             }
 
-            $this->products->markDeleted($event->productId, $event->occurredAt);
+            $this->products->markDeleted($event->productId, new DateTimeImmutable($event->occurredAt));
         });
     }
 }

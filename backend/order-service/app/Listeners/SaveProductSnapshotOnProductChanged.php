@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Listeners;
 
+use App\Dto\Product\ProductSnapshotDto;
 use App\Enums\EventType;
 use App\Events\ProductChangedEvent;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Repositories\Interfaces\ProcessedEventRepositoryInterface;
 use App\Services\Product\SaveProductSnapshotService;
+use DateTimeImmutable;
 
 final class SaveProductSnapshotOnProductChanged
 {
@@ -25,7 +27,15 @@ final class SaveProductSnapshotOnProductChanged
                 return;
             }
 
-            $this->saveSnapshot->execute($event->product);
+            $this->saveSnapshot->execute(new ProductSnapshotDto(
+                $event->productId,
+                $event->storeId,
+                $event->name,
+                $event->priceMinor,
+                $event->currency,
+                $event->status,
+                new DateTimeImmutable($event->occurredAt),
+            ));
         });
     }
 }

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Listeners;
 
+use App\Dto\Store\StoreSnapshotDto;
 use App\Enums\EventType;
 use App\Events\StoreChangedEvent;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
 use App\Repositories\Interfaces\ProcessedEventRepositoryInterface;
 use App\Repositories\Interfaces\StoreSnapshotRepositoryInterface;
+use DateTimeImmutable;
 
 final class SaveStoreSnapshotOnStoreChanged
 {
@@ -25,7 +27,11 @@ final class SaveStoreSnapshotOnStoreChanged
                 return;
             }
 
-            $this->stores->saveIfNewer($event->store);
+            $this->stores->saveIfNewer(new StoreSnapshotDto(
+                $event->storeId,
+                $event->status,
+                new DateTimeImmutable($event->occurredAt),
+            ));
         });
     }
 }

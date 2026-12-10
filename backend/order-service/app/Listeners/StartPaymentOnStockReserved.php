@@ -9,6 +9,8 @@ use App\Events\StockReservedEvent;
 use App\Repositories\Interfaces\ProcessedEventRepositoryInterface;
 use App\Services\Saga\MarkStockReservedService;
 use App\Services\Saga\StartPaymentService;
+use DateTimeImmutable;
+use DateTimeZone;
 
 final class StartPaymentOnStockReserved
 {
@@ -24,7 +26,7 @@ final class StartPaymentOnStockReserved
             return;
         }
 
-        $this->markReserved->execute($event->orderId, $event->expiresAt);
+        $this->markReserved->execute($event->orderId, new DateTimeImmutable($event->expiresAt, new DateTimeZone('UTC')));
         $this->startPayment->execute($event->orderId);
 
         $this->processedEvents->markProcessedIfNew($event->eventId, EventType::StockReserved);
