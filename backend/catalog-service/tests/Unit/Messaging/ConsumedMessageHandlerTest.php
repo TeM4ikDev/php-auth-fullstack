@@ -45,7 +45,7 @@ final class ConsumedMessageHandlerTest extends TestCase
         self::assertNull($problem);
         self::assertInstanceOf(OrderCreatedEvent::class, $this->dispatched[0]);
         self::assertSame('e-1', $this->dispatched[0]->eventId);
-        self::assertSame(4, $this->dispatched[0]->items[0]->quantity);
+        self::assertSame(4, $this->dispatched[0]->items[0]['quantity']);
     }
 
     #[Test]

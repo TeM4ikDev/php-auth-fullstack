@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Events;
 
 use App\Dto\Messaging\EventEnvelopeDto;
-use App\Dto\Stock\OrderItemDto;
 
 final readonly class OrderCreatedEvent
 {
@@ -23,7 +22,7 @@ final readonly class OrderCreatedEvent
             (string) $envelope->payload['orderId'],
             (int) $envelope->payload['storeId'],
             array_map(
-                static fn (array $item): OrderItemDto => new OrderItemDto((int) $item['productId'], (int) $item['quantity']),
+                static fn (array $item): array => ['productId' => (int) $item['productId'], 'quantity' => (int) $item['quantity']],
                 (array) $envelope->payload['items'],
             ),
         );
