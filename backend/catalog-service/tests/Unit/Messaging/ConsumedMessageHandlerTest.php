@@ -61,7 +61,7 @@ final class ConsumedMessageHandlerTest extends TestCase
     public function the_event_header_wins_over_the_body_after_a_retry(): void
     {
         $this->handler($this->silentPublisher())->handle(
-            $this->body('', ['orderId' => 'o-1']),
+            $this->body('order.created', ['orderId' => 'o-1']),
             ['x-event' => 'stock.release_requested', 'x-attempt' => 2],
         );
 
@@ -143,6 +143,6 @@ final class ConsumedMessageHandlerTest extends TestCase
 
     private function body(string $type, array $payload, int $version = 1): string
     {
-        return (string) json_encode(['eventId' => 'e-1', 'type' => $type, 'version' => $version, 'payload' => $payload]);
+        return (string) json_encode(['eventId' => 'e-1', 'type' => $type, 'occurredAt' => '2026-01-01T00:00:00+00:00', 'version' => $version, 'payload' => $payload]);
     }
 }

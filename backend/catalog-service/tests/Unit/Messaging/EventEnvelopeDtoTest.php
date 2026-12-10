@@ -6,6 +6,8 @@ namespace Tests\Unit\Messaging;
 
 use App\Dto\Messaging\EventEnvelopeDto;
 use App\Dto\Outbox\OutboxMessageResponseDto;
+use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -46,8 +48,47 @@ final class EventEnvelopeDtoTest extends TestCase
     #[Test]
     public function only_the_current_version_is_supported(): void
     {
-        self::assertTrue(EventEnvelopeDto::fromWireBody('{"version":1}')->hasSupportedVersion());
-        self::assertFalse(EventEnvelopeDto::fromWireBody('{"version":2}')->hasSupportedVersion());
+        self::assertTrue(EventEnvelopeDto::fromWireBody($this->bodyWithVersion(1))->hasSupportedVersion());
+        self::assertFalse(EventEnvelopeDto::fromWireBody($this->bodyWithVersion(2))->hasSupportedVersion());
+    }
+
+    #[Test]
+    #[DataProvider('invalidEnvelopes')]
+    public function an_incomplete_envelope_is_rejected(string $body): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        EventEnvelopeDto::fromWireBody($body);
+    }
+
+    public static function invalidEnvelopes(): array
+    {
+        $valid = ['eventId' => 'e-1', 'type' => 'order.created', 'occurredAt' => '2026-01-01T00:00:00+00:00', 'version' => 1, 'payload' => []];
+
+        return [
+            'empty object' => ['{}'],
+            'no event id' => [self::without($valid, 'eventId')],
+            'empty event id' => [(string) json_encode(['eventId' => ''] + $valid)],
+            'no type' => [self::without($valid, 'type')],
+            'no date' => [self::without($valid, 'occurredAt')],
+            'unreadable date' => [(string) json_encode(['occurredAt' => 'not a date'] + $valid)],
+            'no version' => [self::without($valid, 'version')],
+            'version as text' => [(string) json_encode(['version' => '1'] + $valid)],
+            'no payload' => [self::without($valid, 'payload')],
+            'payload as text' => [(string) json_encode(['payload' => 'text'] + $valid)],
+        ];
+    }
+
+    private static function without(array $envelope, string $field): string
+    {
+        unset($envelope[$field]);
+
+        return (string) json_encode($envelope);
+    }
+
+    private function bodyWithVersion(int $version): string
+    {
+        return (string) json_encode(['eventId' => 'e-1', 'type' => 'order.created', 'occurredAt' => '2026-01-01T00:00:00+00:00', 'version' => $version, 'payload' => []]);
     }
 
     #[Test]
