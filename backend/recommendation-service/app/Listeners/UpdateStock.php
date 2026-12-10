@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Listeners;
 
+use App\Dto\Product\StockDto;
 use App\Enums\EventType;
 use App\Events\StockChangedEvent;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
@@ -22,7 +23,12 @@ final class UpdateStock
     {
         $this->transactionManager->transaction(function () use ($event): void {
             if ($this->processedEvents->markProcessedIfNew($event->eventId, EventType::StockChanged)) {
-                $this->products->saveStock($event->stock);
+                $this->products->saveStock(new StockDto(
+                    $event->productId,
+                    $event->storeId,
+                    $event->available,
+                    $event->version,
+                ));
             }
         });
     }

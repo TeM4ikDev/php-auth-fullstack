@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Listeners;
 
+use App\Dto\Catalog\StoreDto;
 use App\Enums\EventType;
 use App\Events\StoreChangedEvent;
 use App\Infrastructure\Interfaces\TransactionManagerInterface;
@@ -22,7 +23,7 @@ final class SaveStore
     {
         $this->transactionManager->transaction(function () use ($event): void {
             if ($this->processedEvents->markProcessedIfNew($event->eventId, EventType::StoreUpdated)) {
-                $this->catalog->saveStore($event->store);
+                $this->catalog->saveStore(new StoreDto($event->storeId, $event->status, $event->version));
             }
         });
     }

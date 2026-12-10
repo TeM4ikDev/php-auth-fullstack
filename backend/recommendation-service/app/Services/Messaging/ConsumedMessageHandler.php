@@ -4,12 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\Messaging;
 
-use App\Dto\Catalog\CategoryDto;
-use App\Dto\Catalog\StoreDto;
 use App\Dto\Messaging\EventEnvelopeDto;
 use App\Dto\Messaging\RetryMessageDto;
-use App\Dto\Product\ProductDocumentDto;
-use App\Dto\Product\StockDto;
 use App\Enums\EventType;
 use App\Events\CategoryChangedEvent;
 use App\Events\ProductChangedEvent;
@@ -63,15 +59,13 @@ final class ConsumedMessageHandler
 
     private function toEvent(EventType $type, EventEnvelopeDto $envelope): object
     {
-        $eventId = $envelope->requiredEventId();
-
         return match ($type) {
-            EventType::ProductCreated, EventType::ProductUpdated => new ProductChangedEvent($eventId, $type, ProductDocumentDto::fromEnvelope($envelope)),
-            EventType::ProductDeleted => new ProductDeletedEvent($eventId, $envelope->integer('id'), $envelope->sequence()),
-            EventType::StockChanged => new StockChangedEvent($eventId, StockDto::fromEnvelope($envelope)),
-            EventType::CategoryCreated, EventType::CategoryUpdated => new CategoryChangedEvent($eventId, $type, CategoryDto::fromEnvelope($envelope, false)),
-            EventType::CategoryDeleted => new CategoryChangedEvent($eventId, $type, CategoryDto::fromEnvelope($envelope, true)),
-            EventType::StoreUpdated => new StoreChangedEvent($eventId, StoreDto::fromEnvelope($envelope)),
+            EventType::ProductCreated, EventType::ProductUpdated => ProductChangedEvent::fromEnvelope($type, $envelope),
+            EventType::ProductDeleted => new ProductDeletedEvent($envelope->requiredEventId(), $envelope->integer('id'), $envelope->sequence()),
+            EventType::StockChanged => StockChangedEvent::fromEnvelope($envelope),
+            EventType::CategoryCreated, EventType::CategoryUpdated => CategoryChangedEvent::fromEnvelope($type, $envelope, false),
+            EventType::CategoryDeleted => CategoryChangedEvent::fromEnvelope($type, $envelope, true),
+            EventType::StoreUpdated => StoreChangedEvent::fromEnvelope($envelope),
         };
     }
 

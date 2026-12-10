@@ -59,7 +59,7 @@ deptrac:
     Resource: [Dto, Enum]
     Console: [Service, RepositoryInterface, Event, Dto, Enum, Exception]
     Listener: [Service, RepositoryInterface, Event, Dto, Enum, Exception]
-    Event: [Dto, Enum]
+    Event: [Dto, Enum, Exception]
     Service: [RepositoryInterface, Event, Dto, Enum, Exception]
     RepositoryInterface: [Dto, Enum]
     Repository: [RepositoryInterface, Infrastructure, Dto, Enum, Exception]
