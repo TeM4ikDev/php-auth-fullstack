@@ -48,6 +48,8 @@ narrow it in code (`assert($x instanceof Foo)`), not with a docblock.
 - Repositories return DTOs, never models or raw arrays.
 - More than 3 parameters → a DTO.
 - Pass DTOs between layers, not associative arrays (decoded JWT claims, event payloads and filters included).
+- Laravel events (`app/Events`) are the exception: they carry plain values (`int`, `string`, `bool`, arrays of
+  scalars), never DTOs, whatever the number of parameters. The listener builds the DTO it needs.
 - Controllers are thin: request → DTO → one service/repository call → resource.
 - Anything with logic (caching, fallbacks, multi-step checks) goes into a service.
 
@@ -65,7 +67,8 @@ public function __invoke(AssignAttributeRequest $request): JsonResponse
 - Laravel services follow the standard Laravel `app/` tree, as in the mentor's reference repo
   (FenixITD/smartbook-final). Do not use `Application/`, `Domain/` or `Infrastructure/` layering.
 - The only exception is `app/Infrastructure/`, which holds `TransactionManagerInterface` and its Eloquent
-  implementation and nothing else.
+  implementation and the client classes that connect to an external system (`ClickHouseClient`). A client never
+  lives in `Repositories/`.
 - DDD layers are acceptable only in Symfony projects.
 - The plain-PHP services keep their flat `src/<Role>/` layout (Controller, Service, Repository, Request, Resource, Dto).
 
