@@ -7,6 +7,7 @@ namespace App\Repositories\ClickHouse;
 use App\Dto\Ingest\UserRegistrationDto;
 use App\Dto\Report\PeriodCountDto;
 use App\Dto\Report\ReportPeriodDto;
+use App\Infrastructure\ClickHouse\ClickHouseClient;
 use App\Repositories\Interfaces\RegistrationRepositoryInterface;
 use DateTimeImmutable;
 

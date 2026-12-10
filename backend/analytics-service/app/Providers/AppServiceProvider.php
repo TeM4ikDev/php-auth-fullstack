@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Dto\ClickHouse\ClickHouseConfigDto;
-use App\Repositories\ClickHouse\ClickHouseClient;
+use App\Infrastructure\ClickHouse\ClickHouseClient;
 use App\Repositories\ClickHouse\OrderEventRepository;
 use App\Repositories\ClickHouse\ProductRepository;
 use App\Repositories\ClickHouse\RegistrationRepository;

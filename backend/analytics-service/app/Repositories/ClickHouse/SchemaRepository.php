@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories\ClickHouse;
 
+use App\Infrastructure\ClickHouse\ClickHouseClient;
 use App\Repositories\Interfaces\SchemaRepositoryInterface;
 
 final class SchemaRepository implements SchemaRepositoryInterface

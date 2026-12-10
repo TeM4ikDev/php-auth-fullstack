@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Repositories\ClickHouse;
+namespace App\Infrastructure\ClickHouse;
 
 use App\Dto\ClickHouse\ClickHouseConfigDto;
 use App\Dto\Report\ReportPeriodDto;

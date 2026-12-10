@@ -33,6 +33,9 @@ deptrac:
     - name: Repository
       collectors:
         - { type: classLike, value: '^App\\Repositories\\(ClickHouse|Redis)\\.*' }
+    - name: Infrastructure
+      collectors:
+        - { type: classLike, value: '^App\\Infrastructure\\.*' }
     - name: Dto
       collectors:
         - { type: classLike, value: '^App\\Dto\\.*' }
@@ -59,8 +62,9 @@ deptrac:
     Event: [Dto, Enum]
     Service: [RepositoryInterface, Event, Dto, Enum, Exception]
     RepositoryInterface: [Dto, Enum]
-    Repository: [RepositoryInterface, Dto, Enum, Exception]
+    Repository: [RepositoryInterface, Infrastructure, Dto, Enum, Exception]
+    Infrastructure: [Dto, Enum, Exception]
     Dto: [Enum, Exception]
     Enum: []
     Exception: [Enum]
-    Provider: [Controller, Middleware, Request, Resource, Console, Listener, Event, Service, RepositoryInterface, Repository, Dto, Enum, Exception]
+    Provider: [Controller, Middleware, Request, Resource, Console, Listener, Event, Service, RepositoryInterface, Repository, Infrastructure, Dto, Enum, Exception]

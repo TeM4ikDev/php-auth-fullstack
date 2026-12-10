@@ -9,6 +9,7 @@ use App\Dto\Report\QueryStatDto;
 use App\Dto\Report\ReportPeriodDto;
 use App\Dto\Report\SearchCountDto;
 use App\Dto\Report\TopQueriesDto;
+use App\Infrastructure\ClickHouse\ClickHouseClient;
 use App\Repositories\Interfaces\SearchQueryRepositoryInterface;
 
 final class SearchQueryRepository implements SearchQueryRepositoryInterface

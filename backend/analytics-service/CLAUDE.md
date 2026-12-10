@@ -6,7 +6,8 @@ Same `app/` layout and rules as [catalog-service](../catalog-service/CLAUDE.md).
 app/
 ├── Services/Report/             users, orders and search reports, PeriodBuckets
 ├── Services/Messaging/          copy of the retry chain, own ConsumedMessageHandler
-├── Repositories/ClickHouse/     ClickHouseClient (HTTP interface) and one repository per table
+├── Infrastructure/ClickHouse/   ClickHouseClient (HTTP interface to the database)
+├── Repositories/ClickHouse/     one repository per table, built on the client
 └── Listeners/                   one insert per event source
 ```
 

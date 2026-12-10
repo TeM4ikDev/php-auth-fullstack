@@ -11,6 +11,7 @@ use App\Dto\Report\OrderCountDto;
 use App\Dto\Report\ReportPeriodDto;
 use App\Dto\Report\RevenueDto;
 use App\Enums\EventType;
+use App\Infrastructure\ClickHouse\ClickHouseClient;
 use App\Repositories\Interfaces\OrderEventRepositoryInterface;
 
 final class OrderEventRepository implements OrderEventRepositoryInterface

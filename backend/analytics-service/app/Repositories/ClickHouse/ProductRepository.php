@@ -12,6 +12,7 @@ use App\Dto\Report\RunningOutResponseDto;
 use App\Dto\Report\SalesWindowDto;
 use App\Dto\Report\TopProductResponseDto;
 use App\Enums\EventType;
+use App\Infrastructure\ClickHouse\ClickHouseClient;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
 
 final class ProductRepository implements ProductRepositoryInterface
