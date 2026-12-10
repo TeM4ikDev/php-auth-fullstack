@@ -4,7 +4,7 @@
     {
       "label": "infra",
       "type": "shell",
-      "command": "docker compose up -d",
+      "command": "node scripts/up-light.mjs",
       "problemMatcher": [],
       "presentation": { "panel": "dedicated", "reveal": "always" },
       "icon": { "id": "server-environment", "color": "terminal.ansiYellow" }
@@ -57,7 +57,7 @@
     {
       "label": "analytics",
       "type": "shell",
-      "command": "docker compose logs -f --tail=50 analytics analytics-worker analytics-nginx",
+      "command": "docker compose up -d analytics-nginx analytics-worker && docker compose logs -f --tail=50 analytics analytics-worker analytics-nginx",
       "isBackground": true,
       "problemMatcher": [],
       "presentation": { "panel": "dedicated", "reveal": "always" },
@@ -66,7 +66,7 @@
     {
       "label": "recommendation",
       "type": "shell",
-      "command": "docker compose logs -f --tail=50 recommendation recommendation-worker recommendation-scheduler recommendation-nginx embeddings",
+      "command": "docker compose up -d recommendation-nginx recommendation-worker recommendation-scheduler && docker compose logs -f --tail=50 recommendation recommendation-worker recommendation-scheduler recommendation-nginx embeddings",
       "isBackground": true,
       "problemMatcher": [],
       "presentation": { "panel": "dedicated", "reveal": "always" },
@@ -102,7 +102,7 @@
     },
     {
       "label": "dev-processes",
-      "dependsOn": ["auth", "notification", "catalog", "order", "search", "analytics", "recommendation", "client", "admin", "tabs"],
+      "dependsOn": ["auth", "notification", "catalog", "order", "search", "client", "admin", "tabs"],
       "dependsOrder": "parallel",
       "problemMatcher": []
     },

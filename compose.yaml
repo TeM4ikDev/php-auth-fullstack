@@ -16,7 +16,6 @@ services:
       - php
       - order-nginx
       - search-nginx
-      - recommendation-nginx
     networks:
       - network2
 
@@ -141,6 +140,8 @@ services:
   mongo:
     restart: unless-stopped
     image: mongo:7
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
+    mem_limit: 600m
     ports:
       - "127.0.0.1:27017:27017"
     volumes:
@@ -510,6 +511,7 @@ services:
   opensearch:
     restart: unless-stopped
     image: opensearchproject/opensearch:2.18.0
+    mem_limit: 1200m
     environment:
       discovery.type: single-node
       DISABLE_SECURITY_PLUGIN: "true"
@@ -576,6 +578,7 @@ services:
   clickhouse:
     restart: unless-stopped
     image: clickhouse/clickhouse-server:24.8-alpine
+    mem_limit: 1g
     environment:
       CLICKHOUSE_DB: ${CLICKHOUSE_DB:-analytics}
       CLICKHOUSE_USER: ${CLICKHOUSE_USER:-analytics}
